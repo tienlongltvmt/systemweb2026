@@ -436,7 +436,7 @@ export default function NewAdditionList(props) {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + pageHeaderHeight + filterVersionsHeight + zoneBottomHeight;
-            const calculatedMaxHeight = viewportHeightPx - totalOffset - 225;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 227;
             const newHeight = calculatedMaxHeight < 321 ? 500 : calculatedMaxHeight;
             
             // Chỉ update nếu giá trị thay đổi để tránh infinite loop

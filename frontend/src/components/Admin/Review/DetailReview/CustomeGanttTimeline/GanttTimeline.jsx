@@ -757,16 +757,39 @@ export const GanttTimeline = ({
         // Cần chia cho scaleFactor để compensate
         let left = rect.left / scaleFactor;
         let top = (rect.bottom + 8) / scaleFactor; // 8px gap
-        
-        // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
-        const viewportWidth = window.innerWidth / scaleFactor;
-        if (left + popupWidth > viewportWidth) {
-            left = viewportWidth - popupWidth - 16;
+        // Lấy bounds của gantt body container
+        const ganttBodyEl = bodyRef.current;
+        if (ganttBodyEl) {
+            const ganttBodyRect = ganttBodyEl.getBoundingClientRect();
+            const ganttBodyRight = ganttBodyRect.right / scaleFactor;
+            const ganttBodyLeft = ganttBodyRect.left / scaleFactor;
+
+            // Kiểm tra nếu popup vượt quá cạnh phải của gantt container
+            if (left + popupWidth > ganttBodyRight) {
+                // Đặt popup bên trái của task bar
+                left = (rect.right / scaleFactor) - popupWidth;
+                // Nếu vẫn bị tràn qua trái container, căn chỉnh theo cạnh phải
+                if (left < ganttBodyLeft) {
+                    left = ganttBodyRight - popupWidth - 16;
+                }
+            }
+            // Đảm bảo popup không vượt quá cạnh trái của container
+            left = Math.max(ganttBodyLeft + 16, left);
+
+            // Đảm bảo popup không vượt quá cạnh phải của container
+            if (left + popupWidth > ganttBodyRight) {
+                left = ganttBodyRight - popupWidth - 16;
+            }
+        } else {
+            // Fallback: kiểm tra tràn viewport (logic cũ)
+            const viewportWidth = window.innerWidth / scaleFactor;
+            if (left + popupWidth > viewportWidth) {
+                left = viewportWidth - popupWidth - 16;
+            }
+
+            // Đảm bảo không âm
+            left = Math.max(16, left);
         }
-        
-        // Đảm bảo không âm
-        left = Math.max(16, left);
-        
         setHoverPosition({ top, left });
         setHoveredTaskId(task?.id);
         
@@ -1240,7 +1263,7 @@ export const GanttTimeline = ({
                                                 cursor: canClick ? 'pointer' : 'default',
                                                 position: 'relative',
                                             }}
-                                            title={tooltipText}
+                                            // title={tooltipText}
                                         >
                                             {/* Progress bar background */}
                                             <div
