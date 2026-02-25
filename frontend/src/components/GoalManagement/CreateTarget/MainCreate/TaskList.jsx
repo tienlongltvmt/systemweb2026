@@ -420,8 +420,6 @@ const TaskList = ({
 
     // Tính toán maxHeight động
     useEffect(() => {
-        console.log('🔄 [TaskList] useEffect calculateMaxHeight triggered');
-        
         const calculateMaxHeight = () => {
             const headerPageEl = document.querySelector('.header-page');
             const headerPageHeight = headerPageEl 
