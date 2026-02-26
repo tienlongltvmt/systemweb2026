@@ -1300,10 +1300,10 @@ class KPIReportMonthMain(models.Model):
             data.update(self._calculate_work_standard_indicators(0, 0, 0, 0))
         # Tính Tổng KPI kỳ báo cáo
         data['total_kpi_report_percent'] = self._calculate_total_kpi_report(
-            data['kpi_data'],
-            int(data['kpi_professional_percent']),
-            int(kpi_personal_percent),
-            int(kpi_management_percent)
+            data.get('kpi_data', {}),
+            int(data.get('kpi_professional_percent', 0)),
+            int(data.get('kpi_personal_percent', 0)),
+            int(data.get('kpi_management_percent', 0))
         )
 
         return data
