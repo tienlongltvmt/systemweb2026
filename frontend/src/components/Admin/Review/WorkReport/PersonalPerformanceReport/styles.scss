@@ -91,7 +91,7 @@
         display: flex;
         justify-content: flex-end;
         gap: generateClamp(18);
-        padding: generateClamp(28) generateClamp(20);
+        padding-bottom: generateClamp(28);
         background: white;
         flex-shrink: 0;
 

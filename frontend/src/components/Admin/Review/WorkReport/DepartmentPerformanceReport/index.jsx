@@ -746,7 +746,7 @@ const DepartmentPerformanceReport = ({
 
             <Box className="report-footer" style={{
                 marginTop: 28,
-                padding: '20px',
+                padding: '0 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
