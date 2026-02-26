@@ -752,8 +752,7 @@ const PersonalPerformanceReport = ({
 
             <Box className="report-footer" style={{
                 marginTop: 28,
-                padding: '20px',
-                borderTop: '1px solid #E3E3E3',
+                padding: '0 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'
