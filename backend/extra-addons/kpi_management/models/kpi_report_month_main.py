@@ -1016,6 +1016,17 @@ class KPIReportMonthMain(models.Model):
             'actual_efficiency_percentage': actual_efficiency_percentage,  # (10)
         }
 
+    def _calculate_completion_percentage_by_kpi_type(self, actual_amount, assign_amount, kpi_type):
+        if not kpi_type or assign_amount == 0:
+            return 0
+        if kpi_type == 'qualitative':
+            if actual_amount > 0:
+                return 100
+            return 0
+        if kpi_type == 'positive':
+            return (actual_amount / assign_amount) * 100
+        return ((1 - (actual_amount / assign_amount)) + 1) * 100
+
     def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent, kpi_management_percent):
         """
         Tính Tổng KPI kỳ báo cáo
@@ -1038,26 +1049,38 @@ class KPIReportMonthMain(models.Model):
         if kpi_professional_percent > 0:
             for kpi in professional_kpis:
                 assign_ratio = kpi.get('assign_ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                professional_kpi += (assign_ratio * completion_rate) / (100)
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    kpi.get('actual_amount', 0),
+                    kpi.get('kpi_type', 0),
+                )
+                professional_kpi += assign_ratio * completion_rate
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
         personal_kpi = 0
         if kpi_personal_percent > 0:
             for kpi in personal_kpis:
-                ratio = kpi.get('ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                personal_kpi += (ratio * completion_rate) / (100)
+                assign_ratio = kpi.get('assign_ratio', 0) or 0
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    kpi.get('actual_amount', 0),
+                    kpi.get('kpi_type', 0),
+                )
+                personal_kpi += assign_ratio * completion_rate
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
         management_kpi = 0
         if kpi_management_percent > 0:
             for kpi in management_kpis:
-                ratio = kpi.get('ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                management_kpi += (ratio * completion_rate) / (100)
+                assign_ratio = kpi.get('assign_ratio', 0) or 0
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    kpi.get('actual_amount', 0),
+                    kpi.get('kpi_type', 0),
+                )
+                management_kpi += assign_ratio * completion_rate
 
         total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 100
 
