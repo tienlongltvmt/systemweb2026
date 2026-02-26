@@ -187,6 +187,7 @@ const KPIReview = () => {
             if (!rowsMap.has(rowKey)) {
                 rowsMap.set(rowKey, {
                     id: rowKey,
+                    departmentId: deptId,
                     kpiName: item.kpiName || item.name || '',
                     total: null,
                     employees: {},
@@ -231,9 +232,10 @@ const KPIReview = () => {
             })),
         ];
 
-        const rows = Array.from(rowsMap.values()).map((row) => {
+        const allRows = Array.from(rowsMap.values()).map((row) => {
             const rowData = {
                 id: row.id,
+                departmentId: row.departmentId,
                 kpiName: row.kpiName,
                 total: row.total,
             };
@@ -243,7 +245,28 @@ const KPIReview = () => {
             return rowData;
         });
 
-        return { columns, rows };
+        // Nhóm theo đơn vị, giữ đúng thứ tự data.departments
+        const deptOrderMap = new Map(
+            data.departments.map((d, idx) => [d.id, { index: idx, code: d.code || '', name: d.name || '' }])
+        );
+        const rowsByDept = new Map();
+        allRows.forEach((row) => {
+            const deptId = row.departmentId;
+            if (!rowsByDept.has(deptId)) {
+                const info = deptOrderMap.get(deptId) || { index: 999, code: String(deptId), name: '' };
+                rowsByDept.set(deptId, {
+                    id: deptId,
+                    code: info.code,
+                    name: info.name,
+                    order: info.index,
+                    rows: [],
+                });
+            }
+            rowsByDept.get(deptId).rows.push(row);
+        });
+        const departments = Array.from(rowsByDept.values()).sort((a, b) => a.order - b.order);
+
+        return { columns, departments };
     }, [data]);
     const [expandedDepts, setExpandedDepts] = useState({});
     const [expandedDeptItems, setExpandedDeptItems] = useState({});

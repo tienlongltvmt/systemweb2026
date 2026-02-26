@@ -73,4 +73,17 @@
   thead .sticky-col {
     z-index: 3;
   }
+
+  .dept-header-row {
+    .dept-header-cell {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000000;
+      background: #F2F6FA;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      border-right: none;
+    }
+  }
 }
