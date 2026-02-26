@@ -41,6 +41,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
 import { SIDEBAR_TYPE, PAGE_ROOT, COMPONENT_TYPE } from '@components/PlanManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import { LoadingHelper } from '@helpers/index';
 
 const NewCreateProFileContainer = (props) => {
     const {
@@ -85,7 +86,12 @@ const NewCreateProFileContainer = (props) => {
     const [typeId, setTypeId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [partnerDepartmentId, setPartnerDepartmentId] = useState(null);
+    const location = useLocation();
+    const { state } = location;
+    // Set loading ban đầu nếu có state?.id (navigate từ detail về)
     const [isLoading, setIsLoading] = useState(false);
+    // Biến loading riêng cho trường hợp navigate từ detail về create
+    const [isLoadingFromDetail, setIsLoadingFromDetail] = useState(state?.id ? true : false);
     const [fileUpload, setFileUpload] = useState([]);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
     const processWorkResponse = useSelector((state) => state?.work?.dataWorkDetailNewV2);
@@ -155,18 +161,20 @@ const NewCreateProFileContainer = (props) => {
 
         // Set Breadcrumb
         useEffect(() => {
+          // Kiểm tra nếu có id từ state (navigate từ detail về) → đây là trường hợp chỉnh sửa
+          const isEditMode = (id || state?.id) && !isEditPage && typePage !== 'schedule';
           // Set breadcrumb for news list page
           dispatch(
               settingCommonAction.setBreadcrumb([
                   { label: 'EWG', path: '/home-page' },
                   { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới tờ trình' },
+                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : isEditMode ? 'Chỉnh sửa tờ trình' : 'Tạo mới tờ trình' },
               ])
           );
           return () => {
               dispatch(settingCommonAction.clearBreadcrumb());
           };
-      }, [isEditPage]);
+      }, [isEditPage, id, state?.id, typePage]);
 
     const listNewAttribute =
         Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
@@ -195,18 +203,27 @@ const NewCreateProFileContainer = (props) => {
     const [dataCreateProfile, setDataCreateProfile] = useState(dataDefaultCreateProfile);
     const [isFund, setIsFund] = useState(false);
 
-    const location = useLocation();
-    const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
     const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
     const taskId = new URLSearchParams(location.search).get('taskId') || state?.taskId;
     const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
+    // Set loading ngay khi có state?.id (navigate từ detail về)
     useEffect(() => {
-        if (id) {
-            getWorkDetail(+id);
+        if (state?.id) {
+            // Set loading khi navigate từ detail về (có state?.id)
+            // Route /request/new-cms không có id trong pathname, nên id từ useParams() sẽ là undefined
+            setIsLoadingFromDetail(true);
         }
-    }, [id]);
+    }, [state?.id]);
+
+    useEffect(() => {
+        // Lấy id từ URL params hoặc từ state (khi navigate từ detail về create)
+        const requestId = id || state?.id;
+        if (requestId) {
+            getWorkDetail(+requestId);
+        }
+    }, [id, state?.id]);
 
     useEffect(() => {
         dispatch(getThemeAction.resetThemeGroupBy());
@@ -333,9 +350,14 @@ const NewCreateProFileContainer = (props) => {
     }, [processWork, attributesList]);
 
     useEffect(() => {
-        if (processWork && Object.keys(processWork).length > 0)
+        if (processWork && Object.keys(processWork).length > 0) {
+            // Tắt loading sau khi load xong data từ getWorkDetail (khi navigate từ detail về)
+            if (state?.id) {
+                setIsLoadingFromDetail(false);
+            }
             return convertDataDetail(processWork);
-    }, [processWork]);
+        }
+    }, [processWork, state?.id]);
 
     // Set expect_work_result từ savedDataCloneWork khi có dữ liệu clone
     useEffect(() => {
@@ -1955,8 +1977,14 @@ const NewCreateProFileContainer = (props) => {
         }
     }, [workStatus]);
 
-    return isEditPage ? (
-        <EditSchedule
+    return (
+        <>
+            <LoadingHelper
+                openDialog={isLoadingFromDetail}
+                onCloseDialog={() => setIsLoadingFromDetail(false)}
+            />
+            {isEditPage ? (
+                <EditSchedule
             typePage={typePage}
             handleCancelSchedule={handleCancelSchedule} //huy edit schedule
             handleChangeFilterProfile={handleChangeFilterProfile}
@@ -2109,6 +2137,8 @@ const NewCreateProFileContainer = (props) => {
             isLoadingBindingClone={isLoadingBindingClone}
             setIsLoadingBindingClone={setIsLoadingBindingClone}
         />
+            )}
+        </>
     );
 };
 

@@ -228,6 +228,7 @@ function NewCreateProFile(props) {
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
 
     const detailWorkNewV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+    const listTheme = useSelector((state) => state.theme.dataListTheme);
 
     const isParent = id && detailWorkV2?.root_request_id?.id === detailWorkV2?.id ? true : false;
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
@@ -939,7 +940,14 @@ function NewCreateProFile(props) {
     const handleChangeRouter = (request_id) => {
         if (typePage !== 'schedule') {
             if (!idPlanConfig && !taskId) {
-                history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
+                // Truyền pathname hiện tại vào state để có thể quay lại khi click "Chỉnh sửa"
+                const currentPath = location.pathname || PATH_ROUTE.newCreateProfile;
+                // Thêm display_type=cms vào query params
+                history.push({
+                    pathname: `${PATH_ROUTE.detailRequestNew}/${request_id}`,
+                    search: '?display_type=cms',
+                    state: { from: currentPath }
+                });
             }
         }
     };
@@ -974,6 +982,133 @@ function NewCreateProFile(props) {
         reset(dataItem);
         clearErrors();
     }, []);
+
+    // Reset form khi có data từ detail (khi navigate từ detail về create với id trong state)
+    useEffect(() => {
+        if (id && dataItem && Object.keys(dataItem).length > 0) {
+            reset(dataItem);
+            clearErrors();
+        }
+    }, [id, dataItem]);
+
+    // Watch type_id để set is_fund khi type_id thay đổi (từ detail hoặc khi select)
+    // Logic này đảm bảo is_fund được set đúng khi type_id thay đổi, giống như khi select "Chức năng/nhiệm vụ"
+    const watchedTypeId = watch('type_id');
+    useEffect(() => {
+        // Ưu tiên 1: Lấy từ type_id.is_fund hoặc type_id.data.is_fund (nếu có)
+        if (watchedTypeId?.is_fund !== undefined) {
+            setValue('is_fund', watchedTypeId.is_fund || false);
+            return;
+        }
+        if (watchedTypeId?.data?.is_fund !== undefined) {
+            setValue('is_fund', watchedTypeId.data.is_fund || false);
+            return;
+        }
+        
+        // Ưu tiên 2: Lấy từ listTheme dựa trên type_id.id (giống như khi select từ NewTopicTreeSelect)
+        // listTheme được load từ API getListThemeGroupByApi khi NewTopicTreeSelect render
+        if (watchedTypeId?.id && Array.isArray(listTheme) && listTheme?.length > 0) {
+            // Tìm trong listTheme (có thể có children, cần tìm recursive)
+            const findThemeInList = (items, targetId) => {
+                for (const item of items) {
+                    if (item.id === targetId || item.id?.toString() === targetId?.toString()) {
+                        return item;
+                    }
+                    if (item.children && item.children.length > 0) {
+                        const found = findThemeInList(item.children, targetId);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            };
+            
+            const detailTheme = findThemeInList(listTheme, watchedTypeId.id);
+            if (detailTheme?.is_fund !== undefined) {
+                setValue('is_fund', detailTheme.is_fund || false);
+            }
+        }
+    }, [watchedTypeId?.id, watchedTypeId?.is_fund, watchedTypeId?.data?.is_fund, listTheme, setValue]);
+
+    // Set các giá trị liên quan đến "Bổ sung ngân sách" khi load data từ detail
+    useEffect(() => {
+        // Sử dụng detailWorkNewV2 thay vì processWork vì đây là nguồn dữ liệu từ API getWorkDetailNewV2
+        const workData = detailWorkNewV2?.DATA?.DATA || processWork;
+        
+        if (workData && Object.keys(workData).length > 0 && (id || state?.id)) {
+            // Set is_fund từ request_type.is_fund nếu có (fallback khi listTheme chưa load)
+            // Đây là cách lấy is_fund trực tiếp từ API response
+            if (workData?.request_type?.is_fund !== undefined && workData?.type?.code === 'cms') {
+                setValue('is_fund', workData.request_type.is_fund || false);
+            }
+            
+            // Set các giá trị liên quan đến "Bổ sung ngân sách" nếu có dữ liệu
+            const hasBudgetData = workData?.short_name || 
+                                  workData?.fund_reason_id || 
+                                  (Array.isArray(workData?.fund_lines) && workData?.fund_lines?.length > 0);
+            
+            if (hasBudgetData) {
+                // Set collapseNganSach = true nếu có dữ liệu
+                setValue('collapseNganSach', true);
+                
+                // Set short_name nếu có
+                if (workData?.short_name) {
+                    setValue('short_name', workData.short_name);
+                }
+                
+                // Set fund_reason_id1 nếu có
+                if (workData?.fund_reason_id && workData?.fund_reason) {
+                    setValue('fund_reason_id1', {
+                        id: workData.fund_reason_id,
+                        value: workData.fund_reason_id,
+                        label: workData.fund_reason.name || '',
+                    });
+                }
+                
+                // Set budget_lines nếu có
+                if (Array.isArray(workData?.fund_lines) && workData?.fund_lines?.length > 0) {
+                    const convertedBudgetLines = workData.fund_lines.map((item, index) => {
+                        // "Nguồn" (Source) - cost_department_id: "Trong ngân sách" (id: 1) nếu excluded = false, "Ngoài ngân sách" (id: 2) nếu excluded = true
+                        const listSourcePaid = [
+                            { id: 1, value: 1, label: 'Trong ngân sách' },
+                            { id: 2, value: 2, label: 'Ngoài ngân sách' },
+                        ];
+                        const sourceValue = listSourcePaid[item?.excluded ? 1 : 0];
+                        
+                        // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ fund_id nếu có
+                        let departmentPayId = null;
+                        if (item?.fund_id) {
+                            departmentPayId = {
+                                id: item.fund_id.id,
+                                value: item.fund_id.id,
+                                label: item?.fund_id?.code 
+                                    ? `[${item.fund_id.code}] - ${item.fund_id.name}` 
+                                    : item.fund_id.name,
+                            };
+                        }
+                        
+                        return {
+                            fund_center_id: item?.fund_center_id ? {
+                                id: item.fund_center_id.id,
+                                value: item.fund_center_id.id,
+                                label: item?.fund_center_id?.code ? `[${item.fund_center_id.code}] - ${item.fund_center_id.name}` : item.fund_center_id.name,
+                            } : null,
+                            commitment_group_id: item?.commitment_group_id ? {
+                                id: item.commitment_group_id.id,
+                                value: item.commitment_group_id.id,
+                                label: item?.commitment_group_id?.code ? `[${item.commitment_group_id.code}] - ${item.commitment_group_id.name}` : item.commitment_group_id.name,
+                            } : null,
+                            amount_fund: item?.amount_fund || 0, // "Giá trị ngân sách" - field name là amount_fund
+                            advance_amount: item?.amount_advance || 0,
+                            cost_department_id: sourceValue, // "Nguồn" - Trong/Ngoài ngân sách
+                            department_pay_id: departmentPayId, // "Đơn vị chịu chi phí" - từ fund_id
+                            isChecked: item?.excluded || false,
+                        };
+                    });
+                    setValue('budget_lines', convertedBudgetLines);
+                }
+            }
+        }
+    }, [detailWorkNewV2, processWork, id, state?.id, setValue]);
     useEffect(() => {
         if (errors && Object.keys(errors)?.length > 0) {
             setCheckProcessWorkFlow(false);
@@ -1241,10 +1376,10 @@ function NewCreateProFile(props) {
                                         </Typography>
                                     ) : (
                                         <Typography className={classes.heading}>
-                                            {id
+                                            {id || state?.id
                                                 ? processWork && processWork?.name_request
                                                     ? `${processWork.name_request}`
-                                                    : ''
+                                                    : state?.id ? 'Chỉnh sửa tờ trình' : ''
                                                 : t('trinh_ho_so')}
                                         </Typography>
                                     )}
@@ -1256,7 +1391,7 @@ function NewCreateProFile(props) {
                                         // justifyContent={'flex-start'}
                                         // alignItems={'center'}
                                         >
-                                            {!id && (
+                                            {!id && !state?.id && (
                                                 <BoxHeader
                                                     eleType='linkPopOver'
                                                     eleLeft='Sử dụng biểu mẫu'
