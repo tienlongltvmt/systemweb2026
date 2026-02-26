@@ -1584,6 +1584,9 @@ class RequestRequest(models.Model):
             if button_key == 'update_progress':
                 if self.status not in ('doing', 'refuse_done'):
                     continue
+                # Không hiển thị nút Cập nhật tiến độ cho Task cha (có task con)
+                if self.child_ids:
+                    continue
                 # ADDED: Chỉ người tạo, người thực hiện, hoặc quản lý trực tiếp mới thấy
                 if not (self._is_create_uid() or self._is_assign_user() or self._is_manager()):
                     continue
