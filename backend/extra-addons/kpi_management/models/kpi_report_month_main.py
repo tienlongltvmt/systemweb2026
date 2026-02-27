@@ -1134,7 +1134,7 @@ class KPIReportMonthMain(models.Model):
         if self.employee_id and self.employee_id.parent_id and self.employee_id.parent_id.user_id:
             approver_ids.append(self.employee_id.parent_id.user_id.id)
         if self.department_id and self.department_id.manager_id and self.department_id.manager_id.user_id:
-            approver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+            approver_ids.append(self.department_id.manager_id.user_id.id)
         data['approver_ids'] = approver_ids
         current_period_requests = []
         next_period_requests = []
