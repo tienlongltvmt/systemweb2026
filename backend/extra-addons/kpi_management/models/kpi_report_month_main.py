@@ -208,9 +208,7 @@ class KPIReportMonthMain(models.Model):
                 total_actual_standard = 0
 
             # Tính % tiến độ công việc từ danh sách công việc
-            request_list = requests_data.get('current_period', []) + requests_data.get('prev_period',
-                                                                                       []) + requests_data.get(
-                'next_period', [])
+            request_list = requests_data.get('current_period', [])
             total_progress = sum(item.get('request_id', {}).get('request_progress', 0) for item in request_list)
             work_progress_percent = round(total_progress / len(request_list), 2) if len(request_list) > 0 else 0
 
