@@ -170,12 +170,14 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
+                [('sequence', '<', current_period.sequence),
+                 ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence desc',
                 limit=1
             )
             next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
+                [('sequence', '>', current_period.sequence),
+                 ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence asc',
                 limit=1
             )
@@ -206,7 +208,9 @@ class KPIReportMonthMain(models.Model):
                 total_actual_standard = 0
 
             # Tính % tiến độ công việc từ danh sách công việc
-            request_list = requests_data.get('current_period', []) + requests_data.get('prev_period', []) + requests_data.get('next_period', [])
+            request_list = requests_data.get('current_period', []) + requests_data.get('prev_period',
+                                                                                       []) + requests_data.get(
+                'next_period', [])
             total_progress = sum(item.get('request_id', {}).get('request_progress', 0) for item in request_list)
             work_progress_percent = round(total_progress / len(request_list), 2) if len(request_list) > 0 else 0
 
@@ -450,7 +454,8 @@ class KPIReportMonthMain(models.Model):
                 avg_job_standard = round(total_job_standard / dept_count, 2) if dept_count > 0 else 0
                 avg_actual_standard = round(total_actual_standard / dept_count, 2) if dept_count > 0 else 0
                 avg_days_off = round(total_days_off / approved_reports_count, 2) if approved_reports_count > 0 else 0
-                avg_work_progress = round(total_work_progress / approved_reports_count, 2) if approved_reports_count > 0 else 0
+                avg_work_progress = round(total_work_progress / approved_reports_count,
+                                          2) if approved_reports_count > 0 else 0
 
             else:
                 avg_job_standard = 0
@@ -520,10 +525,10 @@ class KPIReportMonthMain(models.Model):
 
     def get_lastest_kpi_assign_record(self, department_id, monthly_period_id):
         kpi_assign_record = self.env['kpi.assign.month.main'].search([
-                                    ('department_id', '=', department_id),
-                                    ('monthly_period_id', '=',
-                                     monthly_period_id)], limit=1,
-                                   order='create_date DESC')
+            ('department_id', '=', department_id),
+            ('monthly_period_id', '=',
+             monthly_period_id)], limit=1,
+            order='create_date DESC')
         return kpi_assign_record
 
     def _get_request_general_data(self, request):
@@ -736,10 +741,10 @@ class KPIReportMonthMain(models.Model):
                     }
                     if request.id in plan_request_obj_month_item_rel:
                         request_obj_month_item_data = \
-                        plan_request_obj_month_item_rel[request.id]
+                            plan_request_obj_month_item_rel[request.id]
                     elif request.parent_id.id in plan_request_obj_month_item_rel:
                         request_obj_month_item_data = \
-                        plan_request_obj_month_item_rel[request.parent_id.id]
+                            plan_request_obj_month_item_rel[request.parent_id.id]
                     report_item = {
                         'request_id': request_data,
                         'objective_month_item_id': objective_month_item_data.get(
@@ -1016,7 +1021,19 @@ class KPIReportMonthMain(models.Model):
             'actual_efficiency_percentage': actual_efficiency_percentage,  # (10)
         }
 
-    def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent, kpi_management_percent):
+    def _calculate_completion_percentage_by_kpi_type(self, actual_amount, assign_amount, kpi_type):
+        if not kpi_type or assign_amount == 0:
+            return 0
+        if kpi_type == 'qualitative':
+            if actual_amount > 0:
+                return 100
+            return 0
+        if kpi_type == 'positive':
+            return (actual_amount / assign_amount) * 100
+        return ((1 - (actual_amount / assign_amount)) + 1) * 100
+
+    def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent,
+                                    kpi_management_percent):
         """
         Tính Tổng KPI kỳ báo cáo
         Công thức: Σ[(Trọng số % * % hoàn thành) / (100 * Chỉ tiêu nhóm %)]
@@ -1038,28 +1055,40 @@ class KPIReportMonthMain(models.Model):
         if kpi_professional_percent > 0:
             for kpi in professional_kpis:
                 assign_ratio = kpi.get('assign_ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                professional_kpi += (assign_ratio * completion_rate) / (100)
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    kpi.get('assign_amount', 0),
+                    kpi.get('kpi_type', 0),
+                )
+                professional_kpi += assign_ratio * completion_rate
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
         personal_kpi = 0
         if kpi_personal_percent > 0:
             for kpi in personal_kpis:
-                ratio = kpi.get('ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                personal_kpi += (ratio * completion_rate) / (100)
+                assign_ratio = kpi.get('ratio', 0) or 0
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    assign_ratio,
+                    kpi.get('kpi_type', 0),
+                )
+                personal_kpi += assign_ratio * completion_rate
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
         management_kpi = 0
         if kpi_management_percent > 0:
             for kpi in management_kpis:
-                ratio = kpi.get('ratio', 0) or 0
-                completion_rate = kpi.get('completion_rate', 0) or 0
-                management_kpi += (ratio * completion_rate) / (100)
+                assign_ratio = kpi.get('ratio', 0) or 0
+                completion_rate = self._calculate_completion_percentage_by_kpi_type(
+                    kpi.get('actual_amount', 0),
+                    assign_ratio,
+                    kpi.get('kpi_type', 0),
+                )
+                management_kpi += assign_ratio * completion_rate
 
-        total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 100
+        total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 10000
 
         return round(total_kpi, 2)
 
@@ -1251,7 +1280,8 @@ class KPIReportMonthMain(models.Model):
             # Chia trung bình theo số nhân viên
             employee_count = len(employee_reports_summary)
             data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
-            data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
+            data['total_actual_standard'] = round(total_actual_standard / employee_count,
+                                                  2) if employee_count > 0 else 0
 
             avg_job_standard = data.get('total_job_standard', 0)
             avg_actual_standard = data.get('total_actual_standard', 0)
@@ -1268,7 +1298,6 @@ class KPIReportMonthMain(models.Model):
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
             data.update(self._calculate_work_standard_indicators(0, 0, 0, 0))
-
         # Tính Tổng KPI kỳ báo cáo
         data['total_kpi_report_percent'] = self._calculate_total_kpi_report(
             data.get('kpi_data', {}),
@@ -1371,7 +1400,7 @@ class KPIReportMonthMain(models.Model):
             self.env['bas.push.noti'].action_push_noti(
                 action_type=action_type,
                 res_id=self.id,
-                user_ids=None, # Để template tự tính toán dựa trên partner_to
+                user_ids=None,  # Để template tự tính toán dựa trên partner_to
                 model=self._name
             )
         except Exception as e:
@@ -1379,6 +1408,38 @@ class KPIReportMonthMain(models.Model):
             _logger = logging.getLogger(__name__)
             _logger.error(
                 f'Failed to send notification {action_type} for report {self.id}: {str(e)}')
+
+    def get_report_work_standard_from_requests(self):
+        """
+        Tính tổng định mức dựa trên danh sách công việc (request_item_ids) của chính báo cáo đó.
+        Dùng cho Báo cáo Đơn vị lấy số liệu từ các đầu việc trực tiếp (Request).
+        """
+        total_job = 0
+        total_actual = 0
+
+        for item in self.request_item_ids:
+            # Lấy job_standard từ công việc gốc
+            job, _ = item.request_id.get_job_standard_data()
+
+            # Lấy tiến độ:
+            # Nếu báo cáo đã duyệt (approve), ưu tiên lấy tiến độ đã chốt trên item
+            # Nếu chưa duyệt, lấy tiến độ hiện tại (realtime)
+            if self.state == 'approve' and item.request_progress > 0:
+                progress = item.request_progress
+            else:
+                progress = item.request_id.get_display_request_progress()
+
+            # Nếu request cha (có task con) thì không tính actual (giống logic _get_request_general_data)
+            if item.request_id.child_ids:
+                actual = 0
+            else:
+                # Tính actual theo công thức: Job * Progress %
+                actual = job * (progress / 100.0)
+
+            total_job += job
+            total_actual += actual
+
+        return round(total_job, 2), round(total_actual, 2)
 
     def action_submit(self):
         if not self:
@@ -1428,13 +1489,24 @@ class KPIReportMonthMain(models.Model):
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
 
         # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
+        vals_to_write = {}
+
         if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
             work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
-            self.write({
+            vals_to_write.update({
                 'saved_job_standard': work_standard.get('total_job_standard', 0),
                 'saved_actual_standard': work_standard.get('total_actual_standard', 0),
             })
 
+        elif self.report_type == 'department':
+            job_std, actual_std = self.get_report_work_standard_from_requests()
+            vals_to_write.update({
+                'saved_job_standard': job_std,
+                'saved_actual_standard': actual_std,
+            })
+
+        if vals_to_write:
+            self.write(vals_to_write)
 
         # Gửi thông báo phê duyệt thành công
         self._send_kpi_notification('approved')
@@ -1711,12 +1783,14 @@ class KPIReportMonthMain(models.Model):
             return self.get_detail()
         self.kpi_assign_target_id = lastest_kpi_assign_target_id
         prev_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
+            [('sequence', '<', self.report_period_id.sequence),
+             ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence desc',
             limit=1
         )
         next_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '>', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
+            [('sequence', '>', self.report_period_id.sequence),
+             ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence asc',
             limit=1
         )
@@ -1805,7 +1879,8 @@ class KPIReportMonthMain(models.Model):
                         'code': request_item.objective_month_item_id.month_objective_code or '',
                     }
                 if request_item.request_id.id in request_report_group_data:
-                    request_report_group_data[request_item.request_id.id]['data']['request_progress'] = request_item.request_progress
+                    request_report_group_data[request_item.request_id.id]['data'][
+                        'request_progress'] = request_item.request_progress
                 else:
                     request_general_data = self._get_request_general_data(request_item.request_id)
                     request_general_data['unplanned'] = request_item.unplanned
@@ -1854,19 +1929,26 @@ class KPIReportMonthMain(models.Model):
                         }
                         kpi_report_group_data['professional'][kpi_item.kpi_id.id] = kpi_item_data
                     else:
-                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
-                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['progress'] = kpi_item.request_progress
-                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
-                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['system_amount'] = kpi_item.system_amount
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id][
+                            'actual_amount'] = kpi_item.actual_amount
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id][
+                            'progress'] = kpi_item.request_progress
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id][
+                            'completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id][
+                            'system_amount'] = kpi_item.system_amount
                         kpi_report_group_data['professional'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
                 elif kpi_item.kpi_id.kpi_category_id.category_type in ['employee', 'management']:
                     if kpi_item.kpi_id.id in kpi_report_group_data['personal']:
                         kpi_report_group_data['personal'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
-                        kpi_report_group_data['personal'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['personal'][kpi_item.kpi_id.id][
+                            'completion_rate'] = kpi_item.completion_rate
                         kpi_report_group_data['personal'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
                     elif kpi_item.kpi_id.id in kpi_report_group_data['management']:
-                        kpi_report_group_data['management'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
-                        kpi_report_group_data['management'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['management'][kpi_item.kpi_id.id][
+                            'actual_amount'] = kpi_item.actual_amount
+                        kpi_report_group_data['management'][kpi_item.kpi_id.id][
+                            'completion_rate'] = kpi_item.completion_rate
                         kpi_report_group_data['management'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
                     else:
                         kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)

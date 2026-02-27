@@ -461,7 +461,7 @@ function CreateSubRequest(props) {
             category_id: Number(categoryId),
             type_id: Number(typeId),
             attribute_ids: _.isEmpty(dataClone?.attributes) ? [] : dataClone?.attributes?.map(attr => attr?.attribute_id?.value),
-            attribute_value_ids: _.isEmpty(dataClone?.attributes) ? [] : arrAttrValue,
+            attribute_value_ids: [],
             unit_code_id: currentUnitCode
         });
         if (!partnerDepartment && event?.value) {
@@ -587,7 +587,7 @@ function CreateSubRequest(props) {
                 default_urgency: params.urgency,
                 assign_department: params?.assignDepartmentId ? Number(params.assignDepartmentId) : false,
                 attribute_ids: params?.attribute_ids || [],
-                attribute_value_ids: params?.attribute_value_ids || [],
+                attribute_value_ids: [],
                 request_type: typeMenu,
                 partner_department_id: false,
                 project_management_id: false,

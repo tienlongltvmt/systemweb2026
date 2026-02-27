@@ -425,11 +425,26 @@ class KPIAssessmentMonthMain(models.Model):
         report_data = []
         for item in items:
             kpi_report = item.kpi_report_item_id.kpi_report_id
+
+            assign_standard = 0
+            actual_standard = 0
+
+            if kpi_report:
+                # 1. Ưu tiên lấy dữ liệu đã lưu trong DB
+                assign_standard = kpi_report.saved_job_standard
+                actual_standard = kpi_report.saved_actual_standard
+
+                # 2. FALLBACK: Nếu là Báo cáo Đơn vị mà dữ liệu lưu = 0
+                # Tính toán lại từ danh sách công việc chi tiết
+                if kpi_report.report_type == 'department' and assign_standard == 0 and actual_standard == 0:
+                    if hasattr(kpi_report, 'get_report_work_standard_from_requests'):
+                        assign_standard, actual_standard = kpi_report.get_report_work_standard_from_requests()
+
             item_data = {
                 'report_id': item.kpi_report_item_id.kpi_report_id.id or '',
                 'report_state': item.kpi_report_item_id.kpi_report_id.state or '',
-                'assign_standard': kpi_report.saved_job_standard if kpi_report else 0,
-                'actual_standard': kpi_report.saved_actual_standard if kpi_report else 0,
+                'assign_standard': assign_standard,
+                'actual_standard': actual_standard,
                 'kpi_data': {
                     'professional': [],
                     'personal': [],

@@ -399,6 +399,45 @@ const HeaderSearch = (props) => {
             : dataListService;
 
     const listOptionsCategory = !_.isEmpty(dataSearchCategory) && isSearchSuccess ? listSearchCategory : dataCategory;
+
+    // Reset search state khi clear giá trị từ dropdown (không phải từ input)
+    // Khi clear giá trị, reset state search của field đó để hiển thị lại danh sách gốc
+    useEffect(() => {
+        const serviceId = filterWork?.value['service_id'];
+        if (!serviceId) {
+            // Reset state search cho service_id khi giá trị bị clear
+            // Khi dataSearchListService = [], logic hiển thị sẽ tự động dùng dataListService (danh sách gốc)
+            setDataSearchService(null);
+            setDataSearchListService([]);
+        }
+    }, [filterWork?.value['service_id']]);
+
+    useEffect(() => {
+        const departmentId = filterWork?.value['department_id'];
+        if (!departmentId) {
+            // Reset state search cho department_id khi giá trị bị clear
+            setDataSearchDepartment(null);
+            setListSearchDepartment([]);
+        }
+    }, [filterWork?.value['department_id']]);
+
+    useEffect(() => {
+        const requestTypeId = filterWork?.value['request_type_id'];
+        if (!requestTypeId) {
+            // Reset state search cho request_type_id khi giá trị bị clear
+            setDataSearchType(null);
+            setDataSearchListType([]);
+        }
+    }, [filterWork?.value['request_type_id']]);
+
+    useEffect(() => {
+        const categoryId = filterWork?.value['category_id'];
+        if (!categoryId) {
+            // Reset state search cho category_id khi giá trị bị clear
+            setDataSearchCategory(null);
+            setListSearchCategory([]);
+        }
+    }, [filterWork?.value['category_id']]);
     return (
         <Box className={classes.headerContainer}>
             <Grid container className={classes.headerSelect}>

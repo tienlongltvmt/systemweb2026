@@ -14,6 +14,52 @@ export const GanttSidebar = ({
   onSearchChange,
   sidebarContentRef, // Ref để sync scroll với gantt-body
 }) => {
+  const [maxHeight, setMaxHeight] = useState(560);
+
+  useEffect(() => {
+    const calculateMaxHeight = () => {
+      const headerPageEl = document.querySelector('.header-page');
+      const headerPageHeight = headerPageEl 
+        ? headerPageEl.getBoundingClientRect().height
+        : 0;
+      
+      const headerAreaEl = document.querySelector('.header-area');
+      const headerAreaHeight = headerAreaEl 
+        ? headerAreaEl.getBoundingClientRect().height
+        : 0;
+
+      const wrapBottomEl = document.querySelector('.wrap-bottom');
+      const wrapBottomHeight = wrapBottomEl
+        ? wrapBottomEl.getBoundingClientRect().height
+        : 0;
+      
+      const viewportHeightPx = window.innerHeight;
+      const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+      const calculatedMaxHeight = viewportHeightPx - totalOffset - 223;
+      setMaxHeight(calculatedMaxHeight < 295 ? 470 : calculatedMaxHeight);
+    };
+
+    const timeoutId = setTimeout(calculateMaxHeight, 0);
+    window.addEventListener('resize', calculateMaxHeight);
+    
+    const headerPageEl = document.querySelector('.header-page');
+    const headerAreaEl = document.querySelector('.header-area');
+    const wrapBottomEl = document.querySelector('.wrap-bottom');
+    
+    const resizeObserver = new ResizeObserver(() => {
+      calculateMaxHeight();
+    });
+    
+    if (headerPageEl) resizeObserver.observe(headerPageEl);
+    if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+    if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+    
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', calculateMaxHeight);
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   const {
           formState: { errors },
@@ -182,7 +228,7 @@ export const GanttSidebar = ({
         />
       </div>
 
-      <div className="sidebar-content" ref={sidebarContentRef}>
+      <div className="sidebar-content" ref={sidebarContentRef} style={{ maxHeight: `${maxHeight}px` }}>
         {Array.isArray(tree) && tree.length > 0 
           ? tree
               .filter(node => node && node.id) // Lọc bỏ node không hợp lệ

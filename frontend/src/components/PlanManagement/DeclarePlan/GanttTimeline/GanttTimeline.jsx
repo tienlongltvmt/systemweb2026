@@ -39,6 +39,52 @@ export const GanttTimeline = ({
     ganttBodyRef, // Ref để sync scroll với sidebar-content
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
+  const [maxHeight, setMaxHeight] = useState(560);
+  
+  useEffect(() => {
+    const calculateMaxHeight = () => {
+      const headerPageEl = document.querySelector('.header-page');
+      const headerPageHeight = headerPageEl 
+        ? headerPageEl.getBoundingClientRect().height
+        : 0;
+      
+      const headerAreaEl = document.querySelector('.header-area');
+      const headerAreaHeight = headerAreaEl 
+        ? headerAreaEl.getBoundingClientRect().height
+        : 0;
+
+      const wrapBottomEl = document.querySelector('.wrap-bottom');
+      const wrapBottomHeight = wrapBottomEl
+        ? wrapBottomEl.getBoundingClientRect().height
+        : 0;
+      
+      const viewportHeightPx = window.innerHeight;
+      const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+      const calculatedMaxHeight = viewportHeightPx - totalOffset - 223;
+      setMaxHeight(calculatedMaxHeight < 295 ? 470 : calculatedMaxHeight);
+    };
+
+    const timeoutId = setTimeout(calculateMaxHeight, 0);
+    window.addEventListener('resize', calculateMaxHeight);
+    
+    const headerPageEl = document.querySelector('.header-page');
+    const headerAreaEl = document.querySelector('.header-area');
+    const wrapBottomEl = document.querySelector('.wrap-bottom');
+    
+    const resizeObserver = new ResizeObserver(() => {
+      calculateMaxHeight();
+    });
+    
+    if (headerPageEl) resizeObserver.observe(headerPageEl);
+    if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+    if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+    
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', calculateMaxHeight);
+      resizeObserver.disconnect();
+    };
+  }, []);
   
   // State cho tooltip popover (click)
   const [tooltipAnchor, setTooltipAnchor] = useState(null);
@@ -234,14 +280,39 @@ const handleTaskMouseEnter = (event, node) => {
   let left = rect.left / scaleFactor;
   let top = (rect.bottom + 8) / scaleFactor; // 8px gap
   
-  // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
-  const viewportWidth = window.innerWidth / scaleFactor;
-  if (left + popupWidth > viewportWidth) {
-    left = viewportWidth - popupWidth - 16;
+  // Lấy bounds của gantt body container
+  const ganttBodyEl = bodyRef.current;
+  if (ganttBodyEl) {
+    const ganttBodyRect = ganttBodyEl.getBoundingClientRect();
+    const ganttBodyRight = ganttBodyRect.right / scaleFactor;
+    const ganttBodyLeft = ganttBodyRect.left / scaleFactor;
+
+    // Kiểm tra nếu popup vượt quá cạnh phải của gantt container
+    if (left + popupWidth > ganttBodyRight) {
+      // Đặt popup bên trái của task bar
+      left = (rect.right / scaleFactor) - popupWidth;
+      // Nếu vẫn bị tràn qua trái container, căn chỉnh theo cạnh phải
+      if (left < ganttBodyLeft) {
+        left = ganttBodyRight - popupWidth - 16;
+      }
+    }
+    // Đảm bảo popup không vượt quá cạnh trái của container
+    left = Math.max(ganttBodyLeft + 16, left);
+
+    // Đảm bảo popup không vượt quá cạnh phải của container
+    if (left + popupWidth > ganttBodyRight) {
+      left = ganttBodyRight - popupWidth - 16;
+    }
+  } else {
+    // Fallback: kiểm tra tràn viewport (logic cũ)
+    const viewportWidth = window.innerWidth / scaleFactor;
+    if (left + popupWidth > viewportWidth) {
+      left = viewportWidth - popupWidth - 16;
+    }
+
+    // Đảm bảo không âm
+    left = Math.max(16, left);
   }
-  
-  // Đảm bảo không âm
-  left = Math.max(16, left);
   
   setHoverPosition({ top, left });
   setHoveredTaskId(node?.id);
@@ -519,7 +590,7 @@ const renderHoverContent = (taskData) => {
       </div>
 
       {/* --- Body --- */}
-      <div className="gantt-body" ref={setBodyRef}>
+      <div className="gantt-body" ref={setBodyRef} style={{ maxHeight: `${maxHeight}px` }}>
         {flatNodes.map((node) => {
           if (!node || !node.id) return null; // Bỏ qua node không hợp lệ
           
@@ -635,7 +706,7 @@ const renderHoverContent = (taskData) => {
                       gap: '4px',
                       cursor: (node.level === 2 || node.level === 3) ? 'pointer' : 'default'
                     }}
-                    title={tooltipText}
+                    // title={tooltipText}
                     onClick={handleTaskBarClick}
                     onMouseEnter={(e) => handleTaskMouseEnter(e, node)}
                     onMouseLeave={handleTaskMouseLeave}
