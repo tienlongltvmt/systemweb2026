@@ -705,6 +705,7 @@ function NewCreateProFile(props) {
             onClickSave={onClickSave}
             handleSubmit={handleSubmit}
             showFotter={false}
+            paddingX={'0 60px 132px 60px'}
         >
             <LoadingHelper
                 onCloseDialog={handleClose}
