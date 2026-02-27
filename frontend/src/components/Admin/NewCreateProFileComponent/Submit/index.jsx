@@ -733,12 +733,15 @@ const Submit = (props) => {
                                                 minHeight: 40,
                                                 padding: '7px 0 7px 15px',
                                             }}
-                                            // TH2: Disabled khi có quy tắc giao việc + định mức (performance_standard !== 0) - ngay từ đầu khi chọn category_id
-                                            // TH3: Không disabled khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
+                                            // Mặc định: disabled khi chưa chọn "Đơn vị phê duyệt"
+                                            // Sau khi chọn "Đơn vị phê duyệt":
+                                            // TH2: Disabled khi có quy tắc giao việc + định mức (performance_standard !== 0)
+                                            // TH3: Enabled khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
                                             // Không cần check workflow vì deadline field chỉ hiển thị khi không có workflow
                                             disabled={
-                                                deadlineData?.performance_standard !== undefined && 
-                                                deadlineData?.performance_standard !== 0
+                                                !getValues()?.department_id?.id || // Disabled nếu chưa chọn "Đơn vị phê duyệt"
+                                                (deadlineData?.performance_standard !== undefined && 
+                                                 deadlineData?.performance_standard !== 0) // Hoặc disabled nếu có quy tắc giao việc + định mức
                                             }
                                         />
                                     </Box>
