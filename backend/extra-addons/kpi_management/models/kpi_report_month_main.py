@@ -1020,11 +1020,13 @@ class KPIReportMonthMain(models.Model):
         }
 
     def _calculate_completion_percentage_by_kpi_type(self, actual_amount, assign_amount, kpi_type):
-        if not kpi_type or assign_amount == 0:
+        if not kpi_type:
             return 0
         if kpi_type == 'qualitative':
             if actual_amount > 0:
                 return 100
+            return 0
+        if not assign_amount or assign_amount == 0:
             return 0
         if kpi_type == 'positive':
             return (actual_amount / assign_amount) * 100
