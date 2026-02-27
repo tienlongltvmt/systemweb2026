@@ -1020,11 +1020,13 @@ class KPIReportMonthMain(models.Model):
         }
 
     def _calculate_completion_percentage_by_kpi_type(self, actual_amount, assign_amount, kpi_type):
-        if not kpi_type or assign_amount == 0:
+        if not kpi_type:
             return 0
         if kpi_type == 'qualitative':
             if actual_amount > 0:
                 return 100
+            return 0
+        if not assign_amount or assign_amount == 0:
             return 0
         if kpi_type == 'positive':
             return (actual_amount / assign_amount) * 100
@@ -1134,7 +1136,7 @@ class KPIReportMonthMain(models.Model):
         if self.employee_id and self.employee_id.parent_id and self.employee_id.parent_id.user_id:
             approver_ids.append(self.employee_id.parent_id.user_id.id)
         if self.department_id and self.department_id.manager_id and self.department_id.manager_id.user_id:
-            approver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+            approver_ids.append(self.department_id.manager_id.user_id.id)
         data['approver_ids'] = approver_ids
         current_period_requests = []
         next_period_requests = []
