@@ -853,7 +853,7 @@ function NewCreateProFile(props) {
                                         isParent={isParent}
                                     /> : null
                             }
-                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16, marginTop: 16, paddingTop: 0 }}>
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, marginTop: 16, paddingTop: 0 }}>
                                 <ListInfo
                                     typePage={typePage}
                                     setErrorElementId={setErrorElementId}
