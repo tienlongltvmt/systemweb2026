@@ -148,6 +148,14 @@ export const GanttTimeline = ({
     return () => body.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+    };
+  }, []);
+
 
 // --- Flatten cây (giữ lại level) ---
 const flattenTree = (nodes, parentLevel = null) => {
@@ -251,11 +259,20 @@ const flattenTree = (nodes, parentLevel = null) => {
 
 // Handle hover với delay để tránh flicker
 const handleTaskMouseEnter = (event, node) => {
+  // Validate node
+  if (!node || !node.task) return;
+
   // Chỉ hiện popup cho level 2 và 3 (công việc)
-  if (node.level !== 2 && node.level !== 3) return;
+  // Parse level về number để so sánh chính xác
+  const nodeLevel = typeof node.level === 'number'
+      ? node.level
+      : parseInt(node.level, 10);
+
+  if (isNaN(nodeLevel) || (nodeLevel !== 2 && nodeLevel !== 3)) return;
   
   if (hoverTimeoutRef.current) {
     clearTimeout(hoverTimeoutRef.current);
+    hoverTimeoutRef.current = null;
   }
   
   const rect = event.currentTarget.getBoundingClientRect();
@@ -334,14 +351,27 @@ const handleTaskMouseEnter = (event, node) => {
   const startDateForPopup = formatDateForPopup(node.task?.startDate);
   const endDateForPopup = formatDateForPopup(node.task?.endDate);
   const dateRangeForPopup = startDateForPopup ? `${startDateForPopup} - ${endDateForPopup}` : '--';
-  
+  const taskId = node.id;
+  setHoveredTaskId(taskId);
   setHoveredTask({ ...node.task, title: node.title, dateRangeForPopup });
 };
 
-const handleTaskMouseLeave = () => {
+const handleTaskMouseLeave = (event) => {
+  // Kiểm tra xem chuột có đang di vào popup không
+  const relatedTarget = event.relatedTarget;
+  // Nếu đang di vào popup, không ẩn
+  if (relatedTarget && hoverPopupRef.current?.contains(relatedTarget)) {
+    return;
+  }
+  // Clear timeout cũ
+  if (hoverTimeoutRef.current) {
+    clearTimeout(hoverTimeoutRef.current);
+  }
+
   hoverTimeoutRef.current = setTimeout(() => {
     setHoveredTaskId(null);
     setHoveredTask(null);
+    hoverTimeoutRef.current = null;
   }, 150); // Delay nhỏ để user có thể di chuyển vào popup
 };
 
