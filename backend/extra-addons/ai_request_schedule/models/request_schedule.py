@@ -54,6 +54,7 @@ class RequestSchedule(models.Model):
     bas_limit_time = fields.Float(string="Bas Limit Time")
     sla_tag_id = fields.Many2one(comodel_name='kind.line.tag.line', string=_('SLA Tag'))
     number_of_artifacts = fields.Integer(string='Số lượng', default=1)
+    expect_work_result = fields.Char(string='Kết quả công việc mong muốn')
 
     def _get_default_impact_label(self):
         self.ensure_one()
@@ -223,6 +224,7 @@ class RequestSchedule(models.Model):
         assign_date = json_value.get('assign_date', False)
         deadline_date = json_value.get('deadline_date', False)
         number_of_artifacts = json_value.get('number_of_artifacts', 1)
+        expect_work_result = json_value.get('expect_work_result', False)
         list_attribute_id = json_value.get('list_attribute_id', [])
         list_attribute_value_id = json_value.get('list_attribute_value_id', [])
 
@@ -326,7 +328,8 @@ class RequestSchedule(models.Model):
             'bas_limit_time': bas_limit_time,
             'author_department_id': author_department_id,
             'number_of_artifacts': number_of_artifacts,
-            'sla_tag_id': sla_tag.id if sla_tag else False
+            'sla_tag_id': sla_tag.id if sla_tag else False,
+            'expect_work_result': expect_work_result,
         }
 
         if assign_work_by_project:
@@ -747,6 +750,7 @@ class RequestSchedule(models.Model):
             "description": record.description,
             "create_date": record.create_date,
             "number_of_artifacts": record.number_of_artifacts,
+            "expect_work_result": record.expect_work_result or '',
             "is_daily": record.is_daily
         }
         res['create_user'] = create_user
@@ -791,6 +795,7 @@ class RequestSchedule(models.Model):
         is_daily = json_value.get('is_daily', None)
         default_impact = json_value.get('default_impact', None)
         number_of_artifacts = json_value.get('number_of_artifacts', None)
+        expect_work_result = json_value.get('expect_work_result', None)
 
         if not schedule_id:
             return 'ERROR', 'Thiếu param schedule_id!'
@@ -864,6 +869,8 @@ class RequestSchedule(models.Model):
             vals['default_impact'] = default_impact
         if number_of_artifacts is not None:
             vals['number_of_artifacts'] = number_of_artifacts
+        if expect_work_result is not None:
+            vals['expect_work_result'] = expect_work_result
 
         if 'start_date' in vals or 'end_date' in vals:
             res = {
@@ -947,6 +954,7 @@ class RequestSchedule(models.Model):
             "default_urgency": self.default_urgency,
             "request_text": self.description,
             "number_of_artifacts": self.number_of_artifacts,
+            "expect_work_result": self.expect_work_result or '',
             "deadline_date": deadline_date,
             "sla_tag_id": self.sla_tag_id.id if self.sla_tag_id else False
         }
