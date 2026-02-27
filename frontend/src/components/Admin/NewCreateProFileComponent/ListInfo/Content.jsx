@@ -27,6 +27,12 @@ const Content = React.memo((props) => {
     const processWork = useMemo(() => processWorkResponse?.DATA?.DATA, [processWorkResponse]);
     const { t } = useTranslation();
     const { id } = useParams();
+    
+    useEffect(() => {
+        if (typePage === 'schedule' && dataDetail?.expect_work_result) {
+            setValue('expect_work_result', dataDetail.expect_work_result, { shouldValidate: false });
+        }
+    }, [dataDetail, typePage]);
     const handleOnChange = useCallback((e, val) => {
         setValue('name_request', val);
         handleChangeFilterProfile('name_request', val);
@@ -60,43 +66,45 @@ const Content = React.memo((props) => {
                                     />
                                 </Box>
                             </Grid>
-                            <Grid md={12} xs={12}>
-                                <Box className={classes.boxMargin}>
-                                    <TextFieldDefault
-                                        isNoLabel={false}
-                                        title='Kết quả cần đạt được'
-                                        placeholder='Nhập kết quả cần đạt được'
-                                        control={control}
-                                        name='expect_work_result'
-                                        error={_.get(errors, 'expect_work_result', '')}
-                                        require
-                                        requireSignal
-                                        disabled={!isDisabled && id}
-                                        isCountLength={true}
-                                        textDefault={getValues().expect_work_result}
-                                        maxLength={100}
-                                        handleOnChange={(e, val) => {
-                                            setValue('expect_work_result', val);
-                                            handleChangeFilterProfile('expect_work_result', val);
-                                            clearErrors('expect_work_result');
-                                        }}
-                                        textFieldStyle={{
-                                            minHeight: 40,
-                                        }}
-                                    />
-                                </Box>
-                            </Grid>
                         </>
                     )}
+                    <Grid md={12} xs={12}>
+                        <Box className={classes.boxMargin}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title='Kết quả cần đạt được'
+                                placeholder='Nhập kết quả cần đạt được'
+                                control={control}
+                                name='expect_work_result'
+                                error={_.get(errors, 'expect_work_result', '')}
+                                require
+                                requireSignal
+                                disabled={true}
+                                isCountLength={false}
+                                textDefault={getValues().expect_work_result}
+                                maxLength={100}
+                                handleOnChange={(e, val) => {
+                                    setValue('expect_work_result', val);
+                                    handleChangeFilterProfile('expect_work_result', val);
+                                    clearErrors('expect_work_result');
+                                }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                    background: 'transparent'
+                                }}
+                            />
+                        </Box>
+                    </Grid>
 
                     <Grid md={12} xs={12}>
                         <Box className={`boxMargin new-cms ${classes.boxMargin}`}>
                             <TinyMCEFieldCustom
+                                isNoLabel={false}
                                 handleOnChange={handleOnChangeText}
                                 // require
                                 title='Nội dung'
                                 require
-                                isNoLabel={!!id}
+                                // isNoLabel={!!id}
                                 idError='request_text'
                                 placeholder={t('them_mo_ta')}
                                 control={control}
