@@ -317,8 +317,8 @@ class KPIAssignTargetMonthMain(models.Model):
         request_records.mapped('user_id')
         valid_request_ids = plan.item_ids.mapped('request_id.id')
         for request in request_records:
-            if request.id not in valid_request_ids:
-                continue
+            # if request.id not in valid_request_ids:
+            #     continue
             request_data = self._get_request_general_data(request)
             if request.parent_id.id not in parent_request_data_cache:
                 parent_request_data_cache[request.parent_id.id] = {
