@@ -371,9 +371,14 @@ const Submit = (props) => {
 
     const handleChangeDepartment = (event) => {
         if (event?.value) {
+            // Lấy id của "Đơn vị phê duyệt"
+            const departmentId = typeof event?.value === 'object' && event?.value?.id 
+                ? event?.value?.id 
+                : event?.value;
+            
             const payload = {
                 login: login,
-                assign_department_id: Number(event?.value),
+                assign_department_id: Number(departmentId),
                 project_management_id: false,
                 limit: 20,
                 page: 1,
@@ -384,12 +389,20 @@ const Submit = (props) => {
                 ),
             };
             dispatch(userAction.getAssignUser(payload));
-            getAssignUserInfo(event?.value);
+            getAssignUserInfo(departmentId);
+            
+            // CHỈ gọi API khi chọn "Đơn vị phê duyệt"
+            // Truyền id của "Đơn vị phê duyệt" vào assign_department
+            getDeadLineRequest({
+                department_id: departmentId, // Id của "Đơn vị phê duyệt"
+                default_urgency: dataCreateProfile?.default_urgency || '1',
+            });
         } else {
             dispatch(userAction.resetAssignUser());
+            // Clear deadline khi clear Đơn vị phê duyệt
+            setValue('deadline_date', '');
         }
-        // Fix bug #5984 Để trống dealine để user tự nhập
-        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        // TH3: Reset deadline khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
         if (deadlineData?.performance_standard === 0 || deadlineData?.performance_standard === undefined) {
             setValue('deadline_date', '');
         }
@@ -720,7 +733,16 @@ const Submit = (props) => {
                                                 minHeight: 40,
                                                 padding: '7px 0 7px 15px',
                                             }}
-                                            disabled={deadlineData?.performance_standard !== undefined && deadlineData?.performance_standard !== 0}
+                                            // Mặc định: disabled khi chưa chọn "Đơn vị phê duyệt"
+                                            // Sau khi chọn "Đơn vị phê duyệt":
+                                            // TH2: Disabled khi có quy tắc giao việc + định mức (performance_standard !== 0)
+                                            // TH3: Enabled khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
+                                            // Không cần check workflow vì deadline field chỉ hiển thị khi không có workflow
+                                            disabled={
+                                                !getValues()?.department_id?.id || // Disabled nếu chưa chọn "Đơn vị phê duyệt"
+                                                (deadlineData?.performance_standard !== undefined && 
+                                                 deadlineData?.performance_standard !== 0) // Hoặc disabled nếu có quy tắc giao việc + định mức
+                                            }
                                         />
                                     </Box>
                                 </Grid>

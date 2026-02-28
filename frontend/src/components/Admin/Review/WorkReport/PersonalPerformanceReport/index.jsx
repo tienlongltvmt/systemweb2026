@@ -44,6 +44,52 @@ const PersonalPerformanceReport = ({
     });
     const [popupOpen, setPopupOpen] = useState(false);
     const [popupWorkData, setPopupWorkData] = useState([]);
+    const [maxHeight, setMaxHeight] = useState('67vh');
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const workReportHeaderEl = document.querySelector('.work-report-header');
+            const workReportHeaderHeight = workReportHeaderEl 
+                ? workReportHeaderEl.getBoundingClientRect().height
+                : 0;
+
+            const reportFooterEl = document.querySelector('.report-footer');
+            const reportFooterHeight = reportFooterEl
+                ? reportFooterEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + workReportHeaderHeight + reportFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 130;
+            setMaxHeight(`${calculatedMaxHeight}px`);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const workReportHeaderEl = document.querySelector('.work-report-header');
+        const reportFooterEl = document.querySelector('.report-footer');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (workReportHeaderEl) resizeObserver.observe(workReportHeaderEl);
+        if (reportFooterEl) resizeObserver.observe(reportFooterEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
 
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
@@ -672,7 +718,6 @@ const PersonalPerformanceReport = ({
         setPopupWorkData(workData);
         setPopupOpen(true);
     };
-    console.log(data, 'log1')
 
     const content = (
         <Box className="personal-performance-report">
@@ -698,6 +743,7 @@ const PersonalPerformanceReport = ({
                     childrenColumns={columns}
                     disableResize={true}
                     handleClickRow={handleRowClick}
+                    maxHeight={maxHeight}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'
@@ -706,8 +752,7 @@ const PersonalPerformanceReport = ({
 
             <Box className="report-footer" style={{
                 marginTop: 28,
-                padding: '20px',
-                borderTop: '1px solid #E3E3E3',
+                padding: '0 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center'

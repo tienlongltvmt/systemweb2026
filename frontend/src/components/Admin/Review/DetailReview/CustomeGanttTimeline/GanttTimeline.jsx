@@ -143,6 +143,52 @@ export const GanttTimeline = ({
     const headerRef = useRef(null);
     const bodyRef = ganttBodyRef || useRef(null);
     const [containerWidth, setContainerWidth] = useState(0);
+    const [ganttBodyMaxHeight, setGanttBodyMaxHeight] = useState(520);
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+            const detailReviewFooterHeight = detailReviewFooterEl
+                ? detailReviewFooterEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + detailReviewFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 220;
+            setGanttBodyMaxHeight(calculatedMaxHeight < 295 ? 380 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (detailReviewFooterEl) resizeObserver.observe(detailReviewFooterEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
 
     useEffect(() => {
         const updateWidth = () => {
@@ -711,16 +757,39 @@ export const GanttTimeline = ({
         // Cần chia cho scaleFactor để compensate
         let left = rect.left / scaleFactor;
         let top = (rect.bottom + 8) / scaleFactor; // 8px gap
-        
-        // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
-        const viewportWidth = window.innerWidth / scaleFactor;
-        if (left + popupWidth > viewportWidth) {
-            left = viewportWidth - popupWidth - 16;
+        // Lấy bounds của gantt body container
+        const ganttBodyEl = bodyRef.current;
+        if (ganttBodyEl) {
+            const ganttBodyRect = ganttBodyEl.getBoundingClientRect();
+            const ganttBodyRight = ganttBodyRect.right / scaleFactor;
+            const ganttBodyLeft = ganttBodyRect.left / scaleFactor;
+
+            // Kiểm tra nếu popup vượt quá cạnh phải của gantt container
+            if (left + popupWidth > ganttBodyRight) {
+                // Đặt popup bên trái của task bar
+                left = (rect.right / scaleFactor) - popupWidth;
+                // Nếu vẫn bị tràn qua trái container, căn chỉnh theo cạnh phải
+                if (left < ganttBodyLeft) {
+                    left = ganttBodyRight - popupWidth - 16;
+                }
+            }
+            // Đảm bảo popup không vượt quá cạnh trái của container
+            left = Math.max(ganttBodyLeft + 16, left);
+
+            // Đảm bảo popup không vượt quá cạnh phải của container
+            if (left + popupWidth > ganttBodyRight) {
+                left = ganttBodyRight - popupWidth - 16;
+            }
+        } else {
+            // Fallback: kiểm tra tràn viewport (logic cũ)
+            const viewportWidth = window.innerWidth / scaleFactor;
+            if (left + popupWidth > viewportWidth) {
+                left = viewportWidth - popupWidth - 16;
+            }
+
+            // Đảm bảo không âm
+            left = Math.max(16, left);
         }
-        
-        // Đảm bảo không âm
-        left = Math.max(16, left);
-        
         setHoverPosition({ top, left });
         setHoveredTaskId(task?.id);
         
@@ -1046,7 +1115,7 @@ export const GanttTimeline = ({
             </div>
 
             {/* --- Body --- */}
-            <div className="gantt-body" ref={bodyRef}>
+            <div className="gantt-body" ref={bodyRef} style={{ maxHeight: `${ganttBodyMaxHeight}px` }}>
                 {/* Background day cells spanning full height */}
                 <div
                     style={{
@@ -1055,7 +1124,7 @@ export const GanttTimeline = ({
                         left: 0,
                         right: 0,
                         minHeight: '100%',
-                        height: `${flatNodes.length * (rowHeight + 8) + 20}px`, // Tính chiều cao dựa trên số rows
+                        height: `${flatNodes.length * (rowHeight + 8)}px`, // Tính chiều cao dựa trên số rows
                         display: 'flex',
                         width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%',
                         zIndex: 0,
@@ -1194,7 +1263,7 @@ export const GanttTimeline = ({
                                                 cursor: canClick ? 'pointer' : 'default',
                                                 position: 'relative',
                                             }}
-                                            title={tooltipText}
+                                            // title={tooltipText}
                                         >
                                             {/* Progress bar background */}
                                             <div

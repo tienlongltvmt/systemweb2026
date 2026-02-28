@@ -171,6 +171,13 @@ class KPIAssignMonthMain(models.Model):
                 child_department_assign_summary = {'has_assign': [], 'no_assign': []}
                 case_type = 'can_upgrade'
                 objectives_data = []
+                kpi_objective_main_id = {
+                    'id': '',
+                    'name': '',
+                    'code': '',
+                    'version': '',
+                    'state': '',
+                }
                 kpi_plan_id = 0
                 objective_month_main_id = 0
                 if exist_record.department_id.child_ids:
@@ -189,6 +196,14 @@ class KPIAssignMonthMain(models.Model):
                         if lastest_department_plan:
                             kpi_plan_id = lastest_department_plan.id
                             objective_month_main_id = lastest_department_plan.kpi_objective_month_main_id.id
+                            kpi_objective_main = lastest_department_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
+                            kpi_objective_main_id = {
+                                'id': kpi_objective_main.id or '',
+                                'name': kpi_objective_main.name or '',
+                                'code': kpi_objective_main.code or '',
+                                'version': kpi_objective_main.version or '',
+                                'state': kpi_objective_main.state or '',
+                            }
                             objectives_data = self.group_by_assign_items(
                                 items=self.env['kpi.assign.month.item'],
                                 objective_year_items=lastest_department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
@@ -202,6 +217,7 @@ class KPIAssignMonthMain(models.Model):
                     'objectives_data': objectives_data,
                     'kpi_plan_id': kpi_plan_id,
                     'objective_month_main_id': objective_month_main_id,
+                    'kpi_objective_main_id': kpi_objective_main_id,
                     'child_department_assign_summary': child_department_assign_summary,
                     'current_version_data': exist_record.get_detail()
                 }

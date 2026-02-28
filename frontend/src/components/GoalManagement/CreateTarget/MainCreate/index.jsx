@@ -91,6 +91,8 @@ export default function MainCreate(props) {
     const [openPopupEdit, setOpenPopupEdit] = useToggle('');
     const [monthInfoToEdit, setMonthInfoToEdit] = useState('');
     const [filteredObjectiveData, setFilteredObjectiveData] = useState(objectiveData);
+    const [monthlyGoalsMaxHeight, setMonthlyGoalsMaxHeight] = useState(500);
+    const [hoveredMonthId, setHoveredMonthId] = useState(null);
 
     const [selectedTarget, setSelectedTarget] = useState(null);
     const [totalRatio, setTotalRatio] = useState(0);
@@ -334,6 +336,72 @@ export default function MainCreate(props) {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
+
+    // Tính toán maxHeight động cho monthly-goals
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const pageHeaderEl = document.querySelector('.page-header');
+            const pageHeaderHeight = pageHeaderEl 
+                ? pageHeaderEl.getBoundingClientRect().height
+                : 0;
+            
+            const filterVersionsEl = document.querySelector('.filter-versions');
+            const filterVersionsHeight = filterVersionsEl 
+                ? filterVersionsEl.getBoundingClientRect().height
+                : 0;
+
+            const zoneBottomEl = document.querySelector('.zone-bottom');
+            const zoneBottomHeight = zoneBottomEl
+                ? zoneBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + pageHeaderHeight + filterVersionsHeight + zoneBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 150;
+            const newHeight = calculatedMaxHeight < 396 ? 610 : calculatedMaxHeight;
+            
+            // Chỉ update nếu giá trị thay đổi để tránh infinite loop
+            setMonthlyGoalsMaxHeight(prev => {
+                if (Math.abs(prev - newHeight) > 1) {
+                    return newHeight;
+                }
+                return prev;
+            });
+        };
+
+        // Tính toán nhiều lần để đảm bảo DOM đã render xong
+        const timeouts = [];
+        
+        // Lần 1: Sau khi DOM paint (requestAnimationFrame)
+        requestAnimationFrame(() => {
+            calculateMaxHeight();
+        });
+        
+        // Lần 2: Sau 100ms
+        timeouts.push(setTimeout(calculateMaxHeight, 100));
+        
+        // Lần 3: Sau 300ms (cho animation/transition)
+        timeouts.push(setTimeout(calculateMaxHeight, 300));
+        
+        // Lần 4: Sau 600ms (backup cuối cùng)
+        timeouts.push(setTimeout(calculateMaxHeight, 600));
+        
+        const handleResize = () => {
+            calculateMaxHeight();
+        };
+        
+        window.addEventListener('resize', handleResize);
+        
+        return () => {
+            timeouts.forEach(id => clearTimeout(id));
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [isReadOnly, componentType]);
 
     // Xử lý kéo giãn thu nhỏ giữa yearly-goal và monthly-goals
     useEffect(() => {
@@ -629,13 +697,15 @@ export default function MainCreate(props) {
                             style={{
                                 flex: 1,
                                 position: 'relative',
+                                display: 'flex',
+                                flexDirection: 'column',
                                 // Disabled khi không có mục tiêu năm (từ cả objectiveData và childData) HOẶC không select mục tiêu năm nào
                                 opacity: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 0.5 : 1,
                                 pointerEvents: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 'none' : 'auto',
                             }}
                         >
-                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px', marginBottom: 16 }}>Kỳ kế hoạch</Typography>
-                            <Box className='wrap-month'>
+                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px', marginBottom: 16, flexShrink: 0 }}>Kỳ kế hoạch</Typography>
+                            <Box className='wrap-month' style={{ flex: 1, overflowY: 'auto', maxHeight: `${monthlyGoalsMaxHeight}px` }}>
                                 {targetMonthList.map((item) => {
                                     const { month, modifyDeadline, description } = item;
                                     const now = new Date();
@@ -660,12 +730,27 @@ export default function MainCreate(props) {
                                     const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
                                     const disabled = isPast || !selectedTargetYearId || !hasYearlyObjectives;
                                     return (
-                                        <Box className={`month-item ${isPast ? 'past-month' : ''}`} key={month}>
+                                        <Box 
+                                            className={`month-item ${isPast ? 'past-month' : ''}`} 
+                                            key={month}
+                                            onMouseEnter={() => setHoveredMonthId(month)}
+                                            onMouseLeave={() => setHoveredMonthId(null)}
+                                        >
                                             <Box
                                                 display={'flex'}
                                                 alignItems={'center'}
                                                 justifyContent={'space-between'}
-                                                mb={3}
+                                                style={{
+                                                    position: 'sticky',
+                                                    top: -1,
+                                                    backgroundColor: hoveredMonthId === month ? '#F6F6F6' : '#fff',
+                                                    zIndex: 5,
+                                                    paddingTop: 8,
+                                                    paddingBottom: 8,
+                                                    borderBottom: '1px solid #E3E3E3',
+                                                    transition: 'background-color 0.2s',
+                                                    marginBottom: 12
+                                                }}
                                             >
                                                 <Typography
                                                     className='month-title'

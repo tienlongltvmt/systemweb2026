@@ -1080,8 +1080,8 @@ function NewCreateProFile(props) {
         }
         
         // Nếu có performance_standard !== 0 và có dataDeadline từ response, sử dụng trực tiếp
-        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataDeadline) {
-            values.deadline_date = moment(deadlineConfigData.dataDeadline).toDate();
+        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataDeadline.length > 0) {
+            values.deadline_date = moment(deadlineConfigData.dataDeadline).format('YYYY-MM-DD HH:mm:ss');
         }
         
         if ((values.isNotWorkflow || !isTrueWL) && !values.deadline_date) {
@@ -1145,13 +1145,18 @@ function NewCreateProFile(props) {
         const listValuesIdAtt =
             attribute_value_ids || dataCreateProfile?.list_attribute_value_id || [];
         
-        // Ưu tiên lấy assign_department theo thứ tự:
-        // 1. department_id từ params (nếu có)
-        // 2. partner_department_id1?.id (Phòng ban yêu cầu)
-        // 3. department_id?.id (Phòng ban thực hiện)
-        const assignDepartment = department_id 
-            ? department_id 
-            : (getValues()?.partner_department_id1?.id || getValues()?.department_id?.id);
+        // CHỈ gọi API khi chọn "Đơn vị phê duyệt"
+        // assign_department = id của "Đơn vị phê duyệt" (department_id từ params)
+        // KHÔNG dùng "Phòng ban yêu cầu" nữa
+        if (!department_id) {
+            // Không gọi API nếu không có department_id (Đơn vị phê duyệt)
+            return;
+        }
+        
+        // Chỉ gọi API khi có category_id và type_id
+        if (!getValues()?.category_id?.id || !getValues()?.type_id?.id) {
+            return;
+        }
         
         dispatch(
             getDeadline({
@@ -1159,7 +1164,7 @@ function NewCreateProFile(props) {
                 category_id: +getValues()?.category_id?.id,
                 type_id: +getValues()?.type_id?.id,
                 default_urgency: default_urgency ? default_urgency : '1',
-                assign_department: assignDepartment ? +assignDepartment : null,
+                assign_department: +department_id, // LUÔN dùng id của "Đơn vị phê duyệt"
                 attribute_ids:
                     listNewAttribute?.length > 0 ? listNewAttribute.map((i) => i.attribute_id) : [],
                 attribute_value_ids: listValuesIdAtt?.filter((i) => i),

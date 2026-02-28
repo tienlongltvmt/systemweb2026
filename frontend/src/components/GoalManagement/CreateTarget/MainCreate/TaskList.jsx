@@ -33,6 +33,7 @@ const TaskList = ({
     const [isOpenEditDialog, setOpenEditDialog] = useState(false);
     const [selectedTypeId, setSelectedTypeId] = useState(null);
     const [localExtraInfo, setLocalExtraInfo] = useState([]);
+    const [tableMaxHeight, setTableMaxHeight] = useState(500);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     
     // Clone extra_info từ detailData khi component mount hoặc detailData thay đổi
@@ -417,13 +418,78 @@ const TaskList = ({
         }
     }, [totalRatio, onTotalRatioChange]);
 
+    // Tính toán maxHeight động
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const pageHeaderEl = document.querySelector('.page-header');
+            const pageHeaderHeight = pageHeaderEl 
+                ? pageHeaderEl.getBoundingClientRect().height
+                : 0;
+            
+            const filterVersionsEl = document.querySelector('.filter-versions');
+            const filterVersionsHeight = filterVersionsEl 
+                ? filterVersionsEl.getBoundingClientRect().height
+                : 0;
+
+            const zoneBottomEl = document.querySelector('.zone-bottom');
+            const zoneBottomHeight = zoneBottomEl
+                ? zoneBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + pageHeaderHeight + filterVersionsHeight + zoneBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 227;
+            const newHeight = calculatedMaxHeight < 321 ? 500 : calculatedMaxHeight;
+            
+            // Chỉ update nếu giá trị thay đổi để tránh infinite loop
+            setTableMaxHeight(prev => {
+                if (Math.abs(prev - newHeight) > 1) {
+                    return newHeight;
+                }
+                return prev;
+            });
+        };
+
+        // Tính toán nhiều lần để đảm bảo DOM đã render xong
+        const timeouts = [];
+        
+        // Lần 1: Sau khi DOM paint (requestAnimationFrame)
+        requestAnimationFrame(() => {
+            calculateMaxHeight();
+        });
+        
+        // Lần 2: Sau 100ms
+        timeouts.push(setTimeout(calculateMaxHeight, 100));
+        
+        // Lần 3: Sau 300ms (cho animation/transition)
+        timeouts.push(setTimeout(calculateMaxHeight, 300));
+        
+        // Lần 4: Sau 600ms (backup cuối cùng)
+        timeouts.push(setTimeout(calculateMaxHeight, 600));
+        
+        const handleResize = () => {
+            calculateMaxHeight();
+        };
+        
+        window.addEventListener('resize', handleResize);
+        
+        return () => {
+            timeouts.forEach(id => clearTimeout(id));
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [componentType]);
+
     return (
         <>
             <Box
                 className='task-list-container'
                 style={{
-                    maxHeight: '500px',
-                    height: '500px',
+                    maxHeight: `${tableMaxHeight}px`,
                     display: 'flex',
                     flexDirection: 'column',
                 }}

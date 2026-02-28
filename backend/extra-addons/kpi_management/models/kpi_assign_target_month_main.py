@@ -310,13 +310,15 @@ class KPIAssignTargetMonthMain(models.Model):
              '&', ('parent_id.kpi_plan_id', '=', False),
              ('parent_id.kpi_assign_id', '=', False)]
         ])
-
         request_records = self.env['request.request'].search(domain)
         if get_orm_record:
             return request_records
         parent_request_data_cache = {}
         request_records.mapped('user_id')
+        valid_request_ids = plan.item_ids.mapped('request_id.id')
         for request in request_records:
+            # if request.id not in valid_request_ids:
+            #     continue
             request_data = self._get_request_general_data(request)
             if request.parent_id.id not in parent_request_data_cache:
                 parent_request_data_cache[request.parent_id.id] = {
@@ -542,7 +544,9 @@ class KPIAssignTargetMonthMain(models.Model):
             'kpi.assign.employee.month.item'].search(
             [('employee_id.user_id', '=', user_id),
              ('kpi_employee_id', '=', kpi_employee_id),
-             ('objective_month_item_id', '=', obj_month_item_id)])
+             # ('objective_month_item_id', '=', obj_month_item_id)])
+             ('objective_month_item_id', '=', obj_month_item_id),
+             '|', ('assign_amount', '>', 0), ('is_kpi_assigned', '=', True)])
         data = []
         kpi_ids = []
         if not assign_employee_items:
