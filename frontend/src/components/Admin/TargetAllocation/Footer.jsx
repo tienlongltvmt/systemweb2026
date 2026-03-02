@@ -54,6 +54,7 @@ export default function Footer({
     const [openUpgradeVersionModal, setOpenUpgradeVersionModal] = React.useState(false);
     const [openDeleteVersionModal, setOpenDeleteVersionModal] = React.useState(false);
     const [newerKpiAssignId, setNewerKpiAssignId] = React.useState(null);
+    const [deleteVersionMessage, setDeleteVersionMessage] = React.useState('');
     // Id bản ghi vừa tạo (create thành công nhưng confirm lỗi) — dùng để retry chỉ gọi confirm, không gọi lại create
     const [pendingConfirmId, setPendingConfirmId] = React.useState(null);
 
@@ -545,6 +546,7 @@ export default function Footer({
 
     const handleCloseDeleteVersion = () => {
         setOpenDeleteVersionModal(false);
+        setDeleteVersionMessage(''); // Reset message khi đóng modal
         // Chỉ tắt popup, không redirect về list
     };
 
@@ -575,6 +577,9 @@ export default function Footer({
                 if (hasValidation) {
                     // Validation 2: bảng giao đã huỷ/từ chối → hỏi xoá bảng phân bổ
                     if (data.warning_code === 'CONFIRM_CANCELLED_DELETE') {
+                        // Lưu message từ API để hiển thị trong modal
+                        const apiMessage = data?.message;
+                        setDeleteVersionMessage(apiMessage);
                         setOpenDeleteVersionModal(true);
                         return;
                     }
@@ -1127,7 +1132,7 @@ export default function Footer({
                 >
                     <Box style={{ textAlign: 'center' }}>
                         <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
-                            Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?
+                            {deleteVersionMessage}
                         </Typography>
                     </Box>
                 </CommonDialog>
@@ -1282,7 +1287,7 @@ export default function Footer({
             >
                 <Box style={{ textAlign: 'center' }}>
                     <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
-                        Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?
+                        {deleteVersionMessage}
                     </Typography>
                 </Box>
             </CommonDialog>
