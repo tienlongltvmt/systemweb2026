@@ -462,7 +462,6 @@ const ProfileInfomation = (props) => {
                     const {
                         fund_center_id,
                         commitment_group_id,
-                        fund_id,
                         excluded,
                         amount_fund,
                         amount_advance,
@@ -477,15 +476,15 @@ const ProfileInfomation = (props) => {
                     ];
                     const sourceValue = listSourcePaid[excluded ? 1 : 0];
                     
-                    // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ fund_id nếu có
+                    // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ commitment_department_id (API trả về)
                     let departmentPayId = null;
-                    if (fund_id) {
-                        departmentPayId = convertObjectValue(fund_id, true);
+                    if (item?.commitment_department_id) {
+                        departmentPayId = convertObjectValue(item.commitment_department_id, true);
                         // Format label với code nếu có
-                        if (departmentPayId && fund_id?.code && fund_id?.name) {
-                            departmentPayId.label = fund_id?.code 
-                                ? `[${fund_id.code}] - ${fund_id.name}` 
-                                : fund_id.name;
+                        if (departmentPayId && item.commitment_department_id?.code && item.commitment_department_id?.name) {
+                            departmentPayId.label = item.commitment_department_id?.code 
+                                ? `[${item.commitment_department_id.code}] - ${item.commitment_department_id.name}` 
+                                : item.commitment_department_id.name;
                         }
                     }
                     
@@ -493,7 +492,7 @@ const ProfileInfomation = (props) => {
                         fund_center_id: convertObjectValue(fund_center_id, true),
                         commitment_group_id: convertObjectValue(commitment_group_id, true),
                         cost_department_id: sourceValue, // "Nguồn" - Trong/Ngoài ngân sách
-                        department_pay_id: departmentPayId, // "Đơn vị chịu chi phí" - từ fund_id
+                        department_pay_id: departmentPayId, // "Đơn vị chịu chi phí" - từ commitment_department_id
                         amount_fund: amount_fund || 0, // "Giá trị ngân sách" - field name là amount_fund
                         advance_amount: String(amount_advance),
                         residual_amount: String(amount_related_fund),

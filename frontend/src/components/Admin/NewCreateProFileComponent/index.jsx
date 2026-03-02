@@ -809,6 +809,7 @@ function NewCreateProFile(props) {
         return styleButton;
     };
     const renderGroupButton = () => {
+        const isEditMode = id || state?.id;
         return (
             <>
                 <ButtonOutLine
@@ -816,17 +817,27 @@ function NewCreateProFile(props) {
                     styleCustom={styleCustomOutlineNoId}
                     onClick={() => handleCancel()}
                 />
-                <ButtonAccept
-                    title={t('luu_nhap')}
-                    styleCustom={styleCustomStartRequest}
-                    type='submit'
-                />
-                <ButtonAccept
-                    title={t('luu_va_gui')}
-                    styleCustom={styleCustomSaveAndSend}
-                    type='submit'
-                    onClick={() => setValue('start', 'start')}
-                />
+                {isEditMode ? (
+                    <ButtonAccept
+                        title={t('cap_nhat') || 'Cập nhật'}
+                        styleCustom={styleCustomStartRequest}
+                        type='submit'
+                    />
+                ) : (
+                    <>
+                        <ButtonAccept
+                            title={t('luu_nhap')}
+                            styleCustom={styleCustomStartRequest}
+                            type='submit'
+                        />
+                        <ButtonAccept
+                            title={t('luu_va_gui')}
+                            styleCustom={styleCustomSaveAndSend}
+                            type='submit'
+                            onClick={() => setValue('start', 'start')}
+                        />
+                    </>
+                )}
                 {/* <ButtonCommon children={t('luu_va_gui')}  /> */}
             </>
         );
@@ -942,10 +953,24 @@ function NewCreateProFile(props) {
             if (!idPlanConfig && !taskId) {
                 // Truyền pathname hiện tại vào state để có thể quay lại khi click "Chỉnh sửa"
                 const currentPath = location.pathname || PATH_ROUTE.newCreateProfile;
-                // Thêm display_type=cms vào query params
+                
+                // Kiểm tra "Phân loại thông tin" có phải "Rất quan trọng" không
+                const defaultImpact = getValues()?.default_impact;
+                const isVeryImportant = 
+                    (typeof defaultImpact === 'object' && defaultImpact !== null && (defaultImpact?.id === 3 || defaultImpact?.value === '3' || defaultImpact?.value === 3)) ||
+                    defaultImpact === '3' ||
+                    defaultImpact === 3;
+                
+                // Xây dựng query params
+                const queryParams = new URLSearchParams();
+                if (isVeryImportant) {
+                    queryParams.append('required', 'true');
+                }
+                queryParams.append('display_type', 'cms');
+                
                 history.push({
                     pathname: `${PATH_ROUTE.detailRequestNew}/${request_id}`,
-                    search: '?display_type=cms',
+                    search: `?${queryParams.toString()}`,
                     state: { from: currentPath }
                 });
             }
@@ -1074,15 +1099,15 @@ function NewCreateProFile(props) {
                         ];
                         const sourceValue = listSourcePaid[item?.excluded ? 1 : 0];
                         
-                        // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ fund_id nếu có
+                        // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ commitment_department_id (API trả về)
                         let departmentPayId = null;
-                        if (item?.fund_id) {
+                        if (item?.commitment_department_id) {
                             departmentPayId = {
-                                id: item.fund_id.id,
-                                value: item.fund_id.id,
-                                label: item?.fund_id?.code 
-                                    ? `[${item.fund_id.code}] - ${item.fund_id.name}` 
-                                    : item.fund_id.name,
+                                id: item.commitment_department_id.id,
+                                value: item.commitment_department_id.id,
+                                label: item?.commitment_department_id?.code 
+                                    ? `[${item.commitment_department_id.code}] - ${item.commitment_department_id.name}` 
+                                    : item.commitment_department_id.name,
                             };
                         }
                         
@@ -1272,6 +1297,14 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
+        
+        // Đảm bảo lấy default_impact mới nhất từ form trước khi submit
+        // Ưu tiên lấy từ getValues() (giá trị mới nhất trong form) thay vì từ values (có thể là giá trị cũ)
+        const currentDefaultImpact = getValues()?.default_impact;
+        if (currentDefaultImpact) {
+            values.default_impact = currentDefaultImpact;
+        }
+        
         onClickSave(values);
     };
 

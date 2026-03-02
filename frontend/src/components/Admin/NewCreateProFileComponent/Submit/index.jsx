@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState, useRef } from 'react';
 import { Box, Grid, Typography, Button, FormControlLabel } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import * as _ from 'lodash';
@@ -150,9 +150,27 @@ const Submit = (props) => {
     );
     const isReadOnly = id ? true : false;
 
+    // Track requestId và một hash của data để biết khi nào có data mới từ API
+    // Hash này sẽ thay đổi khi data được update (ví dụ: default_impact thay đổi)
+    const lastLoadedDataHash = useRef(null);
+    
     useEffect(() => {
-        if (detailWorkV2?.DATA?.DATA) return handleSetValueDetail(detailWorkV2?.DATA?.DATA);
-    }, []);
+        // Chỉ gọi handleSetValueDetail khi đã có cả detailWorkV2 và listImpactCovert
+        // Để đảm bảo có thể tìm được impactItem đúng
+        // Gọi lại mỗi khi có data mới (khi quay lại edit sau khi update)
+        if (detailWorkV2?.DATA?.DATA && listImpactCovert?.length > 0) {
+            const currentRequestId = detailWorkV2?.DATA?.DATA?.id || detailWorkV2?.id;
+            // Tạo hash từ requestId và default_impact để detect khi data thay đổi
+            const currentImpact = detailWorkV2?.DATA?.DATA?.default_impact?.find((val) => val.active === true)?.code || '1';
+            const dataHash = `${currentRequestId}_${currentImpact}`;
+            
+            // Nếu hash thay đổi (có data mới hoặc default_impact thay đổi), load lại
+            if (lastLoadedDataHash.current !== dataHash) {
+                handleSetValueDetail(detailWorkV2?.DATA?.DATA);
+                lastLoadedDataHash.current = dataHash;
+            }
+        }
+    }, [detailWorkV2, listImpactCovert]);
 
     useEffect(() => {
         if (listUserAssign?.length > 0) {
@@ -194,7 +212,8 @@ const Submit = (props) => {
         const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
         const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
 
-        const author_department_id = dataSource?.author_department_id.id;
+        // "Đơn vị phê duyệt" là assign_department_id, không phải author_department_id
+        const assign_department_id = dataSource?.assign_department_id?.id || dataSource?.assign_department_id;
 
         setActiveImpact(impactId ? impactId : '1');
         setActiveUrgency(urgencyId ? urgencyId : '1');
@@ -202,7 +221,50 @@ const Submit = (props) => {
             setValue('isShowReasonUrgency', true);
             setValue('urgency_reason', dataSource?.urgency_reason);
         }
-        setValue('department_id', author_department_id);
+        // Set department_id từ assign_department_id (Đơn vị phê duyệt)
+        if (assign_department_id) {
+            setValue('department_id', convertObjectValue(dataSource?.assign_department_id, true));
+        }
+        
+        // Set default_impact vào form để khi submit có thể lấy được giá trị đúng
+        if (impactId) {
+            // Tìm item trong listImpactCovert tương ứng với impactId
+            if (listImpactCovert?.length > 0) {
+                const impactItem = listImpactCovert.find((item) => 
+                    item.value === impactId || 
+                    item.id === Number(impactId) ||
+                    item.code === impactId
+                );
+                if (impactItem) {
+                    if (hiddenVeryImportantImpact) {
+                        setValue('default_impact', impactItem.value);
+                    } else {
+                        setValue('default_impact', impactItem);
+                    }
+                } else {
+                    // Fallback: set trực tiếp giá trị code nếu không tìm thấy item
+                    if (hiddenVeryImportantImpact) {
+                        setValue('default_impact', impactId);
+                    } else {
+                        // Tạo object tạm với code và value
+                        setValue('default_impact', { code: impactId, value: impactId, id: Number(impactId) });
+                    }
+                }
+            } else {
+                // Nếu listImpactCovert chưa load, set giá trị trực tiếp
+                if (hiddenVeryImportantImpact) {
+                    setValue('default_impact', impactId);
+                } else {
+                    // Tạo object tạm với code và value
+                    setValue('default_impact', { code: impactId, value: impactId, id: Number(impactId) });
+                }
+            }
+        }
+        
+        // Set isShowPasswordDocument nếu là "Rất quan trọng" (code === '3')
+        if (impactId === '3') {
+            setValue('isShowPasswordDocument', true);
+        }
     };
 
     const fetchTopicsWithPOCode = async () => {
@@ -250,10 +312,60 @@ const Submit = (props) => {
         });
     };
 
+    // Track requestId để biết khi nào có data mới từ dataCreateProfile
+    const lastDataCreateProfileRequestId = useRef(null);
+    
     useEffect(() => {
-        setActiveImpact(dataCreateProfile?.default_impact);
-        hiddenVeryImportantImpact && setValue('default_impact', dataCreateProfile?.default_impact);
-    }, [dataCreateProfile]);
+        // Chỉ set từ dataCreateProfile khi chưa có giá trị trong form (initial load)
+        // Không reset khi user đã chọn giá trị mới hoặc đã load từ detail
+        const currentFormValue = getValues()?.default_impact;
+        const isEditMode = id || location?.state?.id;
+        const currentRequestId = detailWorkV2?.DATA?.DATA?.id || detailWorkV2?.id;
+        
+        // Nếu đang edit và đã có detailWorkV2, không set từ dataCreateProfile (để tránh override giá trị từ detail)
+        // handleSetValueDetail đã xử lý việc set giá trị từ detail
+        if (isEditMode && detailWorkV2?.DATA?.DATA) {
+            // Đã có handleSetValueDetail xử lý, không cần set lại từ dataCreateProfile
+            return;
+        }
+        
+        // Reset khi có requestId mới (quay lại edit với request khác)
+        if (currentRequestId && lastDataCreateProfileRequestId.current !== currentRequestId) {
+            lastDataCreateProfileRequestId.current = currentRequestId;
+        }
+        
+        // Chỉ set từ dataCreateProfile khi chưa có giá trị trong form
+        if (!currentFormValue && dataCreateProfile?.default_impact) {
+            setActiveImpact(dataCreateProfile?.default_impact);
+            if (hiddenVeryImportantImpact) {
+                setValue('default_impact', dataCreateProfile?.default_impact);
+            } else {
+                // Tìm item trong listImpactCovert để set object đầy đủ
+                if (listImpactCovert?.length > 0) {
+                    const impactItem = listImpactCovert.find((item) => 
+                        item.value === dataCreateProfile?.default_impact || 
+                        item.id === Number(dataCreateProfile?.default_impact) ||
+                        item.code === dataCreateProfile?.default_impact
+                    );
+                    if (impactItem) {
+                        setValue('default_impact', impactItem);
+                    } else {
+                        setValue('default_impact', dataCreateProfile?.default_impact);
+                    }
+                } else {
+                    setValue('default_impact', dataCreateProfile?.default_impact);
+                }
+            }
+        } else if (currentFormValue) {
+            // Nếu đã có giá trị trong form, chỉ update activeImpact nếu cần
+            const formImpactValue = typeof currentFormValue === 'object' 
+                ? (currentFormValue?.value || currentFormValue?.code || currentFormValue?.id)
+                : currentFormValue;
+            setActiveImpact(formImpactValue || dataCreateProfile?.default_impact);
+        }
+    }, [dataCreateProfile, id, location?.state?.id, detailWorkV2, listImpactCovert]);
+    
+    // Removed duplicate useEffect - handleSetValueDetail already handles setting default_impact from detailWorkV2
 
     // Lấy deadlineData để kiểm tra performance_standard cho việc disable DatePicker
     const deadlineData = useSelector((state) => state.config);
@@ -261,8 +373,16 @@ const Submit = (props) => {
     const handleImpact = (index, item) => {
         if (isNotReadyEdit) return;
         setActiveImpact(item?.value);
+        
+        // Set vào form trước để đảm bảo giá trị mới nhất được lưu
+        if (hiddenVeryImportantImpact) {
+            setValue('default_impact', item.value);
+        } else {
+            setValue('default_impact', item);
+        }
+        
+        // Sau đó mới update vào dataCreateProfile
         handleChangeFilterProfile('default_impact', item);
-        hiddenVeryImportantImpact && setValue('default_impact', item.value);
 
         setValue('isShowPasswordDocument', false);
         setValue('password_document', '');
@@ -544,7 +664,8 @@ const Submit = (props) => {
                                 })}
                         </Box>
 
-                        {getValues('isShowPasswordDocument') && (
+                        {/* Chỉ hiển thị "Mật khẩu mở tài liệu" khi create, không hiển thị khi edit */}
+                        {getValues('isShowPasswordDocument') && !id && !location?.state?.id && (
                             <TextFieldUrgencyReason
                                 style={{ marginTop: '12px' }}
                                 control={control}
@@ -599,7 +720,7 @@ const Submit = (props) => {
                             </>
                         )} */}
 
-                    {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
+                    {isFund && (
                         <>
                             <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
                             <Grid md={12} xs={12} className={classes.GridFiled}>
@@ -609,39 +730,14 @@ const Submit = (props) => {
                                     placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
                                     control={control}
                                     name='fund_info'
-                                    disabled={isReadOnly}
+                                    disabled={id || location?.state?.id ? true : isReadOnly}
                                     handleOnBlur={handleOnBlur}
                                     requireSignal
                                     error={_.get(errors, 'fund_info', '')}
-                                    textFieldStyle={{
-                                        minHeight: 40,
-                                    }}
-                                    customTitleStyle={{
-                                        fontWeight: 500,
-                                        color: '#151515',
-                                        fontSize: 14,
-                                    }}
-                                />
-                            </Grid>
-                        </>
-                    ) : !id && isFund ? (
-                        <>
-                            <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                            <Grid md={12} xs={12} className={classes.GridFiled}>
-                                <TextFieldDefault
-                                    isNoLabel={false}
-                                    title={t('ho_so_ngan_sach_lien_quan')}
-                                    placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                                    control={control}
-                                    name='fund_info'
-                                    disabled={isReadOnly}
-                                    handleOnBlur={handleOnBlur}
-                                    requireSignal
-                                    error={_.get(errors, 'fund_info', '')}
-                                    isSuggest={true}
-                                    titleSuggest={t(
+                                    isSuggest={!id && !location?.state?.id ? true : false}
+                                    titleSuggest={!id && !location?.state?.id ? t(
                                         'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
-                                    )}
+                                    ) : ''}
                                     textFieldStyle={{
                                         minHeight: 40,
                                     }}
@@ -653,7 +749,7 @@ const Submit = (props) => {
                                 />
                             </Grid>
                         </>
-                    ) : null}
+                    )}
 
                     {(isShowFieldNotWorkflow || !isTrueWL) && !hiddenDeadLineApproved && (
                         <>

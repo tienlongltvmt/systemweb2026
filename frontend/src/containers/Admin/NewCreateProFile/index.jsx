@@ -32,7 +32,7 @@ import * as slaActions from '@actions/SLA';
 import * as searchActions from '@actions/search';
 import * as commonActions from '@actions/common';
 import { makeId } from '@commons/utils';
-import { convertNameGroup, isTop3TimeStamp, toastFail } from '@commons/utils';
+import { convertNameGroup, isTop3TimeStamp, toastFail, toastSuccess } from '@commons/utils';
 import { downloadFileRequest, getWorkStartApi } from '@services/apis/work';
 import { getDetailScheduleRequest } from '@actions/scheduleRequest';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -221,9 +221,42 @@ const NewCreateProFileContainer = (props) => {
         // Lấy id từ URL params hoặc từ state (khi navigate từ detail về create)
         const requestId = id || state?.id;
         if (requestId) {
-            getWorkDetail(+requestId);
+            // Kiểm tra required từ state
+            const isRequired = state?.required === true;
+            
+            if (isRequired) {
+                // Nếu required === true, gọi API check_request_creator trước
+                const payload = {
+                    data: {
+                        login: userInfoAruze?.login,
+                        id: requestId
+                    },
+                    key: 'request.request',
+                    method: 'check_request_creator',
+                };
+                
+                commonApi(payload)
+                    .then((res) => {
+                        const { RESULT = '', STATUS_CODE = '', DATA = false } = res?.data?.result || {};
+                        if (RESULT === 'SUCCESS') {
+                            // Nếu check thành công, tiếp tục gọi getWorkDetailNewV2 để fill data
+                            getWorkDetail(+requestId);
+                        } else {
+                            // Nếu check không thành công, không gọi API detail
+                            setIsLoadingFromDetail(false);
+                            toastFail('Bạn không có quyền chỉnh sửa tờ trình này');
+                        }
+                    })
+                    .catch(() => {
+                        setIsLoadingFromDetail(false);
+                        toastFail('Không thể kiểm tra quyền chỉnh sửa');
+                    });
+            } else {
+                // Nếu required === false hoặc không có, gọi getWorkDetailNewV2 trực tiếp
+                getWorkDetail(+requestId);
+            }
         }
-    }, [id, state?.id]);
+    }, [id, state?.id, state?.required]);
 
     useEffect(() => {
         dispatch(getThemeAction.resetThemeGroupBy());
@@ -358,6 +391,17 @@ const NewCreateProFileContainer = (props) => {
             return convertDataDetail(processWork);
         }
     }, [processWork, state?.id]);
+
+    // Xử lý khi API trả về ERROR - back về màn trước đó
+    const errorWork = useSelector((state) => state.work.errors);
+    useEffect(() => {
+        // Kiểm tra error từ API getWorkDetailNewV2
+        if (errorWork && errorWork.RESULT === 'ERROR' && (state?.id || id)) {
+            setIsLoadingFromDetail(false);
+            // Back về màn trước đó
+            history.goBack();
+        }
+    }, [errorWork, state?.id, id, history]);
 
     // Set expect_work_result từ savedDataCloneWork khi có dữ liệu clone
     useEffect(() => {
@@ -816,14 +860,22 @@ const NewCreateProFileContainer = (props) => {
                 dataCreateProfile?.budget_lines?.length > 0
                     ? dataCreateProfile?.budget_lines
                           .map((item) => {
+                              // "Đơn vị chịu chi phí" -> commitment_department_id
+                              const commitmentDeptId = item.department_pay_id?.id || item.department_pay_id?.value || null;
+                              // Map "Nguồn" (cost_department_id) -> excluded
+                              // cost_department_id.id === 1 (Trong ngân sách) => excluded = false
+                              // cost_department_id.id === 2 (Ngoài ngân sách) => excluded = true
+                              const costDeptId = item.cost_department_id?.id || item.cost_department_id?.value;
+                              const excluded = costDeptId === 2 ? true : false; // 2 = Ngoài ngân sách
+                              
                               return {
                                   fund_center_id: item.fund_center_id?.id,
                                   commitment_group_id: item.commitment_group_id?.id,
                                   amount_fund: item.budget_amount || 0,
                                   residual_amount: item.residual_amount,
                                   amount_advance: item.advance_amount || 0,
-                                  commitment_department_id: item.cost_department_id,
-                                  excluded: item?.isChecked,
+                                  commitment_department_id: commitmentDeptId, // "Đơn vị chịu chi phí" - id của đơn vị
+                                  excluded: excluded, // "Nguồn" - từ cost_department_id
                                   related_amount_fund: item?.related_amount_fund || 0,
                                   related_amount_advance: item?.related_amount_advance || 0,
                               };
@@ -834,14 +886,22 @@ const NewCreateProFileContainer = (props) => {
             const otherFundLines =
                 params?.budget_lines?.length > 0
                     ? params?.budget_lines.map((item) => {
+                          // "Đơn vị chịu chi phí" -> commitment_department_id
+                          const commitmentDeptId = item.department_pay_id?.id || item.department_pay_id?.value || null;
+                          // Map "Nguồn" (cost_department_id) -> excluded
+                          // cost_department_id.id === 1 (Trong ngân sách) => excluded = false
+                          // cost_department_id.id === 2 (Ngoài ngân sách) => excluded = true
+                          const costDeptId = item.cost_department_id?.id || item.cost_department_id?.value;
+                          const excluded = costDeptId === 2 ? true : false; // 2 = Ngoài ngân sách
+                          
                           return {
                               fund_center_id: item.fund_center_id?.id,
                               commitment_group_id: item.commitment_group_id?.id,
                               amount_fund: item.amount_fund || 0,
                               residual_amount: item.residual_amount,
                               amount_advance: item.advance_amount || 0,
-                              commitment_department_id: item.cost_department_id,
-                              excluded: item?.isChecked,
+                              commitment_department_id: commitmentDeptId, // "Đơn vị chịu chi phí" - id của đơn vị
+                              excluded: excluded, // "Nguồn" - từ cost_department_id
                               related_amount_fund: item?.related_amount_fund || 0,
                               related_amount_advance: item?.related_amount_advance || 0,
                               cost_department_id: item?.cost_department_id?.id,
@@ -879,7 +939,7 @@ const NewCreateProFileContainer = (props) => {
                               amount_fund: item.amount_fund,
                               residual_amount: item.residual_amount,
                               amount_advance: item.amount_advance - item?.related_amount_advance,
-                              commitment_department_id: item.cost_department_id,
+                              commitment_department_id: item.commitment_department_id, // "Đơn vị chịu chi phí" - đã map từ department_pay_id
                           };
                       })
                     : [];
@@ -895,8 +955,8 @@ const NewCreateProFileContainer = (props) => {
                               residual_amount: item.residual_amount,
                               amount_advance:
                                   Number(String(item.amount_advance).replace(/,/g, '')) || 0,
-                              // trong ngan sach = 1 => return true
-                              isChecked: item.cost_department_id === '1' ? true : false,
+                              commitment_department_id: item.commitment_department_id, // "Đơn vị chịu chi phí" - đã map từ department_pay_id
+                              excluded: item.excluded, // "Nguồn" - đã map từ cost_department_id trong otherFundLines
                           };
                       })
                     : [];
@@ -990,8 +1050,144 @@ const NewCreateProFileContainer = (props) => {
                 payload.data.request_password = params?.password_document;
             }
 
-            if (id) {
-                workActionCreators.actionUpdateProfile(payload);
+            // Khi edit, gọi API action_update thay vì actionUpdateProfile
+            const requestId = id || state?.id;
+            if (requestId) {
+                // Kiểm tra required từ state - nếu là "Rất quan trọng" thì cần check quyền trước
+                const isRequired = state?.required === true;
+                
+                // Function để gọi API update
+                const callUpdateApi = () => {
+                    // Gọi API action_update với payload format mới
+                    // Lấy default_impact từ params (form values khi submit - ưu tiên nhất), sau đó từ getValues(), cuối cùng từ dataCreateProfile
+                    
+                    // Ưu tiên lấy từ params (form values khi submit) - đây là giá trị mới nhất từ form
+                    const defaultImpactValue = params?.default_impact || getValues()?.default_impact || dataCreateProfile?.default_impact;
+                    
+                    let defaultImpactCode = '1'; // Default value
+                    
+                    if (defaultImpactValue) {
+                        if (typeof defaultImpactValue === 'object' && defaultImpactValue !== null) {
+                            // Nếu là object, lấy value trước (đây là giá trị thực tế), sau đó code hoặc id
+                            defaultImpactCode = defaultImpactValue?.value || defaultImpactValue?.code || defaultImpactValue?.id || '1';
+                        } else if (typeof defaultImpactValue === 'string' || typeof defaultImpactValue === 'number') {
+                            // Nếu là string hoặc number, dùng trực tiếp
+                            defaultImpactCode = String(defaultImpactValue);
+                        }
+                    }
+                    
+                    const updatePayloadData = {
+                        // Thông tin chung
+                        document_type_id: params?.document_type_id?.id,
+                        number_of_artifacts: params?.number_of_artifacts 
+                            ? Number(params.number_of_artifacts.toString().replace(/,/g, ''))
+                            : undefined,
+                        
+                        // Thông tin bổ sung
+                        default_impact: defaultImpactCode,
+                        request_password: defaultImpactCode === '3' ? params?.password_document : undefined,
+                        assign_department: params?.department_id?.value ? Number(params?.department_id?.value) : undefined,
+                        user_id: params?.user_id?.value ? Number(params?.user_id?.value) : undefined,
+                        deadline_date: params?.deadline_date ? convertDateStringLocalToISOUTC(params?.deadline_date) : undefined,
+                        
+                        // Nội dung
+                        name_request: params?.name_request,
+                        request_text: params?.request_text,
+                        expect_work_result: params?.expect_work_result,
+                        
+                        // Trình hộ
+                        partner_department_id: params?.collapseTrinhHo ? (params?.phong_ban_chu_tri?.id || params?.partner_department_id) : undefined,
+                        s_user_id: params?.collapseTrinhHo && dataCreateProfile.type === 'cms' ? params?.nguoi_chu_tri?.id : undefined,
+                        
+                        // Bổ sung ngân sách
+                        fund_reason_id: params?.collapseNganSach ? (params?.fund_reason_id1?.id || params?.fund_reason_id) : undefined,
+                        short_name: params?.collapseNganSach ? params?.short_name : undefined,
+                        
+                        // Chi tiết ngân sách
+                        fund_lines: params?.collapseNganSach && (listFundLinseRequest?.length > 0 || listOtherFundLinseRequest?.length > 0)
+                            ? (listFundLinseRequest?.length > 0 ? listFundLinseRequest : listOtherFundLinseRequest).map((item) => ({
+                                fund_center_id: item.fund_center_id,
+                                commitment_group_id: item.commitment_group_id,
+                                amount_fund: item.amount_fund,
+                                amount_advance: item.amount_advance,
+                                commitment_department_id: item.commitment_department_id,
+                                excluded: item.excluded,
+                                residual_amount: item.residual_amount || '',
+                            }))
+                            : undefined,
+                    };
+                    
+                    // Xóa các field undefined để không gửi lên
+                    Object.keys(updatePayloadData).forEach(key => {
+                        if (updatePayloadData[key] === undefined) {
+                            delete updatePayloadData[key];
+                        }
+                    });
+                    
+                    setIsLoading(true);
+                    commonApi({
+                        data: {
+                            params: {
+                                data: updatePayloadData,
+                            },
+                            id: +requestId,
+                            login: userInfoAruze?.login,
+                        },
+                        key: 'request.request',
+                        method: 'action_update',
+                    })
+                        .then((res) => {
+                            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                                toastSuccess(res?.data?.result?.MESSAGE || 'Cập nhật thành công');
+                                // Navigate đến detail screen sau khi update thành công
+                                history.push({
+                                    pathname: `${PATH_ROUTE.detailRequestNew}/${requestId}`,
+                                    search: '?display_type=cms',
+                                });
+                            } else {
+                                toastFail(res?.data?.result?.MESSAGE || 'Cập nhật không thành công');
+                            }
+                        })
+                        .catch((error) => {
+                            toastFail(error?.data?.result?.MESSAGE || 'Cập nhật không thành công');
+                        })
+                        .finally(() => {
+                            setIsLoading(false);
+                        });
+                };
+                
+                // Nếu required === true, gọi API check_request_creator trước
+                if (isRequired) {
+                    setIsLoading(true);
+                    const checkPayload = {
+                        data: {
+                            login: userInfoAruze?.login,
+                            id: +requestId
+                        },
+                        key: 'request.request',
+                        method: 'check_request_creator',
+                    };
+                    
+                    commonApi(checkPayload)
+                        .then((res) => {
+                            const { RESULT = '' } = res?.data?.result || {};
+                            if (RESULT === 'SUCCESS') {
+                                // Nếu check thành công, tiếp tục gọi API update
+                                callUpdateApi();
+                            } else {
+                                // Nếu check không thành công, hiển thị lỗi
+                                setIsLoading(false);
+                                toastFail(res?.data?.result?.MESSAGE || 'Bạn không có quyền chỉnh sửa tờ trình này');
+                            }
+                        })
+                        .catch((error) => {
+                            setIsLoading(false);
+                            toastFail(error?.data?.result?.MESSAGE || 'Không thể kiểm tra quyền chỉnh sửa');
+                        });
+                } else {
+                    // Nếu không required, gọi API update trực tiếp
+                    callUpdateApi();
+                }
             } else {
                 setIsLoading(true);
                 const callback = (id) => {

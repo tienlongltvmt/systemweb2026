@@ -60,6 +60,8 @@ const ListInfo = (props) => {
     } = props;
     const { t } = useTranslation();
     const { id } = useParams();
+    const location = useLocation();
+    const { state } = location;
     const [tab, setTab] = useState(0);
     const dispatch = useDispatch();
     const classes = useStyles();
@@ -322,7 +324,6 @@ const ListInfo = (props) => {
     const isHaveInfoMationTable =
         dataCreateProfile?.budget_lines?.length > 0 && isFund ? true : false;
 
-    const location = useLocation();
     const isTypeCms = id && processWork && processWork?.type?.code === 'cms';
     const isNotTypeCms = id && processWork?.type?.code !== 'cms';
     const isNewPage = !id && location.pathname === PATH_ROUTE.newCreateProfile;
@@ -510,9 +511,15 @@ const ListInfo = (props) => {
 
     const isShowChat = checkRenderTab(tab) === 'isShowChat' ? 'block' : 'none';
     let listTaskRender = [];
+    
+    // Khi edit (có id hoặc state?.id), chỉ hiển thị 2 tab: "Nội dung" và "Tệp đính kèm"
+    const isEditMode = id || state?.id;
 
     if (typePage === 'schedule') {
         listTaskRender = listTabShowPageSchedule;
+    } else if (isEditMode) {
+        // Khi edit, chỉ hiển thị 2 tab: "Nội dung" và "Tệp đính kèm"
+        listTaskRender = listEditMode;
     } else {
         listTaskRender =
             id && processWork?.last_approval_request === true
@@ -746,6 +753,9 @@ const listDefault = [
     'ho_so_lien_quan',
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'to_trinh_lien_quan'];
+
+// List tab cho edit mode - chỉ hiển thị "Nội dung" và "Tệp đính kèm"
+const listEditMode = ['noi_dung', 'file_dinh_kem'];
 
 const listTabShowPageSchedule = ['noi_dung'];
 const listNotFundDetail = [

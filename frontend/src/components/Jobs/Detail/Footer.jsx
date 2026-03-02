@@ -631,11 +631,21 @@ const Footer = (props) => {
             const params = queryString.parse(location?.search);
             const displayType = params?.display_type;
             
+            // Kiểm tra "Phân loại thông tin" có phải "Rất quan trọng" không (code === '3')
+            const defaultImpact = dataSource?.default_impact;
+            const isVeryImportant = 
+                Array.isArray(defaultImpact) && 
+                defaultImpact.length > 0 &&
+                defaultImpact.find((val) => val?.active === true)?.code === '3';
+            
             // Nếu display_type=cms thì navigate về /request/new-cms
             if (displayType === 'cms') {
                 history.push({
                     pathname: PATH_ROUTE.newCreateProfile,
-                    state: { id: +id }
+                    state: { 
+                        id: +id,
+                        required: isVeryImportant ? true : undefined
+                    }
                 });
             } else {
                 // Lấy pathname từ state (nếu có) hoặc dùng route mặc định
@@ -645,7 +655,10 @@ const Footer = (props) => {
                 // LUÔN truyền state: { id } để đảm bảo loading hiển thị
                 history.push({
                     pathname: previousPath,
-                    state: { id: +id }
+                    state: { 
+                        id: +id,
+                        required: isVeryImportant ? true : undefined
+                    }
                 });
             }
             return;
