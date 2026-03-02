@@ -681,7 +681,7 @@ export default function KpiList() {
                         history.push({
                             pathname: `${PATH_ROUTE.createKPI}/${newVersionId}`,
                             state: {
-                                componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                                componentType: COMPONENT_TYPE.EDIT,
                             },
                         });
                     }
