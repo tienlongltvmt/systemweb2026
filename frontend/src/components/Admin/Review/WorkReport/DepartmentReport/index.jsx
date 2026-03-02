@@ -643,7 +643,7 @@ export default function DepartmentReport() {
             return '0'; // Return default value on error
         }
 
-        return totalHours.toString();
+        return parseFloat(totalHours.toFixed(2)).toString();
     };
 
     const tableSections = [
