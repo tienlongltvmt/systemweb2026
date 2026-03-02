@@ -471,8 +471,15 @@ export default function KpiList() {
             related_assign_ids = [],
             objective_month_main_id,
             kpi_plan_id,
-            kpi_objective_main_data
+            current_version_data,
+            kpi_objective_main_id
         } = apiData;
+
+        // Nếu objectives_data không rỗng => lấy từ kpi_objective_main_id (cùng cấp với current_version_data)
+        // Nếu objectives_data rỗng => lấy từ current_version_data.kpi_objective_main_id
+        const kpi_objective_main_data = (objectives_data && objectives_data.length > 0) 
+            ? kpi_objective_main_id 
+            : current_version_data?.kpi_objective_main_id || null;
 
         // Format: mm/yyyy
         const planningPeriodFormatted = data?.planning_period?.data?.description;
@@ -657,14 +664,44 @@ export default function KpiList() {
         };
 
         const callback = (responseData) => {
-            let caseCheck = responseData.case;
-            if (caseCheck === 2) {
+            const apiData = responseData;
+            
+            // === CASE 2: Có thể nâng cấp ===
+            if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
+                // Nếu objectives_data không rỗng => chuyển thẳng đến màn hình khai báo Bảng giao mới
+                const objectivesData = apiData?.objectives_data || [];
+                if (Array.isArray(objectivesData) && objectivesData.length > 0) {
+                    const data = {
+                        unit: {
+                            id: department_id,
+                            value: department_id,
+                            label: event.department_id?.name,
+                            data: { id: department_id, name: event.department_id?.name, code: event.department_id?.code }
+                        },
+                        term: {
+                            id: event.yearly_period_id?.id,
+                            value: event.yearly_period_id?.id,
+                            label: event.yearly_period_id?.description,
+                            data: event.yearly_period_id
+                        },
+                        planning_period: {
+                            id: monthly_period_id,
+                            value: monthly_period_id,
+                            label: monthly_period_data?.description,
+                            data: monthly_period_data
+                        }
+                    };
+                    handleCase3Create(apiData, data, true); // isUpgrade = true
+                    return;
+                }
+                
+                // Nếu objectives_data rỗng => tạo version mới
                 const increaseVersion = (str) => {
                     if (!str) return str;
                     return str.replace(/(\d+)$/, (n) => String(+n + 1).padStart(n.length, '0'));
                 };
 
-                const currentData = responseData.current_version_data;
+                const currentData = apiData.current_version_data;
                 const params = {
                     login: userInfo.login,
                     id: currentData?.id,
