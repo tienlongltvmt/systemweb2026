@@ -422,42 +422,96 @@ class RequestRequest(models.Model):
         return self.id
 
     def _prepare_request_update_vals(self, api_vals):
+        """
+        Loại hồ sơ: document_type_id
+        Số lượng: number_of_artifacts
+        Phòng ban chủ trì: partner_department_id
+        Người chủ trì: s_user_id
+        Đơn vị thực hiện: assign_department
+        Người thực hiện: user_id
+        Phân loại thông tin: default_impact
+        Mật khẩu mở tài liệu: request_password
+        Tiêu đề: name_request
+        Kết quả cần đạt được: expect_work_result
+        Nội dung: short_name
+        Deadline: deadline_date
+        Định mức hiệu suất tiêu chuẩn: performance_standard
+        Dự án (Trong Giao việc theo dự án): project_management_id
+        Các trường thông tin liên quan vùng Bổ sung ngân sách: fund_lines
+        """
         update_vals = {}
+
+        # 1. Loại hồ sơ: document_type_id
         if 'document_type_id' in api_vals:
             update_vals['document_type_id'] = api_vals['document_type_id']
-        if 'performance_standard' in api_vals:
-            update_vals['performance_standard'] = api_vals['performance_standard']
-        if 'project_id' in api_vals:
-            update_vals['project_id'] = api_vals['project_id']
+
+        # 2. Số lượng: number_of_artifacts
         if 'number_of_artifacts' in api_vals:
             update_vals['number_of_artifacts'] = api_vals['number_of_artifacts']
-        if 'default_impact' in api_vals:
-            update_vals['default_impact'] = api_vals['default_impact']
-        if 'user_id' in api_vals:
-            update_vals['user_id'] = api_vals['user_id']
-        if 'assign_department' in api_vals:
-            update_vals['assign_department'] = api_vals['assign_department']
-        if 'deadline_date' in api_vals:
-            update_vals['deadline_date'] = api_vals['deadline_date']
-        if 'name_request' in api_vals:
-            update_vals['name_request'] = api_vals['name_request']
-        if 'request_text' in api_vals:
-            update_vals['request_text'] = api_vals['request_text']
-        if 's_user_id' in api_vals:
-            update_vals['s_user_id'] = api_vals['s_user_id']
+
+        # 3. Phòng ban chủ trì: partner_department_id
         if 'partner_department_id' in api_vals:
             update_vals['partner_department_id'] = api_vals['partner_department_id']
-        if 'fund_reason_id' in api_vals:
-            update_vals['fund_reason_id'] = api_vals['fund_reason_id']
-        if 'short_name' in api_vals:
-            update_vals['short_name'] = api_vals['short_name']
-        if api_vals.get('default_impact', False) == '3':
+
+        # 4. Người chủ trì: s_user_id
+        if 's_user_id' in api_vals:
+            update_vals['s_user_id'] = api_vals['s_user_id']
+
+        # 5. Đơn vị thực hiện: assign_department
+        if 'assign_department' in api_vals:
+            update_vals['assign_department'] = api_vals['assign_department']
+
+        # 6. Người thực hiện: user_id
+        if 'user_id' in api_vals:
+            update_vals['user_id'] = api_vals['user_id']
+
+        # 7. Phân loại thông tin: default_impact
+        if 'default_impact' in api_vals:
+            update_vals['default_impact'] = api_vals['default_impact']
+
+        # 8. Mật khẩu mở tài liệu: request_password
+        if api_vals.get('default_impact', False) == '3' and not self.check_request_creator():
             request_password = api_vals.get('request_password', False)
             if not request_password or request_password is None:
                 raise ValidationError(
                     'Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
             else:
                 update_vals['request_password'] = self.get_request_encrypted_password(request_password)
+
+        # 9. Tiêu đề: name_request
+        if 'name_request' in api_vals:
+            update_vals['name_request'] = api_vals['name_request']
+
+        # 10. Kết quả cần đạt được: expect_work_result (Bổ sung mới)
+        if 'expect_work_result' in api_vals:
+            update_vals['expect_work_result'] = api_vals['expect_work_result']
+
+        # 11. Nội dung: short_name
+        if 'short_name' in api_vals:
+            update_vals['short_name'] = api_vals['short_name']
+
+        # 12. Deadline: deadline_date
+        if 'deadline_date' in api_vals:
+            update_vals['deadline_date'] = api_vals['deadline_date']
+
+        # 13. Định mức hiệu suất tiêu chuẩn: performance_standard
+        if 'performance_standard' in api_vals:
+            update_vals['performance_standard'] = api_vals['performance_standard']
+
+        # 14. Dự án (Trong Giao việc theo dự án): project_management_id (Bổ sung mới)
+        if 'project_management_id' in api_vals:
+            update_vals['project_management_id'] = api_vals['project_management_id']
+
+        # --- Các trường khác (Giữ lại để tránh lỗi logic cũ) ---
+        if 'project_id' in api_vals:
+            update_vals['project_id'] = api_vals['project_id']
+
+        if 'request_text' in api_vals:
+            update_vals['request_text'] = api_vals['request_text']
+
+        if 'fund_reason_id' in api_vals:
+            update_vals['fund_reason_id'] = api_vals['fund_reason_id']
+
         if 'fund_lines' in api_vals:
             fund_info = api_vals.get('fund_lines')
             if fund_info:
@@ -465,10 +519,11 @@ class RequestRequest(models.Model):
                     [('id', '=', api_vals.get('related_fund_id', -1))], limit=1)
                 request_fund, fund_lines = related_fund.action_create_info(fund_info)
                 update_vals.update(fund_id=request_fund.id,
-                            related_fund_id=request_fund.id,
-                            fund_line_ids=[(6, 0, fund_lines.ids)])
+                                   related_fund_id=request_fund.id,
+                                   fund_line_ids=[(6, 0, fund_lines.ids)])
             else:
                 update_vals.update(fund_id=False, related_fund_id=False, fund_line_ids=False)
+
         return update_vals
 
     # validate variable api_vals for function create_request_api
