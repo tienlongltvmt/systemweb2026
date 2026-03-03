@@ -133,6 +133,7 @@ export const PATH_ROUTE = {
     detailReview: '/request/detail-review',
     personalReport: '/request/personal-report',
     departmentReport: '/request/department-report',
+    planReport: '/request/plan-report',
     personalPerformanceReport: '/request/personal-performance-report',
     departmentPerformanceReport: '/request/department-performance-report',
     requestAssignConfig: '/request/request-assign-config',

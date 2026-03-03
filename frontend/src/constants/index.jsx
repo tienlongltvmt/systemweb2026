@@ -130,6 +130,7 @@ import TargetAllocation from '@components/Admin/TargetAllocation'
 import DetailReview from '@components/Admin/Review/DetailReview'
 import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
+import PlanReport from '@components/Admin/Review/WorkReport/PlanReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
 import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
@@ -210,6 +211,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: DepartmentReport,
+    },
+    {
+        id: 1032,
+        pathRoute: PATH_ROUTE.planReport,
+        name: 'Xem báo cáo kế hoạch',
+        exact: true,
+        module: 'admin',
+        component: PlanReport,
     },
     {
         id: 1022,
