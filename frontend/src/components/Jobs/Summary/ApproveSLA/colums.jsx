@@ -7,6 +7,23 @@ import { icons } from '@assets/index';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 
+// Format thời gian SLA để phần phút luôn có 2 chữ số
+const formatSlaTime = (slaValue) => {
+    if (!slaValue || typeof slaValue !== 'string') return slaValue || '';
+    
+    // Kiểm tra format chứa 'h' (ví dụ: 2h5, 6h0, 1h20)
+    if (slaValue.includes('h')) {
+        const parts = slaValue.split('h');
+        if (parts.length === 2) {
+            const hours = parts[0];
+            const minutes = parts[1].padStart(2, '0'); // Thêm số 0 đằng trước nếu chỉ có 1 chữ số
+            return `${hours}h${minutes}`;
+        }
+    }
+    
+    return slaValue;
+};
+
 export const columns =
     [
         {
@@ -110,22 +127,22 @@ export const columns =
                 );
             },
         },
-        {
-            id: 8,
-            title: 'Lí do',
-            key: 'reason',
-            minWidth: 250,
-            render: (row) => {
-                const reason = row?.reason || '';
-                return (
-                    <Tooltip title={reason} placement="top">
-                        <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {reason}
-                        </Box>
-                    </Tooltip>
-                );
-            },
-        },
+        // {
+        //     id: 8,
+        //     title: 'Lí do',
+        //     key: 'reason',
+        //     minWidth: 250,
+        //     render: (row) => {
+        //         const reason = row?.reason || '';
+        //         return (
+        //             <Tooltip title={reason} placement="top">
+        //                 <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        //                     {reason}
+        //                 </Box>
+        //             </Tooltip>
+        //         );
+        //     },
+        // },
         {
             id: 9,
             title: 'deadline_cu',
@@ -152,7 +169,7 @@ export const columns =
             render: (row) => {
                 return (
                     <>
-                        {row?.sla_old || ''}
+                        {formatSlaTime(row?.sla_old)}
                     </>
                 );
             },
@@ -165,7 +182,7 @@ export const columns =
             render: (row) => {
                 return (
                     <>
-                        {row?.sla_new || ''}
+                        {formatSlaTime(row?.sla_new)}
                     </>
                 );
             },
