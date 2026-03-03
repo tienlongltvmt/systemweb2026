@@ -23,6 +23,7 @@ import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
 import { getYearlyPeriodList, getMonthlyPeriodList, getReportPeriodList } from '@services/actions/requestAssign';
 import { toastFail, showPlanStatus } from '@commons/utils';
+import PopupPlanReport from './PopupPlanReport';
 
 export default function WorkReportList() {
     const history = useHistory();
@@ -67,6 +68,7 @@ export default function WorkReportList() {
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
     const [updateDataInfo, setUpdateDataInfo] = useState(null);
+    const [openPlanReportModal, setOpenPlanReportModal] = useToggle(false);
     const [defaultValues, setDefaultValues] = useState(null);
     const scrollContainerRef = React.useRef(null);
     const [maxHeight, setMaxHeight] = React.useState('calc(100vh - 350px)');
@@ -972,6 +974,10 @@ export default function WorkReportList() {
         setOpenCreateModal(false);
     };
 
+    const handleOpenPlanReport = () => {
+        setOpenPlanReportModal(true);
+    };
+
     const handleSubmitCreate = async (data) => {
         try {
             setLoading(true);
@@ -1431,7 +1437,11 @@ export default function WorkReportList() {
                 setCanSearchWhenSelectOption={setCanSearchWhenSelectOption}
             />
 
-            <ActionWorkReportList title='Danh sách báo cáo công việc' handAddNew={handleAddNew} />
+            <ActionWorkReportList
+                title='Danh sách báo cáo công việc'
+                handAddNew={handleAddNew}
+                onOpenPlanReport={handleOpenPlanReport}
+            />
 
             <Box ref={scrollContainerRef}>
                 <CustomizedGroupTable
@@ -1474,6 +1484,12 @@ export default function WorkReportList() {
                 onClose={handleCloseCreateModal}
                 onSubmit={handleSubmitCreate}
                 defaultValues={defaultValues}
+            />
+
+            {/* Popup filter + load báo cáo kế hoạch */}
+            <PopupPlanReport
+                open={openPlanReportModal}
+                onClose={() => setOpenPlanReportModal(false)}
             />
 
             {/* Modal xác nhận xóa */}
