@@ -154,6 +154,17 @@ const Submit = (props) => {
     // Hash này sẽ thay đổi khi data được update (ví dụ: default_impact thay đổi)
     const lastLoadedDataHash = useRef(null);
     
+    // Track giá trị ban đầu của default_impact khi load từ detailWorkV2 (để check khi edit)
+    // null = chưa load hoặc create mode, '1'/'2'/'3' = giá trị ban đầu khi edit
+    const initialImpactIdRef = useRef(null);
+    
+    // Reset initialImpactIdRef khi không ở edit mode
+    useEffect(() => {
+        if (!id && !location?.state?.id) {
+            initialImpactIdRef.current = null;
+        }
+    }, [id, location?.state?.id]);
+    
     useEffect(() => {
         // Chỉ gọi handleSetValueDetail khi đã có cả detailWorkV2 và listImpactCovert
         // Để đảm bảo có thể tìm được impactItem đúng
@@ -226,6 +237,9 @@ const Submit = (props) => {
             setValue('department_id', convertObjectValue(dataSource?.assign_department_id, true));
         }
         
+        // Lưu giá trị ban đầu của impactId để check khi edit
+        initialImpactIdRef.current = impactId || '1';
+        
         // Set default_impact vào form để khi submit có thể lấy được giá trị đúng
         if (impactId) {
             // Tìm item trong listImpactCovert tương ứng với impactId
@@ -261,9 +275,21 @@ const Submit = (props) => {
             }
         }
         
-        // Set isShowPasswordDocument nếu là "Rất quan trọng" (code === '3')
+        // Set isShowPasswordDocument:
+        // - Khi edit và ban đầu đã là "Rất quan trọng" → KHÔNG hiển thị field
+        // - Khi edit và ban đầu KHÔNG phải "Rất quan trọng" → sẽ hiển thị khi user đổi thành "Rất quan trọng"
+        // - Khi create → sẽ hiển thị khi user chọn "Rất quan trọng"
+        const isEditMode = id || location?.state?.id;
         if (impactId === '3') {
-            setValue('isShowPasswordDocument', true);
+            // Nếu là edit mode và ban đầu đã là "Rất quan trọng", không hiển thị field
+            if (isEditMode && initialImpactIdRef.current === '3') {
+                setValue('isShowPasswordDocument', false);
+            } else {
+                // Create mode hoặc edit mode nhưng ban đầu không phải "Rất quan trọng"
+                setValue('isShowPasswordDocument', true);
+            }
+        } else {
+            setValue('isShowPasswordDocument', false);
         }
     };
 
@@ -384,10 +410,28 @@ const Submit = (props) => {
         // Sau đó mới update vào dataCreateProfile
         handleChangeFilterProfile('default_impact', item);
 
-        setValue('isShowPasswordDocument', false);
-        setValue('password_document', '');
+        // Logic hiển thị password field:
+        // - Create mode: hiển thị nếu chọn "Rất quan trọng" (id === 3)
+        // - Edit mode: chỉ hiển thị nếu ban đầu KHÔNG phải "Rất quan trọng" nhưng đổi thành "Rất quan trọng"
+        const isEditMode = id || location?.state?.id;
         if (item?.id === 3) {
-            setValue('isShowPasswordDocument', true);
+            if (!isEditMode) {
+                // Create mode: luôn hiển thị khi chọn "Rất quan trọng"
+                setValue('isShowPasswordDocument', true);
+            } else {
+                // Edit mode: chỉ hiển thị nếu ban đầu KHÔNG phải "Rất quan trọng"
+                if (initialImpactIdRef.current !== '3') {
+                    setValue('isShowPasswordDocument', true);
+                } else {
+                    // Ban đầu đã là "Rất quan trọng", không hiển thị field
+                    setValue('isShowPasswordDocument', false);
+                    setValue('password_document', '');
+                }
+            }
+        } else {
+            // Không phải "Rất quan trọng", ẩn field và xóa password
+            setValue('isShowPasswordDocument', false);
+            setValue('password_document', '');
         }
     };
 
@@ -664,23 +708,46 @@ const Submit = (props) => {
                                 })}
                         </Box>
 
-                        {/* Chỉ hiển thị "Mật khẩu mở tài liệu" khi create, không hiển thị khi edit */}
-                        {getValues('isShowPasswordDocument') && !id && !location?.state?.id && (
-                            <TextFieldUrgencyReason
-                                style={{ marginTop: '12px' }}
-                                control={control}
-                                handleOnChange={onChangePassword}
-                                textDefault={getValues().password_document}
-                                error={errors}
-                                maxLength={24}
-                                title={t('mat_khau_mo_tai_lieu')}
-                                isRequire={true}
-                                isShowMaxLength={false}
-                                name='password_document'
-                                placeholder={t('nhap_mat_khau_mo_tai_lieu')}
-                                type='password'
-                            />
-                        )}
+                        {/* Hiển thị "Mật khẩu mở tài liệu":
+                            - Khi create: hiển thị nếu chọn "Rất quan trọng"
+                            - Khi edit:
+                              + Nếu ban đầu đã là "Rất quan trọng" → KHÔNG hiển thị (logic cũ)
+                              + Nếu ban đầu KHÔNG phải "Rất quan trọng" nhưng đổi thành "Rất quan trọng" → HIỂN THỊ (logic mới)
+                        */}
+                        {(() => {
+                            const isEditMode = id || location?.state?.id;
+                            const currentImpact = getValues()?.default_impact;
+                            const currentImpactCode = typeof currentImpact === 'object' && currentImpact !== null
+                                ? (currentImpact?.value || currentImpact?.code || currentImpact?.id)
+                                : currentImpact;
+                            const isCurrentlyVeryImportant = currentImpactCode === '3' || currentImpactCode === 3;
+                            const wasInitiallyVeryImportant = initialImpactIdRef.current === '3';
+                            
+                            // Create mode: hiển thị nếu chọn "Rất quan trọng"
+                            // Edit mode: 
+                            //   - Nếu ban đầu đã là "Rất quan trọng" → KHÔNG hiển thị
+                            //   - Nếu ban đầu KHÔNG phải "Rất quan trọng" nhưng hiện tại là "Rất quan trọng" → HIỂN THỊ
+                            const shouldShowPasswordField = !isEditMode
+                                ? getValues('isShowPasswordDocument') && isCurrentlyVeryImportant
+                                : isCurrentlyVeryImportant && !wasInitiallyVeryImportant;
+                            
+                            return shouldShowPasswordField ? (
+                                <TextFieldUrgencyReason
+                                    style={{ marginTop: '12px' }}
+                                    control={control}
+                                    handleOnChange={onChangePassword}
+                                    textDefault={getValues().password_document}
+                                    error={errors}
+                                    maxLength={24}
+                                    title={t('mat_khau_mo_tai_lieu')}
+                                    isRequire={true}
+                                    isShowMaxLength={false}
+                                    name='password_document'
+                                    placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                                    type='password'
+                                />
+                            ) : null;
+                        })()}
                     </Grid>
 
                     {/* {(getValues()?.type_id || getValues()?.request_type?.id) &&

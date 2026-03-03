@@ -1139,10 +1139,22 @@ const NewCreateProFileContainer = (props) => {
                         .then((res) => {
                             if (res?.data?.result?.RESULT === 'SUCCESS') {
                                 toastSuccess(res?.data?.result?.MESSAGE || 'Cập nhật thành công');
+                                
+                                // Kiểm tra "Phân loại thông tin" có phải "Rất quan trọng" không
+                                // Nếu là "Rất quan trọng" (code === '3'), thêm required=true vào URL để đồng bộ với logic khi tạo
+                                const isVeryImportant = defaultImpactCode === '3';
+                                
+                                // Xây dựng query params
+                                const queryParams = new URLSearchParams();
+                                if (isVeryImportant) {
+                                    queryParams.append('required', 'true');
+                                }
+                                queryParams.append('display_type', 'cms');
+                                
                                 // Navigate đến detail screen sau khi update thành công
                                 history.push({
                                     pathname: `${PATH_ROUTE.detailRequestNew}/${requestId}`,
-                                    search: '?display_type=cms',
+                                    search: `?${queryParams.toString()}`,
                                 });
                             } else {
                                 toastFail(res?.data?.result?.MESSAGE || 'Cập nhật không thành công');
