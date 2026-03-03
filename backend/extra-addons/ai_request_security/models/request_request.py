@@ -1587,8 +1587,8 @@ class RequestRequest(models.Model):
                 # Không hiển thị nút Cập nhật tiến độ cho Task cha (có task con)
                 if self.child_ids:
                     continue
-                # ADDED: Chỉ người tạo, người thực hiện, hoặc quản lý trực tiếp mới thấy
-                if not (self._is_create_uid() or self._is_assign_user() or self._is_manager()):
+                # ADDED: Chỉ người thực hiện, hoặc quản lý trực tiếp mới thấy
+                if not (self._is_assign_user() or self._is_manager()):
                     continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
