@@ -436,8 +436,14 @@ class RequestRequest(models.Model):
         Nội dung: short_name
         Deadline: deadline_date
         Định mức hiệu suất tiêu chuẩn: performance_standard
-        Dự án (Trong Giao việc theo dự án): project_management_id
         Các trường thông tin liên quan vùng Bổ sung ngân sách: fund_lines
+        Kỳ báo cáo: report_period_id
+        Kỳ kế hoạch: monthly_period_id
+        Kỳ năm: yearly_period_id
+        Giao việc theo dự án:
+            Dự án: project_id
+        Giao việc theo kế hoạch:
+            Ngày bắt đầu công việc: bas_from_date
         """
         update_vals = {}
 
@@ -470,6 +476,7 @@ class RequestRequest(models.Model):
             update_vals['default_impact'] = api_vals['default_impact']
 
         # 8. Mật khẩu mở tài liệu: request_password
+        # Logic: Chỉ xử lý khi mức độ mật (default_impact) là '3'
         if api_vals.get('default_impact', False) == '3' and not self.check_request_creator():
             request_password = api_vals.get('request_password', False)
             if not request_password or request_password is None:
@@ -482,7 +489,7 @@ class RequestRequest(models.Model):
         if 'name_request' in api_vals:
             update_vals['name_request'] = api_vals['name_request']
 
-        # 10. Kết quả cần đạt được: expect_work_result (Bổ sung mới)
+        # 10. Kết quả cần đạt được: expect_work_result
         if 'expect_work_result' in api_vals:
             update_vals['expect_work_result'] = api_vals['expect_work_result']
 
@@ -498,20 +505,7 @@ class RequestRequest(models.Model):
         if 'performance_standard' in api_vals:
             update_vals['performance_standard'] = api_vals['performance_standard']
 
-        # 14. Dự án (Trong Giao việc theo dự án): project_management_id (Bổ sung mới)
-        if 'project_management_id' in api_vals:
-            update_vals['project_management_id'] = api_vals['project_management_id']
-
-        # --- Các trường khác (Giữ lại để tránh lỗi logic cũ) ---
-        if 'project_id' in api_vals:
-            update_vals['project_id'] = api_vals['project_id']
-
-        if 'request_text' in api_vals:
-            update_vals['request_text'] = api_vals['request_text']
-
-        if 'fund_reason_id' in api_vals:
-            update_vals['fund_reason_id'] = api_vals['fund_reason_id']
-
+        # 14. Các trường thông tin liên quan vùng Bổ sung ngân sách: fund_lines
         if 'fund_lines' in api_vals:
             fund_info = api_vals.get('fund_lines')
             if fund_info:
@@ -523,6 +517,32 @@ class RequestRequest(models.Model):
                                    fund_line_ids=[(6, 0, fund_lines.ids)])
             else:
                 update_vals.update(fund_id=False, related_fund_id=False, fund_line_ids=False)
+
+        # 15. Kỳ báo cáo: report_period_id
+        if 'report_period_id' in api_vals:
+            update_vals['report_period_id'] = api_vals['report_period_id']
+
+        # 16. Kỳ kế hoạch: monthly_period_id
+        if 'monthly_period_id' in api_vals:
+            update_vals['monthly_period_id'] = api_vals['monthly_period_id']
+
+        # 17. Kỳ năm: yearly_period_id
+        if 'yearly_period_id' in api_vals:
+            update_vals['yearly_period_id'] = api_vals['yearly_period_id']
+
+        # 18. Giao việc theo dự án - Dự án: project_id
+        if 'project_id' in api_vals:
+            update_vals['project_id'] = api_vals['project_id']
+
+        # 19. Giao việc theo kế hoạch - Ngày bắt đầu công việc: bas_from_date
+        if 'bas_from_date' in api_vals:
+            update_vals['bas_from_date'] = api_vals['bas_from_date']
+
+        # --- Các trường cũ còn lại (Giữ lại để đảm bảo tính tương thích nếu có) ---
+        if 'request_text' in api_vals:
+            update_vals['request_text'] = api_vals['request_text']
+        if 'fund_reason_id' in api_vals:
+            update_vals['fund_reason_id'] = api_vals['fund_reason_id']
 
         return update_vals
 
