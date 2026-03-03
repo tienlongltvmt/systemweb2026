@@ -324,7 +324,7 @@ const Item = (props) => {
                                 >
                                     <img className={classes?.iconClock} src={icons?.iconClock} />
                                     <Typography className={classes?.txtClockSLA}>
-                                        {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}111
+                                        {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}
                                     </Typography>
                                 </Box>
                             }

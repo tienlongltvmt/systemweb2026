@@ -1080,8 +1080,8 @@ function NewCreateProFile(props) {
         }
         
         // Nếu có performance_standard !== 0 và có dataDeadline từ response, sử dụng trực tiếp
-        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataDeadline) {
-            values.deadline_date = moment(deadlineConfigData.dataDeadline).toDate();
+        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataDeadline.length > 0) {
+            values.deadline_date = moment(deadlineConfigData.dataDeadline[0]).format('YYYY-MM-DD HH:mm:ss');
         }
         
         if ((values.isNotWorkflow || !isTrueWL) && !values.deadline_date) {
