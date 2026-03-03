@@ -744,6 +744,8 @@ const FilterMapping = (props) => {
                                     fontSize: 14,
                                     fontWeight: 500,
                                 }}
+                                countByChildren
+                                checkConfigRequestRule={false}
                             />
                         </Grid>
 
