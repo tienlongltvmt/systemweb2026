@@ -32,7 +32,8 @@ class RequestSLARule(models.Model):
             max_attribute_values_number = -1
             sla_rules = self.search([('request_type_id', '=', request_type.id)]).mapped('line_ids')
             for sla_rule in sla_rules:
-                if request_category.id in sla_rule.categ_ids.ids \
+                if sla_rule.department_id.id in department.ids \
+                        and request_category.id in sla_rule.categ_ids.ids \
                         and set(attribute_values.ids).issubset(sla_rule.attr_value_ids.ids) \
                         and max_attribute_values_number < len(attribute_values.ids):
                     sla_rule_with_maximum_attribute_values = sla_rule
