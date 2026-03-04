@@ -191,10 +191,6 @@ export default function PopupPlanReport(props) {
                         }}
                     />
                 </Box>
-
-                <Typography style={{ fontSize: 12, color: '#758598' }}>
-                    Màn xem báo cáo kế hoạch là chế độ chỉ đọc, không cho phép chỉnh sửa dữ liệu.
-                </Typography>
             </Box>
         </CommonDialog>
     );
