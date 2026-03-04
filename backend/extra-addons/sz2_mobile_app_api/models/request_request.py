@@ -79,7 +79,16 @@ class RequestRequest(models.Model):
         return published_action_permissions
 
     def delete_attachment(self, attachment_ids):
-        self._delete_attachments(attachment_ids)
+        if not attachment_ids:
+            return False
+        for id in attachment_ids:
+            attachment = self.env['ir.attachment'].search([('id', '=', id)])
+            if not attachment or attachment.res_model != 'request.request':
+                raise ValidationError('Không tìm thấy tệp đính kèm')
+            request_id = attachment.request_id
+            if not ((request_id.status == 'started' and not request_id.parent_id and request_id.create_uid == request_id.env.user and request_id.type == 'cms') or (request_id.type in ['task', 'service_desk'] and request_id.status not in ['closed', 'flag_cancel', 'flag_reject'])):
+                raise ValidationError('Không thể xoá tệp đính kèm!')
+            attachment.unlink()
         return True
 
     def clone_request(self, source_id, user, **kwargs):
