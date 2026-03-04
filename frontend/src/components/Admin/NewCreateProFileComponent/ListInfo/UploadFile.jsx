@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import icons from '@assets/icon';
 import { getUserInfoAruze } from '@commons/storage';
 import moment from 'moment';
-import { useParams } from 'react-router';
+import { useParams, useLocation } from 'react-router';
 import { downloadFileRequest } from '@services/apis/work';
 import { useSelector } from 'react-redux';
 import { convertTimeStampUTCToLocal, convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
@@ -35,7 +35,11 @@ const UploadFileCustom = (props) => {
     const processWork = useSelector((state) => state?.work?.dataWorkDetail);
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
-    const { id } = useParams();
+    const { id: idFromParams } = useParams();
+    const location = useLocation();
+    const { state } = location;
+    // Lấy id từ nhiều nguồn: URL params, location.state, hoặc processWork.id
+    const id = idFromParams || state?.id || processWork?.id;
     const fileInputRef = useRef(null);
 
     const style = makeStyles((theme) => ({
@@ -355,9 +359,15 @@ const UploadFileCustom = (props) => {
                                 processWork?.list_attachment_url
                                     ?.map((i) => i.attachment_id)
                                     ?.indexOf(item.id) !== -1;
+                            // Cho phép xóa file khi:
+                            // 1. Create mode (!id)
+                            // 2. Edit mode nhưng file chưa upload (!isExistUploaded)
+                            // 3. Edit mode và file đã upload (isExistUploaded) - cho phép xóa để gọi API
                             const isShowDelete = !id
                                 ? true
-                                : id && isDisabled && !isExistUploaded
+                                : id && !isExistUploaded
+                                ? true
+                                : id && isExistUploaded && !isDisabled
                                 ? true
                                 : false;
 
@@ -459,11 +469,15 @@ const UploadFileCustom = (props) => {
         //     return newList;
         // });
 
+        const fileToRemove = dataCreateProfile.files[indexToRemove];
+        
+        // Chỉ xóa khỏi local state, không gọi API ngay
+        // API xóa sẽ được gọi khi click "Cập nhật"
         const newList = [...dataCreateProfile.files];
-        const fileToRemove = newList[indexToRemove];
-        URL.revokeObjectURL(fileToRemove.preview);
+        if (fileToRemove?.preview) {
+            URL.revokeObjectURL(fileToRemove.preview);
+        }
         newList.splice(indexToRemove, 1);
-
         handleChangeFilterProfile('files', newList);
 
         if (fileInputRef.current) {
@@ -612,7 +626,7 @@ const UploadFileCustom = (props) => {
                                 </div>
                             </div>
                             <IconButton
-                                className={classes.closeButton}
+                                className={`close-button ${classes.closeButton}`}
                                 onClick={() => handleRemove(index)}
                             >
                                 <CloseIcon />

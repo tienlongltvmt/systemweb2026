@@ -206,6 +206,8 @@ const NewCreateProFileContainer = (props) => {
     
     // Track xem đã gọi getRequestAttachments chưa để tránh gọi nhiều lần
     const hasCalledGetAttachmentsRef = useRef(false);
+    // Track danh sách file ban đầu (từ API) để so sánh khi update
+    const initialFilesRef = useRef([]);
 
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
     const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
@@ -294,6 +296,9 @@ const NewCreateProFileContainer = (props) => {
                 // Set vào dataCreateProfile với check an toàn
                 // Chỉ set nếu có file và chưa có files trong dataCreateProfile (tránh override data từ processWork)
                 if (listFileUploaded.length > 0) {
+                    // Lưu danh sách file ban đầu để so sánh khi update
+                    initialFilesRef.current = listFileUploaded.map(f => f.id).filter(Boolean);
+                    
                     setDataCreateProfile((prev) => {
                         try {
                             if (!prev) {
@@ -435,6 +440,9 @@ const NewCreateProFileContainer = (props) => {
             }).filter(Boolean);
             
             if (listFileUploaded.length > 0) {
+                // Lưu danh sách file ban đầu để so sánh khi update
+                initialFilesRef.current = listFileUploaded.map(f => f.id).filter(Boolean);
+                
                 setDataCreateProfile((prev) => {
                     if (!prev) {
                         return { ...dataDefaultCreateProfile, files: listFileUploaded };
@@ -1171,14 +1179,6 @@ const NewCreateProFileContainer = (props) => {
                 
                 // Function để gọi API update
                 const callUpdateApi = () => {
-                    // Console.log params để debug
-                    console.log('[Update] Params từ form:', {
-                        params,
-                        number_of_artifacts: params?.number_of_artifacts,
-                        getValues_number_of_artifacts: getValues()?.number_of_artifacts,
-                        dataCreateProfile_number_of_artifacts: dataCreateProfile?.number_of_artifacts,
-                    });
-                    
                     // Gọi API action_update với payload format mới
                     // Lấy default_impact từ params (form values khi submit - ưu tiên nhất), sau đó từ getValues(), cuối cùng từ dataCreateProfile
                     
@@ -1248,19 +1248,56 @@ const NewCreateProFileContainer = (props) => {
                     // Console.log payload để debug
                     console.log('[Update] Payload cuối cùng gửi lên API:', updatePayloadData);
                     
-                    setIsLoading(true);
-                    commonApi({
-                        data: {
-                            params: {
-                                data: updatePayloadData,
+                    // Tính toán các file đã bị xóa (có trong initialFilesRef nhưng không còn trong dataCreateProfile.files)
+                    const currentFileIds = (dataCreateProfile?.files || [])
+                        .filter(f => f?.id && !(f instanceof File || f instanceof Blob))
+                        .map(f => f.id);
+                    const deletedFileIds = initialFilesRef.current.filter(id => !currentFileIds.includes(id));
+                    
+                    // Function để gọi API xóa file và sau đó gọi API update
+                    const deleteFilesAndUpdate = async () => {
+                        // Nếu có file cần xóa, gọi API xóa trước
+                        if (deletedFileIds.length > 0) {
+                            try {
+                                const deletePayload = {
+                                    data: {
+                                        login: userInfoAruze?.login,
+                                        params: {
+                                            attachment_ids: deletedFileIds
+                                        }
+                                    },
+                                    key: 'request.request',
+                                    method: 'delete_attachment',
+                                };
+                                
+                                const deleteRes = await commonApi(deletePayload);
+                                if (deleteRes?.data?.result?.RESULT !== 'SUCCESS') {
+                                    toastFail(deleteRes?.data?.result?.MESSAGE || 'Xóa file đính kèm thất bại');
+                                    setIsLoading(false);
+                                    return;
+                                }
+                            } catch (deleteError) {
+                                console.error('Error deleting attachments:', deleteError);
+                                toastFail('Xóa file đính kèm thất bại');
+                                setIsLoading(false);
+                                return;
+                            }
+                        }
+                        
+                        // Sau khi xóa file thành công (hoặc không có file cần xóa), gọi API update
+                        setIsLoading(true);
+                        commonApi({
+                            data: {
+                                params: {
+                                    data: updatePayloadData,
+                                },
+                                id: +requestId,
+                                login: userInfoAruze?.login,
                             },
-                            id: +requestId,
-                            login: userInfoAruze?.login,
-                        },
-                        key: 'request.request',
-                        method: 'action_update',
-                    })
-                        .then((res) => {
+                            key: 'request.request',
+                            method: 'action_update',
+                        })
+                            .then((res) => {
                             if (res?.data?.result?.RESULT === 'SUCCESS') {
                                 toastSuccess(res?.data?.result?.MESSAGE || 'Cập nhật thành công');
                                 
@@ -1326,11 +1363,15 @@ const NewCreateProFileContainer = (props) => {
                                 toastFail(res?.data?.result?.MESSAGE || 'Cập nhật không thành công');
                                 setIsLoading(false);
                             }
-                        })
-                        .catch((error) => {
-                            toastFail(error?.data?.result?.MESSAGE || 'Cập nhật không thành công');
-                            setIsLoading(false);
-                        });
+                            })
+                            .catch((error) => {
+                                toastFail(error?.data?.result?.MESSAGE || 'Cập nhật không thành công');
+                                setIsLoading(false);
+                            });
+                    };
+                    
+                    // Gọi function để xóa file và update
+                    deleteFilesAndUpdate();
                 };
                 
                 // Nếu required === true, gọi API check_request_creator trước

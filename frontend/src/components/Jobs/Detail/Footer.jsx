@@ -648,18 +648,7 @@ const Footer = (props) => {
                     }
                 });
             } else {
-                // Lấy pathname từ state (nếu có) hoặc dùng route mặc định
-                // Nếu không có location.state?.from (ví dụ: từ JobLookup bằng window.open)
-                // thì mặc định về /request/new-cms
-                const previousPath = location.state?.from || PATH_ROUTE.newCreateProfile;
-                // LUÔN truyền state: { id } để đảm bảo loading hiển thị
-                history.push({
-                    pathname: previousPath,
-                    state: { 
-                        id: +id,
-                        required: isVeryImportant ? true : undefined
-                    }
-                });
+                // TODO các màn công việc và dịch vụ nội bộ
             }
             return;
         }
