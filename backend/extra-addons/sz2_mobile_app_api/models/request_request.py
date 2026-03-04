@@ -50,6 +50,7 @@ class RequestRequest(models.Model):
         published_action_permissions.update({
             'create_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'action_update': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'delete_attachment': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'start_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'action_cancel': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'action_reassign': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -75,6 +76,10 @@ class RequestRequest(models.Model):
             'get_s_user_info': ['sz2_servicedesk_customize.res_permissions_request_general']
         })
         return published_action_permissions
+
+    def delete_attachment(self, attachment_ids):
+        self._delete_attachments(attachment_ids)
+        return True
 
     def clone_request(self, source_id, user, **kwargs):
         clone_request = self.sudo().search([('id', '=', source_id)])
@@ -440,6 +445,7 @@ class RequestRequest(models.Model):
         Kỳ báo cáo: report_period_id
         Kỳ kế hoạch: monthly_period_id
         Kỳ năm: yearly_period_id
+        Mô tả: request_text
         Giao việc theo dự án:
             Dự án: project_id
         Giao việc theo kế hoạch:
