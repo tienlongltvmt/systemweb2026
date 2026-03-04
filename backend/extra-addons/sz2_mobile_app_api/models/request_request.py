@@ -36,6 +36,7 @@ class RequestRequest(models.Model):
         published_model_action.extend([
             'get_user_for_assignment',
             'action_update',
+            'delete_attachment',
             'get_department_for_assignment',
             'action_public_comment',
             'get_s_user_info',
