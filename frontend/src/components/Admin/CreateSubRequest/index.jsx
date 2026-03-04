@@ -1333,6 +1333,10 @@ const CreateSubRequestComponent = (props) => {
                                                 name='assign_department_id'
                                                 error={_.get(errors, 'assign_department_id', '')}
                                                 value={getValues()?.assign_department_id}
+                                                filter_conditions={{
+                                                    service_ids: watch('service_id')?.id,
+                                                    user_id: watch('user_id')?.id,
+                                                }}
                                                 ref={refDepartment}
                                                 setValue={setValue}
                                                 getValues={getValues}

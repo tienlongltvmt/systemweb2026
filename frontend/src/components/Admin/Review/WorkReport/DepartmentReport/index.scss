@@ -73,8 +73,15 @@
             }
 
             .select-wrapper {
-                width: generateClamp(263);
-                min-width: generateClamp(220);
+                width: generateClamp(340);
+                min-width: generateClamp(280);
+
+                // Đảm bảo text trong dropdown là màu đen
+                input,
+                .MuiInputBase-input,
+                .MuiSelect-select {
+                    color: #151515 !important;
+                }
             }
         }
     }

@@ -407,6 +407,12 @@ export default function DetailReview() {
                 setStandardPercent(data.standard_percent || 0);
             }
         }));
+
+        // Reload lại chi tiết giao việc để đồng bộ các thông tin như tiến độ, trạng thái...
+        // Việc gọi lại API này không làm thay đổi state của bản ghi, chỉ cập nhật lại dữ liệu hiển thị
+        if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            getRequestAssignDetail();
+        }
     };
 
     useEffect(() => {

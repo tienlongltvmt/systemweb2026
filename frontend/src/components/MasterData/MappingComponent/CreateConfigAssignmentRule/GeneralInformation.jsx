@@ -455,6 +455,7 @@ function GeneralInformation(props, ref) {
                                 }}
                                 countByChildren
                                 isDisable={id ? true : false}
+                                checkConfigRequestRule={false}
                             />
                         </Grid>
 
