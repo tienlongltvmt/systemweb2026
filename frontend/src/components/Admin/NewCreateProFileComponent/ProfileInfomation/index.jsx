@@ -12,7 +12,7 @@ import {
     convertDateStringToLocal,
     convertObjectValue,
 } from '@constants/shared';
-import { useParams } from 'react-router';
+import { useParams, useLocation } from 'react-router';
 import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
 import * as userAction from '@actions/user';
@@ -430,20 +430,29 @@ const ProfileInfomation = (props) => {
 
             //trinh ho
             let isTrinhHo = false;
-            if(Object.keys(created_by_id)?.length > 0 && Object.keys(personal_responsible_id)?.length > 0) {
+            // Kiểm tra cả created_by_id và personal_responsible_id có tồn tại và có id không
+            const hasCreatedById = created_by_id && Object.keys(created_by_id)?.length > 0 && created_by_id.id;
+            const hasPersonalResponsibleId = personal_responsible_id && Object.keys(personal_responsible_id)?.length > 0 && personal_responsible_id.id;
+            
+            if (hasCreatedById && hasPersonalResponsibleId) {
+                // Chỉ set isTrinhHo = true nếu created_by_id.id !== personal_responsible_id.id
                 isTrinhHo = created_by_id.id !== personal_responsible_id.id;
-                setValue('collapseTrinhHo', isTrinhHo);
             }
+            // Luôn set giá trị collapseTrinhHo (kể cả false) để đảm bảo giá trị được reset đúng
+            setValue('collapseTrinhHo', isTrinhHo);
 
-            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0 && isTrinhHo) {
-                setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
-            }
-            if (
-                Object.keys(personal_responsible_id)?.length > 0 &&
-                personal_responsible_id.id !== 0 &&
-                isTrinhHo
-            ) {
-                setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
+            // Set các giá trị liên quan đến "Trình hộ" nếu isTrinhHo = true
+            if (isTrinhHo) {
+                if (author_department_id && Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0) {
+                    setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
+                }
+                if (personal_responsible_id && Object.keys(personal_responsible_id)?.length > 0 && personal_responsible_id.id !== 0) {
+                    setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
+                }
+            } else {
+                // Nếu không phải "Trình hộ", reset các giá trị liên quan
+                setValue('phong_ban_chu_tri', null);
+                setValue('nguoi_chu_tri', null);
             }
             if (after_tax_value || pre_tax_value) {
                 setValue('collapseGiaTri', true);

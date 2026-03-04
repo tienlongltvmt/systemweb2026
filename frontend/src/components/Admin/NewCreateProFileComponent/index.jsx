@@ -1008,6 +1008,23 @@ function NewCreateProFile(props) {
         clearErrors();
     }, []);
 
+    // Reset form khi navigate đến create mode (không có id và không có state?.id)
+    // Đảm bảo form được reset khi click từ menu khác đến "Tạo tờ trình"
+    useEffect(() => {
+        const isCreateMode = !id && !state?.id;
+        if (isCreateMode) {
+            // Reset Redux state processWork để tránh dùng cache từ lần trước
+            dispatch(workActions.resetWork());
+            
+            // Reset form về giá trị mặc định
+            reset(dataItem);
+            clearErrors();
+            // Reset riêng field request_text (Nội dung) về empty string
+            setValue('request_text', '');
+            setValue('request_text_validate', '');
+        }
+    }, [id, state?.id, location.pathname, dispatch]);
+
     // Reset form khi có data từ detail (khi navigate từ detail về create với id trong state)
     useEffect(() => {
         if (id && dataItem && Object.keys(dataItem).length > 0) {

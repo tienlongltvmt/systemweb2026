@@ -624,6 +624,7 @@ const ListInfo = (props) => {
             </nav>
             <div style={{ display: isShowContent }}>
                 <Content
+                    key={`content-${id || 'create'}-${location.pathname}`}
                     typePage={typePage}
                     control={control}
                     errors={errors}
