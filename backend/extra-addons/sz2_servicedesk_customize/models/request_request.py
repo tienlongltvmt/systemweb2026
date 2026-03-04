@@ -1243,7 +1243,8 @@ class RequestRequest(models.Model):
         if self.type_undefined and self.type == 'cms' and not self.parent_id.id and not tag_ids.ids:
             sub_requests |= self._create_subrequest_for_undefined_type_request()
 
-        for tag in tag_ids.sorted(key=lambda x: int(x.step)):
+        # for tag in tag_ids.sorted(key=lambda x: int(x.step)):
+        for tag in tag_ids.sorted(key=lambda x: x.sequence):
             subrequest_values = self._prepare_subrequest_vals(tag)
             # TODO: Check with BA whether we need to create sub requests by assignee of parent in case private workflow.
             #       That will help to prevent notify to user that create root request. We just need to use
