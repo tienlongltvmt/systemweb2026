@@ -545,7 +545,30 @@ const UploadFileCustom = (props) => {
 
             {dataCreateProfile.files?.length > 0 ? (
                 <div className={classes.imageContainer}>
-                    {dataCreateProfile.files?.map((image, index) => (
+                    {dataCreateProfile.files?.map((image, index) => {
+                        // Check xem image có phải là File/Blob object không (từ upload) hay là object từ API
+                        const isFileObject = image instanceof File || image instanceof Blob;
+                        const fileName = image?.name || image?.file_name || '';
+                        const fileType = checkTypeFile(fileName);
+                        
+                        // Chỉ tạo object URL cho File objects (từ upload), không phải cho objects từ API
+                        let imageSrc = null;
+                        if (isFileObject) {
+                            try {
+                                imageSrc = URL.createObjectURL(image);
+                            } catch (err) {
+                                console.error('Error creating object URL:', err);
+                                imageSrc = null;
+                            }
+                        }
+                        
+                        // handleShowTypeFile trả về icon, không phải preview image
+                        // Nếu là image file và có imageSrc (từ File object), có thể hiển thị preview
+                        // Nếu không, chỉ hiển thị icon
+                        const isImageFile = ['jpg', 'jpeg', 'png', 'gif'].includes(fileType.toLowerCase());
+                        const displaySrc = (isImageFile && imageSrc) ? imageSrc : handleShowTypeFile(fileType);
+                        
+                        return (
                         <div key={index} className={classes.imageItem}>
                             <div
                                 style={{
@@ -559,19 +582,25 @@ const UploadFileCustom = (props) => {
                                 }}
                             >
                                 <img
-                                    src={handleShowTypeFile(checkTypeFile(image?.name), URL.createObjectURL(image))}
-                                    alt={image.name}
+                                    src={displaySrc}
+                                    alt={fileName}
                                     className={classes.thumbnail}
+                                    onError={(e) => {
+                                        // Nếu preview image lỗi, fallback về icon
+                                        e.target.src = handleShowTypeFile(fileType);
+                                    }}
                                 />
                             </div>
                             <div className={classes.imageInfo}>
                                 <div style={{ display: 'flex', flexDirection: 'row' }}>
                                     <Typography className={classes.fileName}>
-                                        {image.name}
+                                        {image?.name || image?.file_name || ''}
                                     </Typography>
-                                    <Typography className={classes.fileSize}>
-                                        {formatFileSize(image.size)}
-                                    </Typography>
+                                    {image?.size && (
+                                        <Typography className={classes.fileSize}>
+                                            {formatFileSize(image.size)}
+                                        </Typography>
+                                    )}
                                 </div>
 
                                 <div className={classes.progressContainer}>
@@ -589,7 +618,8 @@ const UploadFileCustom = (props) => {
                                 <CloseIcon />
                             </IconButton>
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             ) : (
                 <></>

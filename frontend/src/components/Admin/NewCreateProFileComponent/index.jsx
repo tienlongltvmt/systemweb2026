@@ -1067,13 +1067,31 @@ function NewCreateProFile(props) {
             }
             
             // Set các giá trị liên quan đến "Bổ sung ngân sách" nếu có dữ liệu
-            const hasBudgetData = workData?.short_name || 
-                                  workData?.fund_reason_id || 
-                                  (Array.isArray(workData?.fund_lines) && workData?.fund_lines?.length > 0);
+            // Chỉ set collapseNganSach = true khi thực sự có dữ liệu ngân sách hợp lệ
+            const hasShortName = workData?.short_name && workData?.short_name.trim() !== '';
+            // fund_reason_id có thể là object {id: false, name: false} hoặc number hoặc null
+            const fundReasonIdValue = typeof workData?.fund_reason_id === 'object' && workData?.fund_reason_id !== null
+                ? workData?.fund_reason_id?.id
+                : workData?.fund_reason_id;
+            const hasFundReasonId = fundReasonIdValue && 
+                                    fundReasonIdValue !== null && 
+                                    fundReasonIdValue !== undefined &&
+                                    fundReasonIdValue !== false &&
+                                    fundReasonIdValue !== 0;
+            const hasFundLines = Array.isArray(workData?.fund_lines) && 
+                                 workData?.fund_lines?.length > 0 && 
+                                 workData?.fund_lines.some(line => 
+                                     line?.fund_center_id || 
+                                     line?.commitment_group_id || 
+                                     (line?.amount_fund && Number(line.amount_fund) > 0)
+                                 );
+            
+            const hasBudgetData = hasShortName || hasFundReasonId || hasFundLines;
+            
+            // Set collapseNganSach dựa trên hasBudgetData (cả true và false)
+            setValue('collapseNganSach', hasBudgetData);
             
             if (hasBudgetData) {
-                // Set collapseNganSach = true nếu có dữ liệu
-                setValue('collapseNganSach', true);
                 
                 // Set short_name nếu có
                 if (workData?.short_name) {

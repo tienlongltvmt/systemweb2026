@@ -511,15 +511,9 @@ const ListInfo = (props) => {
 
     const isShowChat = checkRenderTab(tab) === 'isShowChat' ? 'block' : 'none';
     let listTaskRender = [];
-    
-    // Khi edit (có id hoặc state?.id), chỉ hiển thị 2 tab: "Nội dung" và "Tệp đính kèm"
-    const isEditMode = id || state?.id;
 
     if (typePage === 'schedule') {
         listTaskRender = listTabShowPageSchedule;
-    } else if (isEditMode) {
-        // Khi edit, chỉ hiển thị 2 tab: "Nội dung" và "Tệp đính kèm"
-        listTaskRender = listEditMode;
     } else {
         listTaskRender =
             id && processWork?.last_approval_request === true
@@ -536,6 +530,28 @@ const ListInfo = (props) => {
                 ? listApprove
                 : listTaskService;
     }
+    
+    // Khi edit mode, chỉ cho phép edit ở tab "Nội dung" và "Tệp đính kèm"
+    // Các tab khác sẽ bị disabled
+    const isEditMode = id || state?.id;
+    const getIsDisabledForTab = (tabIndex) => {
+        if (!isEditMode) {
+            // Không phải edit mode, dùng isDisabled gốc
+            return isDisabled;
+        }
+        
+        // Edit mode: check tab hiện tại có phải "Nội dung" hoặc "Tệp đính kèm" không
+        const currentTabName = listTaskRender[tabIndex];
+        const editableTabs = ['noi_dung', 'file_dinh_kem'];
+        
+        if (currentTabName && editableTabs.includes(currentTabName)) {
+            // Tab "Nội dung" hoặc "Tệp đính kèm": cho phép edit (dùng isDisabled gốc)
+            return isDisabled;
+        } else {
+            // Các tab khác: luôn disabled
+            return true;
+        }
+    };
     useEffect(() => {
         if (processWork?.last_approval_request) {
             setTab(0);
@@ -639,7 +655,7 @@ const ListInfo = (props) => {
             } */}
             <div style={{ display: isShowTree }}>
                 <TreeBusiness
-                    isDisabled={isDisabled}
+                    isDisabled={getIsDisabledForTab(tab)}
                     listSubTaskSort={list}
                     handleActionsWork={handleActionsWork}
                     handleActionsWorkAprroved={handleActionsWorkAprroved}
@@ -650,7 +666,7 @@ const ListInfo = (props) => {
             </div>
             <div style={{ display: isShowAction }}>
                 <ActionComponent
-                    isDisabled={isDisabled}
+                    isDisabled={getIsDisabledForTab(tab)}
                     subTaskWork={processWork?.subtask}
                     listSubTaskSort={list}
                     handleChangeCreateSubtask={handleChangeCreateSubtask}
@@ -704,7 +720,7 @@ const ListInfo = (props) => {
                     display: isShowAddInfo,
                 }}
             >
-                <AddInfo isDisabled={isDisabled} control={control} setValue={setValue} />{' '}
+                <AddInfo isDisabled={getIsDisabledForTab(tab)} control={control} setValue={setValue} />{' '}
             </div>
             <div
                 style={{
@@ -735,6 +751,7 @@ const ListInfo = (props) => {
                     control={control}
                     handleGetData={getListIdsReturn}
                     setValue={setValue}
+                    isDisabled={getIsDisabledForTab(tab)}
                     style={{ marginBottom: '150px' }}
                 />
             </div>
@@ -753,9 +770,6 @@ const listDefault = [
     'ho_so_lien_quan',
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'to_trinh_lien_quan'];
-
-// List tab cho edit mode - chỉ hiển thị "Nội dung" và "Tệp đính kèm"
-const listEditMode = ['noi_dung', 'file_dinh_kem'];
 
 const listTabShowPageSchedule = ['noi_dung'];
 const listNotFundDetail = [
