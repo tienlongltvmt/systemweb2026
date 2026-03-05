@@ -315,6 +315,7 @@ export const API_GET_REQUEST_CHILD_DETAIL = `${API_END_POINT}/v2/common/request.
 export const API_GET_VIEW_DETAIL = `${API_END_POINT}/v2/common/request.request/get_views_for_detail_api`;
 export const API_GET_REQUEST_REFUND_INFO = `${API_END_POINT}/v2/common/request.request/get_request_fund_info`;
 export const API_GET_REQUEST_ATTACHMENT = `${API_END_POINT}/v2/common/request.request/get_request_attachment`;
+export const API_DELETE_REQUEST_ATTACHMENT = `${API_END_POINT}/v2/common/request.request/delete_attachment`;
 export const API_GET_REQUEST_MESSAGES = `${API_END_POINT}/v2/common/request.request/get_request_messages`;
 export const API_GET_REQUEST_SUBTASK = `${API_END_POINT}/v2/common/request.request/get_request_subtasks`;
 export const API_GET_REQUEST_ADDITIONAL_REQUESTS = `${API_END_POINT}/v2/common/request.request/get_request_additional_requests`;
