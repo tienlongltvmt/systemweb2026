@@ -126,11 +126,13 @@ class KPIAssignMonthMain(models.Model):
                 ('state', '=', 'active')
             ], limit=1, order='create_date DESC')
 
-            if not child_assign or not child_assign.kpi_plan_id:
+            # if not child_assign or not child_assign.kpi_plan_id:
+            if not child_assign or not child_assign.kpi_objective_month_main_id:
                 continue
 
             # Phiên bản mục tiêu năm gắn với Kế hoạch của Bảng giao con
-            child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
 
             if not child_obj_year_main:
                 continue
@@ -243,6 +245,9 @@ class KPIAssignMonthMain(models.Model):
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
+                    else:
+                        # TH3.2.1: Gọi hàm Validate đồng bộ phiên bản mục tiêu cho luồng Nâng cấp
+                        self.validate_objective_version_sync(department_id, monthly_period_id)
                 else:
                     has_child_department = False
                     # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
