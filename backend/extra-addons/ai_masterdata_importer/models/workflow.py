@@ -719,14 +719,14 @@ class RequestKindLine(models.Model):
         res, request_kind_line_vals = self.get_kind_line_value_from_api(general)
 
         tag_ids = []
-        # sequence_counter = 1
+        sequence_counter = 1
         parent_category_id = general.get('category_id', False) or False
         parent_department_id = general.get('department_id', False) or False
         for stage in stages:
             res, stage_vals_list = self.get_stage_value(request_type, stage, parent_category_id, parent_department_id)
-            # for step_val in stage_vals_list:
-            #     step_val['sequence'] = sequence_counter
-            #     sequence_counter += 1
+            for step_val in stage_vals_list:
+                step_val['sequence'] = sequence_counter
+                sequence_counter += 1
             tag_ids.extend(stage_vals_list)
 
         is_private = general.get('is_private', False)
@@ -781,16 +781,16 @@ class RequestKindLine(models.Model):
         parent_department_id = general.get('department_id', False) or False
 
         tag_ids = []
-        # sequence_counter = 1
+        sequence_counter = 1
         for stage in stages:
             res, stage_vals_list = self.get_stage_value(request_type, stage, parent_category_id, parent_department_id)
 
             if res.get('RESULT') == 'ERROR':
                 return res
 
-            # for step_val in stage_vals_list:
-            #     step_val['sequence'] = sequence_counter
-            #     sequence_counter += 1
+            for step_val in stage_vals_list:
+                step_val['sequence'] = sequence_counter
+                sequence_counter += 1
 
             tag_ids.extend(stage_vals_list)
 
@@ -1119,8 +1119,8 @@ class RequestKindLine(models.Model):
         # group by stage and get stage value
         stages = []
         stage_dict = {}
-        for tag in line.tag_ids:
-        # for tag in line.tag_ids.sorted(key=lambda x: x.sequence):
+        # for tag in line.tag_ids:
+        for tag in line.tag_ids.sorted(key=lambda x: x.sequence):
             stage_id = tag.stage_id
             if not stage_dict.get(stage_id.id, False):
                 stage_dict[stage_id.id] = {
