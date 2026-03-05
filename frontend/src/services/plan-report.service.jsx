@@ -143,9 +143,21 @@ export const aggregateTasks = (data) => {
     // Deduplicate theo request_id, ưu tiên kỳ có sequence lớn nhất
     const taskMap = new Map();
 
+    // Helper: chuẩn hóa parent_id để TreeTable nhận đúng (id phải là number, giữ name_request cho virtual parent)
+    const normalizeParentId = (raw) => {
+        if (!raw) return { id: 0 };
+        if (typeof raw === 'number') return { id: Number(raw) || 0 };
+        const pid = raw.id != null ? Number(raw.id) : 0;
+        if (!pid) return { id: 0 };
+        return {
+            id: pid,
+            name_request: raw.name_request || raw.name || '',
+        };
+    };
+
     allItems.forEach((item) => {
         const request = item.request_id || {};
-        const requestId = request.id != null ? request.id : (typeof item.request_id === 'number' ? item.request_id : null);
+        const requestId = request.id != null ? Number(request.id) : (typeof item.request_id === 'number' ? item.request_id : null);
         if (requestId == null) return;
 
         const seq = getReportSequence(item);
@@ -153,7 +165,7 @@ export const aggregateTasks = (data) => {
         if (existing && existing._sequence >= seq) return;
 
         const objective = item.objective_month_item_id || {};
-        const objectiveId = objective.id != null ? objective.id : (typeof item.objective_month_item_id === 'number' ? item.objective_month_item_id : null);
+        const objectiveId = objective.id != null ? Number(objective.id) : (typeof item.objective_month_item_id === 'number' ? item.objective_month_item_id : null);
 
         const progressRaw = request.request_progress ?? request.progress ?? item.progress ?? 0;
         const progress = typeof progressRaw === 'string'
@@ -166,7 +178,7 @@ export const aggregateTasks = (data) => {
             name: request.name_request || request.name || '',
             code: request.code || request.name || '',
             assignee: request.user_id?.name || '',
-            assigneeId: request.user_id?.id,
+            assigneeId: request.user_id?.id != null ? request.user_id.id : null,
             deadline: request.deadline_date || null,
             complete_date: request.employee_actual_complete_date || null,
             result: request.expect_work_result || '',
@@ -178,6 +190,10 @@ export const aggregateTasks = (data) => {
             objectiveCode: objective.code || '',
             objectiveName: objective.name || '',
             kpi_id: request.kpi_id?.id != null ? request.kpi_id.id : null,
+            type: request.type || 'task',
+            state: request.state || {},
+            unplanned: request.unplanned || false,
+            parent_id: normalizeParentId(request.parent_id),
             _sequence: seq,
         };
 
@@ -334,6 +350,14 @@ export const buildPlanReportView = async ({ login, monthly_period_id, department
         kpi_professional_percent: raw.kpi_professional_percent ?? 75,
         kpi_personal_percent: raw.kpi_personal_percent ?? 0,
         kpi_management_percent: raw.kpi_management_percent ?? 25,
+        assigned_standard_percentage:
+            raw.assigned_standard_percentage ??
+            raw.check_response_data?.assigned_standard_percentage ??
+            null,
+        actual_efficiency_percentage:
+            raw.actual_efficiency_percentage ??
+            raw.check_response_data?.actual_efficiency_percentage ??
+            null,
     };
 };
 

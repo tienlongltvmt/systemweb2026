@@ -78,6 +78,8 @@ export default function PlanReport() {
             kpi_professional_percent = 75,
             kpi_personal_percent = 0,
             kpi_management_percent = 25,
+            assigned_standard_percentage,
+            actual_efficiency_percentage,
         } = data || {};
 
         setKpiData({
@@ -98,8 +100,16 @@ export default function PlanReport() {
             objectiveMap[obj.id] = { id: obj.id, name: obj.name || '', code: obj.code || '', expanded: true, tasks: [] };
         });
 
+        // Chuẩn hóa parent_id (id phải là number) để TreeTable hiển thị đúng cấu trúc cha-con
+        const normalizeParentId = (raw) => {
+            if (!raw) return { id: 0 };
+            const pid = raw.id != null ? Number(raw.id) : 0;
+            if (!pid) return { id: 0 };
+            return { id: pid, name_request: raw.name_request || raw.name || '' };
+        };
+
         const formattedTasks = tasks.map((t) => ({
-            id: t.id,
+            id: Number(t.id) || t.id,
             name: t.name || '',
             code: t.code || '',
             assignee: t.assignee || '',
@@ -114,10 +124,16 @@ export default function PlanReport() {
             objectiveId: t.objectiveId,
             objectiveCode: t.objectiveCode,
             objectiveName: t.objectiveName,
+            type: t.type,
+            state: t.state,
+            unplanned: t.unplanned,
+            parent_id: normalizeParentId(t.parent_id),
+            requestId: t.requestId,
+            kpi_id: t.kpi_id,
         }));
 
         formattedTasks.forEach((task) => {
-            const oid = task.objectiveId ?? 0;
+            const oid = task.objectiveId != null ? Number(task.objectiveId) : 0;
             if (!objectiveMap[oid]) {
                 objectiveMap[oid] = {
                     id: oid,
@@ -169,6 +185,8 @@ export default function PlanReport() {
                 kpi_professional_percent,
                 kpi_personal_percent,
                 kpi_management_percent,
+                assigned_standard_percentage,
+                actual_efficiency_percentage,
             },
         });
 
@@ -267,7 +285,7 @@ export default function PlanReport() {
                     </Box>
                     {reportPeriods.length > 0 && (
                         <Box className="personal-select-container">
-                            <Box className="select-label">Xem báo cáo kỳ (tuần)</Box>
+                            <Box className="select-label">Xem báo cáo kỳ</Box>
                             <Box className="select-wrapper">
                                 <SelectWithPagination
                                     key={`report-period-select-${reportPeriods.length}`}
@@ -292,7 +310,16 @@ export default function PlanReport() {
                                         }
                                     }}
                                     apiConfig={{
-                                        transformData: () => reportPeriods,
+                                        transformData: () => reportPeriods.map((item) => {
+                                          // Loại bỏ description để tránh text màu nhạt #a29d9d
+                                          return {
+                                              id: item.id,
+                                              value: item.value || item.id,
+                                              label: item.label || item.description || '',
+                                              reportId: item.reportId,
+                                              // Không truyền field 'data' hoặc 'description'
+                                          };
+                                      }),
                                         buildParams: () => ({}),
                                         customApi: async () => ({
                                             data: {
@@ -330,7 +357,25 @@ export default function PlanReport() {
                                 <Box className="no-data-message">Không có dữ liệu công việc</Box>
                             </Box>
                         )}
-                        <Box className="footer-actions" style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                        <Box className="footer-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box style={{ marginLeft: 12 }}>
+                                <Box style={{ display: 'flex', fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>
+                                        Tỷ lệ % định mức giao
+                                    </Typography>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>
+                                        {reportData?.checkResponseData?.actual_efficiency_percentage ?? 0}%
+                                    </span>
+                                </Box>
+                                <Box style={{ display: 'flex', fontSize: 16, color: '#000000' }}>
+                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>
+                                        Tỷ lệ % hiệu suất thực tế
+                                    </Typography>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>
+                                        {reportData?.checkResponseData?.assigned_standard_percentage ?? 0}%
+                                    </span>
+                                </Box>
+                            </Box>
                             <Box
                                 className="btn-cancel"
                                 onClick={handleCancel}
