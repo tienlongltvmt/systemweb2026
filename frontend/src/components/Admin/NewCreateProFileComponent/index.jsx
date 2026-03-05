@@ -228,6 +228,7 @@ function NewCreateProFile(props) {
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
 
     const detailWorkNewV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+    const listTheme = useSelector((state) => state.theme.dataListTheme);
 
     const isParent = id && detailWorkV2?.root_request_id?.id === detailWorkV2?.id ? true : false;
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
@@ -808,6 +809,7 @@ function NewCreateProFile(props) {
         return styleButton;
     };
     const renderGroupButton = () => {
+        const isEditMode = id || state?.id;
         return (
             <>
                 <ButtonOutLine
@@ -815,17 +817,27 @@ function NewCreateProFile(props) {
                     styleCustom={styleCustomOutlineNoId}
                     onClick={() => handleCancel()}
                 />
-                <ButtonAccept
-                    title={t('luu_nhap')}
-                    styleCustom={styleCustomStartRequest}
-                    type='submit'
-                />
-                <ButtonAccept
-                    title={t('luu_va_gui')}
-                    styleCustom={styleCustomSaveAndSend}
-                    type='submit'
-                    onClick={() => setValue('start', 'start')}
-                />
+                {isEditMode ? (
+                    <ButtonAccept
+                        title={t('cap_nhat') || 'Cập nhật'}
+                        styleCustom={styleCustomStartRequest}
+                        type='submit'
+                    />
+                ) : (
+                    <>
+                        <ButtonAccept
+                            title={t('luu_nhap')}
+                            styleCustom={styleCustomStartRequest}
+                            type='submit'
+                        />
+                        <ButtonAccept
+                            title={t('luu_va_gui')}
+                            styleCustom={styleCustomSaveAndSend}
+                            type='submit'
+                            onClick={() => setValue('start', 'start')}
+                        />
+                    </>
+                )}
                 {/* <ButtonCommon children={t('luu_va_gui')}  /> */}
             </>
         );
@@ -939,7 +951,28 @@ function NewCreateProFile(props) {
     const handleChangeRouter = (request_id) => {
         if (typePage !== 'schedule') {
             if (!idPlanConfig && !taskId) {
-                history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
+                // Truyền pathname hiện tại vào state để có thể quay lại khi click "Chỉnh sửa"
+                const currentPath = location.pathname || PATH_ROUTE.newCreateProfile;
+                
+                // Kiểm tra "Phân loại thông tin" có phải "Rất quan trọng" không
+                const defaultImpact = getValues()?.default_impact;
+                const isVeryImportant = 
+                    (typeof defaultImpact === 'object' && defaultImpact !== null && (defaultImpact?.id === 3 || defaultImpact?.value === '3' || defaultImpact?.value === 3)) ||
+                    defaultImpact === '3' ||
+                    defaultImpact === 3;
+                
+                // Xây dựng query params
+                const queryParams = new URLSearchParams();
+                if (isVeryImportant) {
+                    queryParams.append('required', 'true');
+                }
+                queryParams.append('display_type', 'cms');
+                
+                history.push({
+                    pathname: `${PATH_ROUTE.detailRequestNew}/${request_id}`,
+                    search: `?${queryParams.toString()}`,
+                    state: { from: currentPath }
+                });
             }
         }
     };
@@ -974,6 +1007,168 @@ function NewCreateProFile(props) {
         reset(dataItem);
         clearErrors();
     }, []);
+
+    // Reset form khi navigate đến create mode (không có id và không có state?.id)
+    // Đảm bảo form được reset khi click từ menu khác đến "Tạo tờ trình"
+    useEffect(() => {
+        const isCreateMode = !id && !state?.id;
+        if (isCreateMode) {
+            // Reset Redux state processWork để tránh dùng cache từ lần trước
+            dispatch(workActions.resetWork());
+            
+            // Reset form về giá trị mặc định
+            reset(dataItem);
+            clearErrors();
+            // Reset riêng field request_text (Nội dung) về empty string
+            setValue('request_text', '');
+            setValue('request_text_validate', '');
+        }
+    }, [id, state?.id, location.pathname, dispatch]);
+
+    // Reset form khi có data từ detail (khi navigate từ detail về create với id trong state)
+    useEffect(() => {
+        if (id && dataItem && Object.keys(dataItem).length > 0) {
+            reset(dataItem);
+            clearErrors();
+        }
+    }, [id, dataItem]);
+
+    // Watch type_id để set is_fund khi type_id thay đổi (từ detail hoặc khi select)
+    // Logic này đảm bảo is_fund được set đúng khi type_id thay đổi, giống như khi select "Chức năng/nhiệm vụ"
+    const watchedTypeId = watch('type_id');
+    useEffect(() => {
+        // Ưu tiên 1: Lấy từ type_id.is_fund hoặc type_id.data.is_fund (nếu có)
+        if (watchedTypeId?.is_fund !== undefined) {
+            setValue('is_fund', watchedTypeId.is_fund || false);
+            return;
+        }
+        if (watchedTypeId?.data?.is_fund !== undefined) {
+            setValue('is_fund', watchedTypeId.data.is_fund || false);
+            return;
+        }
+        
+        // Ưu tiên 2: Lấy từ listTheme dựa trên type_id.id (giống như khi select từ NewTopicTreeSelect)
+        // listTheme được load từ API getListThemeGroupByApi khi NewTopicTreeSelect render
+        if (watchedTypeId?.id && Array.isArray(listTheme) && listTheme?.length > 0) {
+            // Tìm trong listTheme (có thể có children, cần tìm recursive)
+            const findThemeInList = (items, targetId) => {
+                for (const item of items) {
+                    if (item.id === targetId || item.id?.toString() === targetId?.toString()) {
+                        return item;
+                    }
+                    if (item.children && item.children.length > 0) {
+                        const found = findThemeInList(item.children, targetId);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            };
+            
+            const detailTheme = findThemeInList(listTheme, watchedTypeId.id);
+            if (detailTheme?.is_fund !== undefined) {
+                setValue('is_fund', detailTheme.is_fund || false);
+            }
+        }
+    }, [watchedTypeId?.id, watchedTypeId?.is_fund, watchedTypeId?.data?.is_fund, listTheme, setValue]);
+
+    // Set các giá trị liên quan đến "Bổ sung ngân sách" khi load data từ detail
+    useEffect(() => {
+        // Sử dụng detailWorkNewV2 thay vì processWork vì đây là nguồn dữ liệu từ API getWorkDetailNewV2
+        const workData = detailWorkNewV2?.DATA?.DATA || processWork;
+        
+        if (workData && Object.keys(workData).length > 0 && (id || state?.id)) {
+            // Set is_fund từ request_type.is_fund nếu có (fallback khi listTheme chưa load)
+            // Đây là cách lấy is_fund trực tiếp từ API response
+            if (workData?.request_type?.is_fund !== undefined && workData?.type?.code === 'cms') {
+                setValue('is_fund', workData.request_type.is_fund || false);
+            }
+            
+            // Set các giá trị liên quan đến "Bổ sung ngân sách" nếu có dữ liệu
+            // Chỉ set collapseNganSach = true khi thực sự có dữ liệu ngân sách hợp lệ
+            const hasShortName = workData?.short_name && workData?.short_name.trim() !== '';
+            // fund_reason_id có thể là object {id: false, name: false} hoặc number hoặc null
+            const fundReasonIdValue = typeof workData?.fund_reason_id === 'object' && workData?.fund_reason_id !== null
+                ? workData?.fund_reason_id?.id
+                : workData?.fund_reason_id;
+            const hasFundReasonId = fundReasonIdValue && 
+                                    fundReasonIdValue !== null && 
+                                    fundReasonIdValue !== undefined &&
+                                    fundReasonIdValue !== false &&
+                                    fundReasonIdValue !== 0;
+            const hasFundLines = Array.isArray(workData?.fund_lines) && 
+                                 workData?.fund_lines?.length > 0 && 
+                                 workData?.fund_lines.some(line => 
+                                     line?.fund_center_id || 
+                                     line?.commitment_group_id || 
+                                     (line?.amount_fund && Number(line.amount_fund) > 0)
+                                 );
+            
+            const hasBudgetData = hasShortName || hasFundReasonId || hasFundLines;
+            
+            // Set collapseNganSach dựa trên hasBudgetData (cả true và false)
+            setValue('collapseNganSach', hasBudgetData);
+            
+            if (hasBudgetData) {
+                
+                // Set short_name nếu có
+                if (workData?.short_name) {
+                    setValue('short_name', workData.short_name);
+                }
+                
+                // Set fund_reason_id1 nếu có
+                if (workData?.fund_reason_id && workData?.fund_reason) {
+                    setValue('fund_reason_id1', {
+                        id: workData.fund_reason_id,
+                        value: workData.fund_reason_id,
+                        label: workData.fund_reason.name || '',
+                    });
+                }
+                
+                // Set budget_lines nếu có
+                if (Array.isArray(workData?.fund_lines) && workData?.fund_lines?.length > 0) {
+                    const convertedBudgetLines = workData.fund_lines.map((item, index) => {
+                        // "Nguồn" (Source) - cost_department_id: "Trong ngân sách" (id: 1) nếu excluded = false, "Ngoài ngân sách" (id: 2) nếu excluded = true
+                        const listSourcePaid = [
+                            { id: 1, value: 1, label: 'Trong ngân sách' },
+                            { id: 2, value: 2, label: 'Ngoài ngân sách' },
+                        ];
+                        const sourceValue = listSourcePaid[item?.excluded ? 1 : 0];
+                        
+                        // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ commitment_department_id (API trả về)
+                        let departmentPayId = null;
+                        if (item?.commitment_department_id) {
+                            departmentPayId = {
+                                id: item.commitment_department_id.id,
+                                value: item.commitment_department_id.id,
+                                label: item?.commitment_department_id?.code 
+                                    ? `[${item.commitment_department_id.code}] - ${item.commitment_department_id.name}` 
+                                    : item.commitment_department_id.name,
+                            };
+                        }
+                        
+                        return {
+                            fund_center_id: item?.fund_center_id ? {
+                                id: item.fund_center_id.id,
+                                value: item.fund_center_id.id,
+                                label: item?.fund_center_id?.code ? `[${item.fund_center_id.code}] - ${item.fund_center_id.name}` : item.fund_center_id.name,
+                            } : null,
+                            commitment_group_id: item?.commitment_group_id ? {
+                                id: item.commitment_group_id.id,
+                                value: item.commitment_group_id.id,
+                                label: item?.commitment_group_id?.code ? `[${item.commitment_group_id.code}] - ${item.commitment_group_id.name}` : item.commitment_group_id.name,
+                            } : null,
+                            amount_fund: item?.amount_fund || 0, // "Giá trị ngân sách" - field name là amount_fund
+                            advance_amount: item?.amount_advance || 0,
+                            cost_department_id: sourceValue, // "Nguồn" - Trong/Ngoài ngân sách
+                            department_pay_id: departmentPayId, // "Đơn vị chịu chi phí" - từ fund_id
+                            isChecked: item?.excluded || false,
+                        };
+                    });
+                    setValue('budget_lines', convertedBudgetLines);
+                }
+            }
+        }
+    }, [detailWorkNewV2, processWork, id, state?.id, setValue]);
     useEffect(() => {
         if (errors && Object.keys(errors)?.length > 0) {
             setCheckProcessWorkFlow(false);
@@ -1137,6 +1332,14 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
+        
+        // Đảm bảo lấy default_impact mới nhất từ form trước khi submit
+        // Ưu tiên lấy từ getValues() (giá trị mới nhất trong form) thay vì từ values (có thể là giá trị cũ)
+        const currentDefaultImpact = getValues()?.default_impact;
+        if (currentDefaultImpact) {
+            values.default_impact = currentDefaultImpact;
+        }
+        
         onClickSave(values);
     };
 
@@ -1241,10 +1444,10 @@ function NewCreateProFile(props) {
                                         </Typography>
                                     ) : (
                                         <Typography className={classes.heading}>
-                                            {id
+                                            {id || state?.id
                                                 ? processWork && processWork?.name_request
                                                     ? `${processWork.name_request}`
-                                                    : ''
+                                                    : state?.id ? 'Chỉnh sửa tờ trình' : ''
                                                 : t('trinh_ho_so')}
                                         </Typography>
                                     )}
@@ -1256,7 +1459,7 @@ function NewCreateProFile(props) {
                                         // justifyContent={'flex-start'}
                                         // alignItems={'center'}
                                         >
-                                            {!id && (
+                                            {!id && !state?.id && (
                                                 <BoxHeader
                                                     eleType='linkPopOver'
                                                     eleLeft='Sử dụng biểu mẫu'

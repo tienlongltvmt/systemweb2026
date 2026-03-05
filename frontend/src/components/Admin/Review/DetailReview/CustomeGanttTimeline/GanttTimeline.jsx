@@ -193,7 +193,8 @@ export const GanttTimeline = ({
     useEffect(() => {
         const updateWidth = () => {
             if (bodyRef.current) {
-                const newWidth = bodyRef.current.offsetWidth;
+                // Dùng clientWidth thay vì offsetWidth để lấy width không bao gồm scrollbar
+                const newWidth = bodyRef.current.clientWidth;
                 setContainerWidth(newWidth);
             }
         };
