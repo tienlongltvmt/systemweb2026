@@ -95,6 +95,7 @@ class KPIAssignMonthMain(models.Model):
         - Phiên bản MT tại Kế hoạch Chờ duyệt/Phê duyệt mới nhất của đơn vị
         - Phiên bản MT tại Kế hoạch gắn với Bảng giao của đơn vị cấp dưới liền kề
         """
+        current_version = False
         # Lấy Kế hoạch mới nhất (wait/active) của đơn vị hiện tại
         current_plan = self.env['kpi.plan.month.main'].search([
             ('department_id', '=', department_id),
@@ -102,12 +103,21 @@ class KPIAssignMonthMain(models.Model):
             ('state', 'in', ['active', 'wait'])
         ], limit=1, order='create_date DESC')
 
-        if not current_plan or not current_plan.kpi_objective_month_main_id:
-            return  # Không có plan hoặc chưa gắn mục tiêu → bỏ qua
-
-        # Phiên bản mục tiêu năm của đơn vị hiện tại
-        current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
-        current_version = current_obj_year_main.version
+        if current_plan and current_plan.kpi_objective_month_main_id:
+            current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
+            if current_obj_year_main:
+                current_version = current_obj_year_main.version
+        else:
+            # TH không Kế hoạch (đơn vị trung gian): Lấy Bản giao hiện tại nếu là Nâng cấp
+            current_assign = self.search([
+                ('department_id', '=', department_id),
+                ('monthly_period_id', '=', monthly_period_id),
+                ('state', 'in', ['active', 'wait'])
+            ], limit=1, order='create_date DESC')
+            if current_assign and current_assign.kpi_objective_month_main_id:
+                current_obj_year_main = current_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+                if current_obj_year_main:
+                    current_version = current_obj_year_main.version
 
         # Lấy đơn vị cấp dưới
         child_departments = self.env['hr.department'].search([
@@ -139,11 +149,16 @@ class KPIAssignMonthMain(models.Model):
 
             child_version = child_obj_year_main.version
 
-            # So sánh phiên bản
-            if current_version != child_version:
-                raise ValidationError(
-                    'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
-                )
+            if not current_version:
+                # Nếu Cha không Kế hoạch và không Bảng giao (Tạo mới đơn vị trung gian)
+                # Lấy đứa con đầu tiên có Mục tiêu làm gốc tham chiếu cho các con sau
+                current_version = child_version
+            else:
+                # So sánh phiên bản
+                if current_version != child_version:
+                    raise ValidationError(
+                        'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
+                    )
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
