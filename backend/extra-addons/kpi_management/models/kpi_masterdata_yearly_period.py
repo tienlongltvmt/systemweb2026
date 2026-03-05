@@ -73,36 +73,73 @@ class KPIMasterDataYearlyPeriod(models.Model):
         today = date.today()
         current_user = self.env.user
         employee = current_user.employee_id
+
         # 1. Check Manager & Report Type
         is_manager = False
         if employee and employee.department_id and employee.department_id.manager_id:
             if employee.department_id.manager_id.id == employee.id:
                 is_manager = True
         default_report_type = 'unit' if is_manager else 'personal'
+
         # 2. Year Default (Năm hiện tại)
         year_model = self.env['kpi.masterdata.yearly.period']
-        year_domain = [('year', '=', today.year)]
-        year_rec = year_model.search(year_domain, order='sequence asc, id asc', limit=1)  # lay nam theo thu tu
-        # 3. Monthly Default (Tháng hiện tại)
         monthly_model = self.env['kpi.masterdata.monthly.period']
+        report_model = self.env['kpi.masterdata.report.period']
+
+        year_domain = [('year', '=', today.year)]
+        # Lấy tất cả year của năm nay, sắp xếp ưu tiên theo sequence
+        year_recs = year_model.search(year_domain, order='sequence asc, id asc')
+        year_rec = year_recs[0] if year_recs else None
+
+        # 3. Monthly Default (Tháng hiện tại)
         month_rec = None
-
-        if year_rec:
-            month_domain_strict = [
-                ('yearly_period_id', '=', year_rec.id),
-                ('start_date', '<=', today),
-                ('to_date', '>=', today)
-            ]
-            month_rec = monthly_model.search(month_domain_strict, order='sequence asc, id asc', limit=1)
-
-            if not month_rec:
-                # Fallback nếu cấu hình ngày bị lệch
-                month_domain_fallback = [
-                    ('yearly_period_id', '=', year_rec.id),
-                    ('sequence', '=', today.month)
+        if year_recs:
+            # Lặp qua từng năm theo thứ tự ưu tiên (sequence)
+            for y_rec in year_recs:
+                # Ưu tiên lấy theo ngày hiện tại
+                month_domain_strict = [
+                    ('yearly_period_id', '=', y_rec.id),
+                    ('start_date', '<=', today),
+                    ('to_date', '>=', today)
                 ]
-                month_rec = monthly_model.search(month_domain_fallback, order='sequence asc, id asc', limit=1)
-            # 4. Report Period Default (Kỳ báo cáo THUỘC Kỳ kế hoạch đã chọn)
+                # limit=1 kết hợp order='sequence asc' đảm bảo lấy tháng có sequence nhỏ nhất nếu trùng lặp date
+                month_rec = monthly_model.search(month_domain_strict, order='sequence asc, id asc', limit=1)
+
+                # Nếu tìm thấy tháng hợp lệ ở năm này, kết thúc tìm kiếm ngay để giữ ưu tiên
+                if month_rec:
+                    year_rec = y_rec  # Trỏ cờ year_rec về năm chứa tháng này
+                    break
+
+            # Fallback 1: Nếu không có cấu hình ngày tháng nào chứa ngày hôm nay, thử check theo sequence (bằng tháng hiện tại)
+            if not month_rec:
+                for y_rec in year_recs:
+                    month_domain_fallback = [
+                        ('yearly_period_id', '=', y_rec.id),
+                        ('sequence', '=', today.month)
+                    ]
+                    month_rec = monthly_model.search(month_domain_fallback, order='sequence asc, id asc', limit=1)
+                    if month_rec:
+                        year_rec = y_rec
+                        break
+
+            # Fallback 2: Lấy tháng gần nhất có chứa khoảng date phía trước (bất kể năm nào trong các năm hiện tại)
+            if not month_rec:
+                month_domain_past = [
+                    ('yearly_period_id', 'in', year_recs.ids),
+                    ('to_date', '<', today)
+                ]
+                month_rec = monthly_model.search(month_domain_past, order='to_date desc, id desc', limit=1)
+                if month_rec and month_rec.yearly_period_id:
+                    year_rec = month_rec.yearly_period_id
+
+            # Fallback 3: Lấy bừa 1 tháng tương lai hoặc bất kỳ
+            if not month_rec:
+                month_domain_future = [('yearly_period_id', 'in', year_recs.ids)]
+                month_rec = monthly_model.search(month_domain_future, order='sequence asc, id asc', limit=1)
+                if month_rec and month_rec.yearly_period_id:
+                    year_rec = month_rec.yearly_period_id
+
+        # 4. Report Period Default (Kỳ báo cáo THUỘC Kỳ kế hoạch đã chọn)
         report_model = self.env['kpi.masterdata.report.period']
         report_rec = None
 
@@ -120,7 +157,13 @@ class KPIMasterDataYearlyPeriod(models.Model):
                     ('monthly_period_id', '=', month_rec.id),
                     ('to_date', '<', today)
                 ]
-                report_rec = report_model.search(report_domain_past, order='to_date desc', limit=1)
+                report_rec = report_model.search(report_domain_past, order='to_date desc, id desc', limit=1)
+
+            if not report_rec:
+                # Fallback 2: bất kỳ kỳ báo cáo nào của tháng đó
+                report_rec = report_model.search([('monthly_period_id', '=', month_rec.id)],
+                                                 order='sequence asc, id asc', limit=1)
+
         # 5. Return Data
         return {
             "is_manager": is_manager,
@@ -138,6 +181,7 @@ class KPIMasterDataYearlyPeriod(models.Model):
             "default_report_period": {
                 "id": report_rec.id,
                 "name": report_rec.description,
+                "sequence": report_rec.sequence
             } if report_rec else None,
             "default_unit": {
                 "id": employee.department_id.id or 0,
