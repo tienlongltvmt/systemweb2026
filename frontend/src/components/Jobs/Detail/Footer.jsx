@@ -25,7 +25,8 @@ import { API_V2_REQUEST } from '@services/types/apiEndPoint';
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory, useParams } from 'react-router';
+import { useHistory, useParams, useLocation } from 'react-router';
+import queryString from 'query-string';
 import ApprovedChangeSLAComponent from './DialogHandle/ApprovedChangeSLAComponent';
 import ApproveWorkDialogComponent from './DialogHandle/ApproveWorkDialogComponent';
 import CancelDialogComponent from './DialogHandle/CancelDialogComponent';
@@ -100,6 +101,7 @@ const Footer = (props) => {
     const userInfoAruze = getUserInfoAruze();
     const dispatch = useDispatch();
     const history = useHistory();
+    const location = useLocation();
 
     const [btnName, setBtnName] = useState('');
 
@@ -625,7 +627,30 @@ const Footer = (props) => {
             return handleChangeCreateSubtask();
         }
         if (key === 'edit') {
-            return setIsDisabled(!isDisabled);
+            // Parse query params để lấy display_type
+            const params = queryString.parse(location?.search);
+            const displayType = params?.display_type;
+            
+            // Kiểm tra "Phân loại thông tin" có phải "Rất quan trọng" không (code === '3')
+            const defaultImpact = dataSource?.default_impact;
+            const isVeryImportant = 
+                Array.isArray(defaultImpact) && 
+                defaultImpact.length > 0 &&
+                defaultImpact.find((val) => val?.active === true)?.code === '3';
+            
+            // Nếu display_type=cms thì navigate về /request/new-cms
+            if (displayType === 'cms') {
+                history.push({
+                    pathname: PATH_ROUTE.newCreateProfile,
+                    state: { 
+                        id: +id,
+                        required: isVeryImportant ? true : undefined
+                    }
+                });
+            } else {
+                // TODO các màn công việc và dịch vụ nội bộ
+            }
+            return;
         }
         if (key === 'level_pass') {
             return handleBypassRejection();
@@ -835,7 +860,7 @@ const Footer = (props) => {
                                     };
 
                                     const isHidden = ['download_report', 'update_progress'].includes(item.key);
-                                    if (item.key === 'edit') return null;
+                                    // if (item.key === 'edit') return null; SUAP-1064
 
                                     const variant = checkRenderStyle(item.key);
 

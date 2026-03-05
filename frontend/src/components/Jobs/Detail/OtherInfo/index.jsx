@@ -112,7 +112,7 @@ function OtherInfo({ dataSource }) {
                                                         Đơn vị chịu chi phí
                                                     </Typography>
                                                     <Typography classNames={classes.valueItem}>
-                                                        {item?.fund_id?.name}
+                                                        {item?.commitment_department_id?.name}
                                                     </Typography>
                                                 </Box>
                                             </Grid>
