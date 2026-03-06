@@ -541,7 +541,8 @@ export default function PopupCreateWorkReport(props) {
                                 filter_conditions: {
                                     keyword: search ? search : '',
                                     user_id: userInfo?.uid,
-                                    from_kpi_report: true
+                                    from_kpi_report: true,
+                                    exclude_managers: true
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách cá nhân',
