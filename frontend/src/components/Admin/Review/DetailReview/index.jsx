@@ -227,13 +227,13 @@ export default function DetailReview() {
                 // Check if parent exists as a full object in requests
                 const parentTask = taskMap[task.parent.id];
                 if (parentTask) {
-                    // Parent exists with full info
+                    // Parent exists with full info - giữ type/display_type của parent, không dùng child
                     parentMap[task.parent.id] = {
                         ...parentTask,
                         children: [],
                         level: 0,
-                        type: task.type,
-                        display_type: task.type,
+                        type: parentTask.type,
+                        display_type: parentTask.display_type ?? parentTask.type,
                     };
                 } else {
                     // Parent doesn't exist, create placeholder
@@ -407,6 +407,12 @@ export default function DetailReview() {
                 setStandardPercent(data.standard_percent || 0);
             }
         }));
+
+        // Reload lại chi tiết giao việc để đồng bộ các thông tin như tiến độ, trạng thái...
+        // Việc gọi lại API này không làm thay đổi state của bản ghi, chỉ cập nhật lại dữ liệu hiển thị
+        if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            getRequestAssignDetail();
+        }
     };
 
     useEffect(() => {

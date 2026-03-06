@@ -591,7 +591,7 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline && dataDeadline) {
-            const convertedDeadline = convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss');
+            const convertedDeadline = convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm');
             setValue('date_assigned', convertedDeadline);
             setIsDisabledDateAssign(true);
             setIsUserChangeDeadline(false);

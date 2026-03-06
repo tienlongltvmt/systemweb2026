@@ -62,10 +62,6 @@
         background: #fff;
         border-top-left-radius: 16px;
         border-top-right-radius: 16px;
-
-        .list-func {
-            
-        }
     }
 
     .wrap-goal {
@@ -134,10 +130,12 @@
 
         .wrap-month {
             display: grid;
+            // Fallback mặc định nếu không có inline style
             grid-template-columns: repeat(12, 178px);
             .month-item {
                 padding: 12px;
                 border-radius: 8px;
+                min-width: 178px; // Đảm bảo mỗi cột có width tối thiểu
                 &.past-month {
                     background: #F6F6F6;
                 }

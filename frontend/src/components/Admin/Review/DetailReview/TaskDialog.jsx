@@ -190,6 +190,10 @@ export default function TaskDialog({
         onClose(taskData);
     };
 
+    // Ẩn Nhân sự, Kỳ báo cáo, Chỉ tiêu và button Xác nhận khi type = cms và là tờ trình cha
+    const isCmsType = taskData?.type === 'cms';
+    const isParentRequest = taskData?.isParent === true || taskData?.has_child === true;
+    const isCmsParent = isCmsType && isParentRequest;
     return (
         <DialogTaskRequestAssign
             openDialog={open}
@@ -197,7 +201,7 @@ export default function TaskDialog({
             dialogTitle=""
             noDialogHeader={true}
             maxWidth="400px"
-            {...(!isDetail && {
+            {...(!isDetail && !isCmsParent && {
                 handleSubmit: handleSubmit,
                 onClickSave: onSubmit,
                 actionOnlySave: true,
@@ -301,32 +305,34 @@ export default function TaskDialog({
 
                         {/* Info Section */}
                         <Box style={{ margin: `${generateClamp(12)} 0` }}>
-                            <Box
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    padding: `${generateClamp(6)} 0`,
-                                }}
-                            >
+                            {!isCmsParent && (
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '400',
-                                        color: 'black',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        padding: `${generateClamp(6)} 0`,
                                     }}
                                 >
-                                    Nhân sự
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '400',
+                                            color: 'black',
+                                        }}
+                                    >
+                                        Nhân sự
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '500',
+                                            color: 'black',
+                                        }}
+                                    >
+                                        {taskData?.assignee}
+                                    </Box>
                                 </Box>
-                                <Box
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '500',
-                                        color: 'black',
-                                    }}
-                                >
-                                    {taskData?.assignee}
-                                </Box>
-                            </Box>
+                            )}
                             <Box
                                 style={{
                                     display: 'flex',
@@ -353,61 +359,63 @@ export default function TaskDialog({
                                     {taskData?.deadlineDate || '--'}
                                 </Box>
                             </Box>
-                            <Box
-                                style={{
-                                    padding: `${generateClamp(6)} 0`,
-                                    justifyContent: 'space-between',
-                                    display: 'flex',
-                                }}
-                            >
-                                <Box
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '400',
-                                        color: 'black',
-                                    }}
-                                >
-                                    Kỳ báo cáo
-                                </Box>
-                                <Box
-                                    style={{
-                                        color: '#151515',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '500',
-                                    }}
-                                >
-                                    {taskData?.reportName || ''}
-                                </Box>
-
-                            </Box>
-                            <Box
-                                style={{
-                                    padding: `${generateClamp(6)} 0`,
-                                    flexDirection: 'column',
-                                    gap: generateClamp(6),
-                                    display: 'flex',
-                                }}
-                            >
-                                <Box
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: 'black',
-                                    }}
-                                >
-                                    Chỉ tiêu
-                                </Box>
-                                <Box
-                                    style={{
-                                        color: '#151515',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '400',
-                                    }}
-                                >
-                                    {taskData?.kpiName && `• ${taskData?.kpiName}`}
-                                </Box>
-
-                            </Box>
+                            {!isCmsParent && (
+                                <>
+                                    <Box
+                                        style={{
+                                            padding: `${generateClamp(6)} 0`,
+                                            justifyContent: 'space-between',
+                                            display: 'flex',
+                                        }}
+                                    >
+                                        <Box
+                                            style={{
+                                                fontSize: generateClamp(16),
+                                                fontWeight: '400',
+                                                color: 'black',
+                                            }}
+                                        >
+                                            Kỳ báo cáo
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                color: '#151515',
+                                                fontSize: generateClamp(16),
+                                                fontWeight: '500',
+                                            }}
+                                        >
+                                            {taskData?.reportName || ''}
+                                        </Box>
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            padding: `${generateClamp(6)} 0`,
+                                            flexDirection: 'column',
+                                            gap: generateClamp(6),
+                                            display: 'flex',
+                                        }}
+                                    >
+                                        <Box
+                                            style={{
+                                                fontSize: generateClamp(16),
+                                                fontWeight: '600',
+                                                color: 'black',
+                                            }}
+                                        >
+                                            Chỉ tiêu
+                                        </Box>
+                                        <Box
+                                            style={{
+                                                color: '#151515',
+                                                fontSize: generateClamp(16),
+                                                fontWeight: '400',
+                                            }}
+                                        >
+                                            {taskData?.kpiName && `• ${taskData?.kpiName}`}
+                                        </Box>
+                                    </Box>
+                                </>
+                            )}
                         </Box>
                     </>
                 ) : (
@@ -500,32 +508,6 @@ export default function TaskDialog({
 
                         {/* Info Section */}
                         <Box style={{ margin: `${generateClamp(12)} 0` }}>
-                            {isDetail && (<Box
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    padding: `${generateClamp(6)} 0`,
-                                }}
-                            >
-                                <Box
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '400',
-                                        color: 'black',
-                                    }}
-                                >
-                                    Nhân sự
-                                </Box>
-                                <Box
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '500',
-                                        color: 'black',
-                                    }}
-                                >
-                                    {taskData?.assignee}
-                                </Box>
-                            </Box>)}
                             <Box
                                 style={{
                                     display: 'flex',
@@ -554,7 +536,9 @@ export default function TaskDialog({
                             </Box>
                         </Box>
 
-                        {/* Dropdowns Section */}
+                        {/* Dropdowns Section - Ẩn khi tờ trình cha (cms) */}
+                        {!isCmsParent && (
+                        <>
                         <Box
                             style={{
                                 display: 'flex',
@@ -692,6 +676,8 @@ export default function TaskDialog({
                                 }}
                             />
                         </Box>
+                        </>
+                        )}
                     </>
                 )}
             </Box>
