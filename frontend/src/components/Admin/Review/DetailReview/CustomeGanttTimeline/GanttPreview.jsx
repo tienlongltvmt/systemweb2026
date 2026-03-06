@@ -102,6 +102,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     taskId: request.taskId,
                     id: request.id,
                     title: request.name_request,
+                    displayType: request.display_type || request.type,
                     startDate: startDate.format('YYYY-MM-DD'),
                     endDate: endDate.format('YYYY-MM-DD'),
                     displayEndDate: endDate.format('DD/MM/YYYY'),
@@ -199,9 +200,15 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
             level: 0,
             task: {
                 id: monthItem.obj_month_item_id,
+                title: monthItemName,
                 startDate: minDate,
                 endDate: maxDate,
-                canCheckDetail: false
+                deadlineDate: maxDate ? moment(maxDate).format('DD/MM/YYYY') : null,
+                canCheckDetail: false,
+                requestProgress: 0,
+                stateName: '',
+                stateBgColor: '#F5F5F5',
+                stateLabelColor: '#151515',
             },
             children: uniqueRequests
         };
