@@ -1858,6 +1858,12 @@ class KPIReportMonthMain(models.Model):
             kpi_personal_percent = 0
             kpi_management_percent = 0
             report_list = []
+
+            # Biến tích lũy để tính toán định mức công việc
+            total_job_standard = 0
+            total_actual_standard = 0
+            total_days_off = 0
+
             for report in approve_reports:
                 report_list.append({
                     'id': report.id,
@@ -1866,6 +1872,11 @@ class KPIReportMonthMain(models.Model):
                     'version': report.version or '',
                     'report_period_id': report.report_period_id.get_detail(),
                 })
+                # Cộng dồn các chỉ số từ các báo cáo con
+                total_job_standard += report.saved_job_standard or 0
+                total_actual_standard += report.saved_actual_standard or 0
+                total_days_off += report.days_off or 0
+
             # Tab công việc (tổng hợp từ danh sách công việc của các báo cáo tuần, %tiến độ công việc lấy ở báo cáo cuối cùng
             month_request_report = []
             request_report_group_data = {}
@@ -1897,6 +1908,7 @@ class KPIReportMonthMain(models.Model):
                     'request_id': request_report_group_data[request_id]['data'],
                     'objective_month_item_id': request_report_group_data[request_id]['objective_month_item'],
                 })
+
             # Tab chỉ tiêu (tổng hợp từ danh sách chỉ tiêu của các báo cáo tuần, %tiến độ công việc lấy ở báo cáo cuối cùng
             kpi_unit_data = {}
             month_kpi_report = {}
@@ -1965,15 +1977,46 @@ class KPIReportMonthMain(models.Model):
                 month_kpi_report[kpi_type] = []
                 for kpi_id in kpi_report_group_data[kpi_type]:
                     month_kpi_report[kpi_type].append(kpi_report_group_data[kpi_type][kpi_id])
+
             if len(kpi_report_group_data['personal']) > 0:
                 kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
             if len(kpi_report_group_data['management']) > 0:
                 kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+
+            kpi_professional_percent = 100 - kpi_management_percent - kpi_personal_percent
+
+            # --- TÍNH TOÁN CÁC CHỈ SỐ BỔ SUNG ---
+
+            # 1. Tính % tiến độ công việc trung bình từ danh sách công việc đã tổng hợp
+            total_progress = sum(item['request_id'].get('request_progress', 0) for item in month_request_report)
+            work_progress_percent = round(total_progress / len(month_request_report), 2) if len(
+                month_request_report) > 0 else 0
+
+            # 2. Tính các chỉ số định mức (bao gồm actual_efficiency_percentage và assigned_standard_percentage)
+            work_standard_indicators = self._calculate_work_standard_indicators(
+                total_job_standard,
+                total_actual_standard,
+                total_days_off,
+                work_progress_percent
+            )
+
+            # 3. Tính Tổng KPI kỳ báo cáo
+            total_kpi_report_percent = self._calculate_total_kpi_report(
+                month_kpi_report,
+                int(kpi_professional_percent),
+                int(kpi_personal_percent),
+                int(kpi_management_percent)
+            )
+
             return {
                 'report_list': report_list,
                 'requests_data': month_request_report,
                 'kpi_data': month_kpi_report,
                 'kpi_personal_percent': kpi_personal_percent,
                 'kpi_management_percent': kpi_management_percent,
-                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
+                'kpi_professional_percent': kpi_professional_percent,
+                # Các trường mới bổ sung
+                'actual_efficiency_percentage': work_standard_indicators.get('actual_efficiency_percentage', 0),
+                'assigned_standard_percentage': work_standard_indicators.get('assigned_standard_percentage', 0),
+                'total_kpi_report_percent': total_kpi_report_percent,
             }
