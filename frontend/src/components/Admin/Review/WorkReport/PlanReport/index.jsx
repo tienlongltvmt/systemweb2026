@@ -78,6 +78,7 @@ export default function PlanReport() {
             kpi_professional_percent = 75,
             kpi_personal_percent = 0,
             kpi_management_percent = 25,
+            total_kpi_report_percent = 0,
             assigned_standard_percentage,
             actual_efficiency_percentage,
         } = data || {};
@@ -185,6 +186,7 @@ export default function PlanReport() {
                 kpi_professional_percent,
                 kpi_personal_percent,
                 kpi_management_percent,
+                total_kpi_report_percent,
                 assigned_standard_percentage,
                 actual_efficiency_percentage,
             },
@@ -254,11 +256,7 @@ export default function PlanReport() {
 
     const { data } = planReportData;
     const reportPeriods = data?.reportPeriods || [];
-    const totalKpiPercent =
-        (reportData?.checkResponseData?.kpi_professional_percent || 0) +
-        (reportData?.checkResponseData?.kpi_personal_percent || 0) +
-        (reportData?.checkResponseData?.kpi_management_percent || 0);
-
+    const totalKpiPercent = reportData?.checkResponseData?.total_kpi_report_percent ?? 0;
     return (
         <MainLayout showFooter={false}>
             <Box className="department-report-wrapper">
