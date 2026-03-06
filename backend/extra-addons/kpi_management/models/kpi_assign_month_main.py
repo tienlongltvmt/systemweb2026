@@ -95,7 +95,6 @@ class KPIAssignMonthMain(models.Model):
         - Phiên bản MT tại Kế hoạch Chờ duyệt/Phê duyệt mới nhất của đơn vị
         - Phiên bản MT tại Kế hoạch gắn với Bảng giao của đơn vị cấp dưới liền kề
         """
-        current_version = False
         # Lấy Kế hoạch mới nhất (wait/active) của đơn vị hiện tại
         current_plan = self.env['kpi.plan.month.main'].search([
             ('department_id', '=', department_id),
@@ -103,21 +102,12 @@ class KPIAssignMonthMain(models.Model):
             ('state', 'in', ['active', 'wait'])
         ], limit=1, order='create_date DESC')
 
-        if current_plan and current_plan.kpi_objective_month_main_id:
-            current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
-            if current_obj_year_main:
-                current_version = current_obj_year_main.version
-        else:
-            # TH không Kế hoạch (đơn vị trung gian): Lấy Bản giao hiện tại nếu là Nâng cấp
-            current_assign = self.search([
-                ('department_id', '=', department_id),
-                ('monthly_period_id', '=', monthly_period_id),
-                ('state', 'in', ['active', 'wait'])
-            ], limit=1, order='create_date DESC')
-            if current_assign and current_assign.kpi_objective_month_main_id:
-                current_obj_year_main = current_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
-                if current_obj_year_main:
-                    current_version = current_obj_year_main.version
+        if not current_plan or not current_plan.kpi_objective_month_main_id:
+            return  # Không có plan hoặc chưa gắn mục tiêu → bỏ qua
+
+        # Phiên bản mục tiêu năm của đơn vị hiện tại
+        current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
+        current_version = current_obj_year_main.version
 
         # Lấy đơn vị cấp dưới
         child_departments = self.env['hr.department'].search([
@@ -136,29 +126,22 @@ class KPIAssignMonthMain(models.Model):
                 ('state', '=', 'active')
             ], limit=1, order='create_date DESC')
 
-            # if not child_assign or not child_assign.kpi_plan_id:
-            if not child_assign or not child_assign.kpi_objective_month_main_id:
+            if not child_assign or not child_assign.kpi_plan_id:
                 continue
 
             # Phiên bản mục tiêu năm gắn với Kế hoạch của Bảng giao con
-            # child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
-            child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
 
             if not child_obj_year_main:
                 continue
 
             child_version = child_obj_year_main.version
 
-            if not current_version:
-                # Nếu Cha không Kế hoạch và không Bảng giao (Tạo mới đơn vị trung gian)
-                # Lấy đứa con đầu tiên có Mục tiêu làm gốc tham chiếu cho các con sau
-                current_version = child_version
-            else:
-                # So sánh phiên bản
-                if current_version != child_version:
-                    raise ValidationError(
-                        'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
-                    )
+            # So sánh phiên bản
+            if current_version != child_version:
+                raise ValidationError(
+                    'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
+                )
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
@@ -260,9 +243,9 @@ class KPIAssignMonthMain(models.Model):
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
-                    else:
-                        # TH3.2.1: Gọi hàm Validate đồng bộ phiên bản mục tiêu cho luồng Nâng cấp
-                        self.validate_objective_version_sync(department_id, monthly_period_id)
+                    # else:
+                    #     # TH3.2.1: Gọi hàm Validate đồng bộ phiên bản mục tiêu cho luồng Nâng cấp
+                    #     self.validate_objective_version_sync(department_id, monthly_period_id)
                 else:
                     has_child_department = False
                     # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
