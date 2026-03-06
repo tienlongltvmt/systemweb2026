@@ -887,6 +887,11 @@ class KPIReportMonthMain(models.Model):
         requests_data = data.get('requests_data', [])
         kpi_data = data.get('kpi_data', [])
         for request_item in requests_data:
+            request_id_val = request_item.get('request_id', False)
+            if request_id_val:
+                request_id = self.env['request.request'].search([('id', '=', request_id_val)])
+                if request_id and request_id.status in ('flag_cancel', 'flag_reject'):
+                    continue
             item_val = {
                 'request_id': request_item.get('request_id', False),
                 'objective_month_item_id': request_item.get(
@@ -1141,8 +1146,6 @@ class KPIReportMonthMain(models.Model):
         current_period_requests = []
         next_period_requests = []
         for request_item in self.request_item_ids:
-            if request_item.request_id and request_item.request_id.status in ('flag_cancel', 'flag_reject'):
-                continue
             if request_item.objective_month_item_id.id not in objective_month_item_data:
                 objective_month_item_data[
                     request_item.objective_month_item_id.id] = {
