@@ -76,7 +76,7 @@ const CustomizePagination = (props) => {
                         {' '}
                         {isShowLimit && (
                             <>
-                                <Typography className={classes.textDefault}>{t('hien_thi')}</Typography>
+                                <Typography className={classes.textDefault}>Hiển thị</Typography>
                                 {viewLimit ? (
                                     <Typography className={classes.textDefault}>
                                         {limit > total ? total : limit}
@@ -100,7 +100,7 @@ const CustomizePagination = (props) => {
                                     </FormControl>
                                 )}
                                 <Typography className={classes.textDefault}>
-                                    {`/ ${total ? total : 0} ${t('ban_ghi')}`}
+                                    {`/ ${total ? total : 0} Bản ghi`}
                                 </Typography>
                             </>
                         )}

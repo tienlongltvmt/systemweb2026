@@ -190,6 +190,9 @@ export default function TaskDialog({
         onClose(taskData);
     };
 
+    // Ẩn 3 trường và button Xác nhận khi tờ trình cha (type = cms)
+    const isCmsParent = taskData?.displayType === 'cms';
+
     return (
         <DialogTaskRequestAssign
             openDialog={open}
@@ -197,7 +200,7 @@ export default function TaskDialog({
             dialogTitle=""
             noDialogHeader={true}
             maxWidth="400px"
-            {...(!isDetail && {
+            {...(!isDetail && !isCmsParent && {
                 handleSubmit: handleSubmit,
                 onClickSave: onSubmit,
                 actionOnlySave: true,
@@ -554,7 +557,9 @@ export default function TaskDialog({
                             </Box>
                         </Box>
 
-                        {/* Dropdowns Section */}
+                        {/* Dropdowns Section - Ẩn khi tờ trình cha (cms) */}
+                        {!isCmsParent && (
+                        <>
                         <Box
                             style={{
                                 display: 'flex',
@@ -692,6 +697,8 @@ export default function TaskDialog({
                                 }}
                             />
                         </Box>
+                        </>
+                        )}
                     </>
                 )}
             </Box>
