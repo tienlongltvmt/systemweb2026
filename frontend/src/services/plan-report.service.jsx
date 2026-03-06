@@ -350,6 +350,10 @@ export const buildPlanReportView = async ({ login, monthly_period_id, department
         kpi_professional_percent: raw.kpi_professional_percent ?? 75,
         kpi_personal_percent: raw.kpi_personal_percent ?? 0,
         kpi_management_percent: raw.kpi_management_percent ?? 25,
+        total_kpi_report_percent:
+            raw.total_kpi_report_percent ??
+            raw.check_response_data?.total_kpi_report_percent ??
+            null,
         assigned_standard_percentage:
             raw.assigned_standard_percentage ??
             raw.check_response_data?.assigned_standard_percentage ??
