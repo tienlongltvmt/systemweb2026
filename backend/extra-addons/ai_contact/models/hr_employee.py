@@ -316,7 +316,6 @@ class HrEmployee(models.Model):
 
     def _prepare_domain_for_list(self, filter_conditions=None):
         """
-
         @param filter_conditions:
         @return:
         """
@@ -326,8 +325,11 @@ class HrEmployee(models.Model):
         keyword = filter_conditions.get('keyword')
         user_id = filter_conditions.get('user_id', False)
         from_kpi_report = filter_conditions.get('from_kpi_report', False)
+        exclude_managers = filter_conditions.get('exclude_managers', False)
+
         if keyword is not None:
             domain.extend(['|', ('name', 'ilike', keyword), ('work_email', 'ilike', keyword)])
+
         if user_id:
             user = self.env['res.users'].browse(user_id)
             # Nếu là lọc cho droplist cá nhân ở báo cáo cá nhân thì:
@@ -336,6 +338,13 @@ class HrEmployee(models.Model):
                 domain.extend([('parent_id.user_id', '=', user_id)])
             else:
                 domain.extend(['|', ('user_id', '=', user_id), ('parent_id.user_id', '=', user_id)])
+
+        if exclude_managers:
+            # Lấy danh sách ID của những người đang làm manager_id của một department nào đó
+            manager_ids = self.env['hr.department'].search([('manager_id', '!=', False)]).mapped('manager_id.id')
+            if manager_ids:
+                domain.extend([('id', 'not in', manager_ids)])
+
         return domain
 
     def get_list(self, filter_conditions=None, limit=20, page=1, sort='name asc'):
