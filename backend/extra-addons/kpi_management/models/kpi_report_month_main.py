@@ -148,6 +148,8 @@ class KPIReportMonthMain(models.Model):
         current_period = report_period_env.browse(report_period_id)
         if not employee.exists() or not current_period.exists():
             raise ValidationError('Nhân viên hoặc Kỳ báo cáo không tồn tại!')
+        if employee.department_id != self.env.user.department_id:
+            raise ValidationError('Bạn không có quyền thực hiện hành động này!')
         kpi_assign_domain = [('state', '=', 'active'),
                              ('department_id', '=', employee.department_id.id),
                              ('monthly_period_id', '=',
@@ -590,9 +592,12 @@ class KPIReportMonthMain(models.Model):
                 'name': item.objective_month_item_id.month_objective_name,
                 'code': item.objective_month_item_id.month_objective_code,
             }
-        domain = [('user_id', '=', user_id), '|',
-                  ('id', 'in', plan_request_ids),
-                  ('parent_id', 'in', plan_request_ids)]
+        domain = [
+            ('user_id', '=', user_id), '|',
+            ('id', 'in', plan_request_ids),
+            ('parent_id', 'in', plan_request_ids),
+            ('status', 'not in', ['flag_cancel', 'flag_reject'])
+        ]
 
         # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
         domain.extend([
