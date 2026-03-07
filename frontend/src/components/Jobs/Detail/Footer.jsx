@@ -859,7 +859,7 @@ const Footer = (props) => {
                                         height: 48,
                                     };
 
-                                    const isHidden = ['download_report', 'update_progress'].includes(item.key);
+                                    const isHidden = ['download_report', 'update_progress', 'edit'].includes(item.key);
                                     // if (item.key === 'edit') return null; SUAP-1064
 
                                     const variant = checkRenderStyle(item.key);
