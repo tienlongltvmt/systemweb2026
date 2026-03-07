@@ -193,7 +193,8 @@ export const GanttTimeline = ({
     useEffect(() => {
         const updateWidth = () => {
             if (bodyRef.current) {
-                const newWidth = bodyRef.current.offsetWidth;
+                // Dùng clientWidth thay vì offsetWidth để lấy width không bao gồm scrollbar
+                const newWidth = bodyRef.current.clientWidth;
                 setContainerWidth(newWidth);
             }
         };
@@ -323,38 +324,43 @@ export const GanttTimeline = ({
         
         // Nếu là group node (có children), kiểm tra xem có children nào được hiển thị trong flatNodes không
         if (node.type === 'group') {
-            // Tìm tất cả children của node này trong flatNodes (những node có level lớn hơn và đến trước node tiếp theo cùng level)
-            const childrenInFlat = [];
-            for (let i = nodeIndex + 1; i < allFlatNodes.length; i++) {
-                const nextNode = allFlatNodes[i];
-                if (nextNode.level <= node.level) break; // Hết children
-                if (nextNode.level === node.level + 1) {
-                    childrenInFlat.push(nextNode);
-                }
-            }
-            
-            // Nếu node collapsed (isExpanded: false), vẫn hiển thị line của chính nó (nếu có task data)
-            // Chỉ ẩn line cover khi node expanded và không có children visible
-            const isExpanded = node.isExpanded === true;
-            if (!isExpanded) {
-                // Node collapsed: hiển thị line của chính nó (nếu có task data)
-                // Logic tiếp tục để tính chunks cho chính node này
+            // Mục tiêu (level 0): luôn hiển thị bar khi có dates hợp lệ để có thể click/hover
+            if (node.level === 0) {
+                // Bỏ qua check hasVisibleChildren cho mục tiêu
             } else {
-                // Node expanded: chỉ hiển thị line cover nếu có children visible
-                const hasVisibleChildren = childrenInFlat.some(child => {
-                    if (child.type === 'group') {
-                        // Nếu child cũng là group, kiểm tra xem nó có descendants không
-                        const childIndex = allFlatNodes.indexOf(child);
-                        const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
-                        return childChunks && childChunks.length > 0;
-                    } else {
-                        // Nếu là task node, kiểm tra xem nó có chart không
-                        return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
+                // Tìm tất cả children của node này trong flatNodes (những node có level lớn hơn và đến trước node tiếp theo cùng level)
+                const childrenInFlat = [];
+                for (let i = nodeIndex + 1; i < allFlatNodes.length; i++) {
+                    const nextNode = allFlatNodes[i];
+                    if (nextNode.level <= node.level) break; // Hết children
+                    if (nextNode.level === node.level + 1) {
+                        childrenInFlat.push(nextNode);
                     }
-                });
+                }
                 
-                // Nếu không có children nào có chart, không hiển thị chart cover
-                if (!hasVisibleChildren) return [];
+                // Nếu node collapsed (isExpanded: false), vẫn hiển thị line của chính nó (nếu có task data)
+                // Chỉ ẩn line cover khi node expanded và không có children visible
+                const isExpanded = node.isExpanded === true;
+                if (!isExpanded) {
+                    // Node collapsed: hiển thị line của chính nó (nếu có task data)
+                    // Logic tiếp tục để tính chunks cho chính node này
+                } else {
+                    // Node expanded: chỉ hiển thị line cover nếu có children visible
+                    const hasVisibleChildren = childrenInFlat.some(child => {
+                        if (child.type === 'group') {
+                            // Nếu child cũng là group, kiểm tra xem nó có descendants không
+                            const childIndex = allFlatNodes.indexOf(child);
+                            const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
+                            return childChunks && childChunks.length > 0;
+                        } else {
+                            // Nếu là task node, kiểm tra xem nó có chart không
+                            return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
+                        }
+                    });
+                    
+                    // Nếu không có children nào có chart, không hiển thị chart cover
+                    if (!hasVisibleChildren) return [];
+                }
             }
         }
 
@@ -728,9 +734,9 @@ export const GanttTimeline = ({
     };
 
     // Handle hover với delay để tránh flicker
-    const handleTaskMouseEnter = (event, task, canClick) => {
-        // Không hiện popup nếu không thể click vào task
-        if (!canClick) return;
+    const handleTaskMouseEnter = (event, task, canClick, nodeLevel) => {
+        // Không hiện popup cho mục tiêu (level 0)
+        if (nodeLevel === 0 || !task?.id) return;
         
         if (hoverTimeoutRef.current) {
             clearTimeout(hoverTimeoutRef.current);
@@ -1170,7 +1176,8 @@ export const GanttTimeline = ({
                     {flatNodes.map((node, nodeIndex) => {
                         const chunks = getTaskChunks(node, nodeIndex, flatNodes);
                         const hasFullInfo = node?.task?.assignee;
-                        const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
+                        // Mục tiêu (level 0) không click/hover; các task khác click mở dialog khi có id
+                        const canClick = node.level !== 0 && !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo || !!node?.task?.id);
                         
                         return (
                             <div
@@ -1237,7 +1244,7 @@ export const GanttTimeline = ({
                                             data-node-id={node.id}
                                             data-chunk-index={i}
                                             onClick={handleTaskBarClick}
-                                            onMouseEnter={(e) => handleTaskMouseEnter(e, node.task, canClick)}
+                                            onMouseEnter={(e) => handleTaskMouseEnter(e, node.task, canClick, node.level)}
                                             onMouseLeave={handleTaskMouseLeave}
                                             style={{
                                                 left: typeof chunk.left === 'string' ? chunk.left : `${chunk.left}px`,

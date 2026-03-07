@@ -610,7 +610,7 @@ export default function PersonalReport() {
             return '0'; // Return default value on error
         }
 
-        return totalHours.toString();
+        return parseFloat(totalHours.toFixed(2)).toString();
     };
 
     // Hàm xử lý các button actions

@@ -72,52 +72,6 @@ export default function FilterPerformanceList(props) {
         setGroupWidth(width);
     };
 
-    useEffect(() => {
-        loadDefaultYearPeriod();
-    }, []);
-
-    // Load năm hiện tại làm default
-    const loadDefaultYearPeriod = async () => {
-        try {
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        limit: 10,
-                        page: 1,
-                        filter_conditions: {
-                            keyword: '',
-                        },
-                    },
-                },
-                key: 'kpi.masterdata.yearly.period',
-                method: 'get_list',
-            };
-            const response = await commonApi(payload);
-            const records = response?.data?.result?.DATA?.records || [];
-            
-            // Lấy năm hiện tại
-            const currentYear = new Date().getFullYear();
-            const currentYearRecord = records.find(record => record.year === currentYear);
-            
-            if (currentYearRecord) {
-                const defaultYearPeriod = {
-                    id: currentYearRecord.id,
-                    value: currentYearRecord.id,
-                    label: `Năm ${currentYearRecord.year}`,
-                    data: currentYearRecord,
-                };
-                setCanSearchWhenSelectOption(true);
-                setSearchParams(prev => ({
-                    ...prev,
-                    yearPeriod: defaultYearPeriod,
-                }));
-            }
-        } catch (error) {
-            console.error('Error loading default year period:', error);
-        }
-    };
-
     // Build params cho createUser API - luôn load 20 records mỗi lần
     const buildCreateUserParams = useMemo(() => {
         return (page, limit, search) => {

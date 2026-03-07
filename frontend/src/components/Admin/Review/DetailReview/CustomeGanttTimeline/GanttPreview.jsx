@@ -53,7 +53,8 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         const now = moment().startOf('day');
         
         return requests.map(request => {
-                const hasChildren = request.children && request.children.length > 0;
+                const hasChildren =
+                    (request.children && request.children.length > 0) || request.has_child === true;
                 
                 // Skip only if no dates AND no children
                 if (!request.date_assigned && !request.deadline_date && !hasChildren) return null;
@@ -102,6 +103,10 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     taskId: request.taskId,
                     id: request.id,
                     title: request.name_request,
+                    displayType: request.display_type || request.type,
+                    type: request.type || request.display_type,
+                    isParent: hasChildren,
+                    has_child: request.has_child,
                     startDate: startDate.format('YYYY-MM-DD'),
                     endDate: endDate.format('YYYY-MM-DD'),
                     displayEndDate: endDate.format('DD/MM/YYYY'),
@@ -199,9 +204,15 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
             level: 0,
             task: {
                 id: monthItem.obj_month_item_id,
+                title: monthItemName,
                 startDate: minDate,
                 endDate: maxDate,
-                canCheckDetail: false
+                deadlineDate: maxDate ? moment(maxDate).format('DD/MM/YYYY') : null,
+                canCheckDetail: false,
+                requestProgress: 0,
+                stateName: '',
+                stateBgColor: '#F5F5F5',
+                stateLabelColor: '#151515',
             },
             children: uniqueRequests
         };

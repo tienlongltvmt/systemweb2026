@@ -705,7 +705,17 @@ export default function MainCreate(props) {
                             }}
                         >
                             <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px', marginBottom: 16, flexShrink: 0 }}>Kỳ kế hoạch</Typography>
-                            <Box className='wrap-month' style={{ flex: 1, overflowY: 'auto', maxHeight: `${monthlyGoalsMaxHeight}px` }}>
+                            <Box 
+                                className='wrap-month' 
+                                style={{ 
+                                    flex: 1, 
+                                    overflowY: 'auto', 
+                                    maxHeight: `${monthlyGoalsMaxHeight}px`,
+                                    gridTemplateColumns: targetMonthList.length > 0 
+                                        ? `repeat(${targetMonthList.length}, minmax(178px, 1fr))`
+                                        : 'repeat(12, 178px)'
+                                }}
+                            >
                                 {targetMonthList.map((item) => {
                                     const { month, modifyDeadline, description } = item;
                                     const now = new Date();

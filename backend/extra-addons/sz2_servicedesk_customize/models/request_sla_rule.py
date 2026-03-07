@@ -27,17 +27,14 @@ class RequestSLARule(models.Model):
         @param urgency: str value '0', '1', '2' - muc do khan cap
         @return: sla.rule.tag.line(), kind.line.tag.line(), limit time - float, warning time - float
         """
-        if not department:
-            department = self.env.user.employee_id.department_id
         if department.id:
-            all_parent_department = self._get_department_root_list(department)
             sla_rule_with_maximum_attribute_values = self.env['sla.rule.tag.line']
             max_attribute_values_number = -1
             sla_rules = self.search([('request_type_id', '=', request_type.id)]).mapped('line_ids')
             for sla_rule in sla_rules:
-                if sla_rule.department_id.id in all_parent_department.ids \
+                if sla_rule.department_id.id in department.ids \
                         and request_category.id in sla_rule.categ_ids.ids \
-                        and set(attribute_values.ids).issubset(sla_rules.attr_value_ids.ids) \
+                        and set(attribute_values.ids).issubset(sla_rule.attr_value_ids.ids) \
                         and max_attribute_values_number < len(attribute_values.ids):
                     sla_rule_with_maximum_attribute_values = sla_rule
                     max_attribute_values_number = len(attribute_values.ids)
