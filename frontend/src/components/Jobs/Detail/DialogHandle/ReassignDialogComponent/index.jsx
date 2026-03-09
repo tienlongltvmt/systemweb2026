@@ -99,14 +99,15 @@ const ReassignDialogComponent = (props) => {
 
     const handleChangeUser = (data) => {
         if(data?.id){
-            setValue('user_id', data);
-            setUserId(data?.id);
-            setValue('assign_department', {
+            const newDepartment = {
                 id: data?.department_id,
                 value: data?.department_id,
                 label: data?.department_code ? `[${data.department_code}] ${data?.department_name}` : `${data?.department_name}`,
                 description: '', 
-            });
+            };
+            setValue('user_id', data);
+            setUserId(data?.id);
+            setValue('assign_department', newDepartment);
             setDepartmentId(data?.department_id);
         }else{
             setIsUserCleared(true);
@@ -186,19 +187,28 @@ const ReassignDialogComponent = (props) => {
         if (isSearch) {
             setIsSearching(false);
         }
-        // Chỉ tự động chọn phòng ban mặc định nếu user chưa clear
-        if (isGetDepartmentSuccess && !getValues().assign_department && !isUserCleared) {
+        
+        // Tự động chọn phòng ban có default: true nếu user chưa clear
+        if (isGetDepartmentSuccess && !isUserCleared) {
             const defaultDepartment =
                 Array.isArray(listDepartmentByServiceId) && listDepartmentByServiceId?.length > 0
                     ? listDepartmentByServiceId.find((i) => i.default === true)
                     : null;
-            if (defaultDepartment) {
-                setDepartmentId(defaultDepartment.id || null);
-                setValue('assign_department', {
+            
+            const currentDepartment = getValues().assign_department;
+            
+            // Nếu có default department VÀ (chưa có department hiện tại HOẶC department hiện tại khác với default)
+            if (defaultDepartment && (!currentDepartment || currentDepartment.id !== defaultDepartment.id)) {
+                const departmentValue = {
                     id: defaultDepartment.id,
-                    label: defaultDepartment.name,
                     value: defaultDepartment.id,
-                });
+                    label: defaultDepartment.code
+                        ? `[${defaultDepartment.code}] ${defaultDepartment.name}`
+                        : defaultDepartment.name,
+                };
+                
+                setDepartmentId(defaultDepartment.id || null);
+                setValue('assign_department', departmentValue);
             }
         }
     };
@@ -225,21 +235,34 @@ const ReassignDialogComponent = (props) => {
     };
 
     useEffect(() => {
-        // Chỉ tự động chọn phòng ban đầu tiên nếu user chưa clear
+        // Tự động chọn phòng ban có default: true nếu user chưa clear
         if (listDepartmentByServiceId?.length > 0 && userId && !isUserCleared) {
-            const userDepartment = listDepartmentByServiceId.find(
-                (dept) => dept.id === getValues()?.assign_department?.id
-            );
-            if (!userDepartment) {
+            // Tìm phòng ban có default: true
+            const defaultDepartment = listDepartmentByServiceId.find((dept) => dept.default === true);
+            const currentDepartment = getValues()?.assign_department;
+            // Nếu có default department VÀ (chưa có department hiện tại HOẶC department hiện tại khác với default)
+            if (defaultDepartment && (!currentDepartment || currentDepartment.id !== defaultDepartment.id)) {
+                const selectedDepartment = {
+                    id: defaultDepartment.id,
+                    value: defaultDepartment.id,
+                    label: defaultDepartment.code
+                        ? `[${defaultDepartment.code}] ${defaultDepartment.name}`
+                        : defaultDepartment.name,
+                };
+                setDepartmentId(defaultDepartment.id);
+                setValue('assign_department', selectedDepartment);
+            } else if (!defaultDepartment && !currentDepartment) {
+                // Nếu không có default department, chọn department đầu tiên
                 const firstDepartment = listDepartmentByServiceId[0];
-                setDepartmentId(firstDepartment.id);
-                setValue('assign_department', {
+                const selectedDepartment = {
                     id: firstDepartment.id,
                     value: firstDepartment.id,
                     label: firstDepartment.code
                         ? `[${firstDepartment.code}] ${firstDepartment.name}`
                         : firstDepartment.name,
-                });
+                };
+                setDepartmentId(firstDepartment.id);
+                setValue('assign_department', selectedDepartment);
             }
         }
     }, [listDepartmentByServiceId, userId]);
@@ -360,14 +383,8 @@ const ReassignDialogComponent = (props) => {
     }, [openDialog, dataNew, hasSetDefaults]);
 
     useEffect(() => {
-        if (openDialog && typeDialog === 'action_reasign') {
-            // Sử dụng thông tin từ task hiện tại thay vì userInfo
-            if (dataNew?.user_id?.id) {
-                // getDepartmentInfo(dataNew.user_id.id);
-            }
-            if (dataNew?.assign_department_id?.id) {
-                // getUserData(dataNew.assign_department_id.id);
-            }
+        if (openDialog && typeDialog === 'action_reassign') {
+            getDepartmentInfo(dataNew?.user_id?.id);
         }
         if (!openDialog) {
             setUserId(null);
@@ -375,7 +392,7 @@ const ReassignDialogComponent = (props) => {
             setDepartmentId(null);
             setValue('assign_department', null);
             setHasSetDefaults(false);
-            setIsUserCleared(false); // Reset flag khi đóng dialog
+            setIsUserCleared(false);
         }
     }, [openDialog, dataNew]);
     const handleReassignWork = (data) => {
