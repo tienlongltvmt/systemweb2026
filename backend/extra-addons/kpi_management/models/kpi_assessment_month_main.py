@@ -394,8 +394,6 @@ class KPIAssessmentMonthMain(models.Model):
         }
 
     def get_detail(self, department_id=False):
-        total_assign_standard = 0  # bỏ, không cần hiển thị
-        total_actual_standard = 0  # không cần hiển thị
         assessment_rounds = []
         for assessment_round in self.round_ids:
             assessment_rounds.append({
@@ -407,8 +405,7 @@ class KPIAssessmentMonthMain(models.Model):
             })
         data = self.get_general_data()
         data['assessment_rounds'] = assessment_rounds
-        data['total_assign_standard'] = total_assign_standard
-        data['total_actual_standard'] = total_actual_standard
+
         if not department_id:
             data['report_data'] = self.group_by_items_data(self.item_ids)
         else:
@@ -417,6 +414,16 @@ class KPIAssessmentMonthMain(models.Model):
                  ('department_id', '=', department_id),
                  ('employee_id.department_id', '=', department_id)])
             data['report_data'] = self.group_by_items_data(items)
+
+        total_assign_standard = 0
+        total_actual_standard = 0
+        for report in data.get('report_data', []):
+            total_assign_standard += report.get('assign_standard', 0)
+            total_actual_standard += report.get('actual_standard', 0)
+
+        data['total_assign_standard'] = total_assign_standard
+        data['total_actual_standard'] = total_actual_standard
+
         return data
 
     def group_by_items_data(self, items):
