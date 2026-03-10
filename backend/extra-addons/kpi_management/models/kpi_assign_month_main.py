@@ -137,12 +137,21 @@ class KPIAssignMonthMain(models.Model):
             ], limit=1, order='create_date DESC')
 
             # if not child_assign or not child_assign.kpi_plan_id:
-            if not child_assign or not child_assign.kpi_objective_month_main_id:
+            # if not child_assign or not child_assign.kpi_objective_month_main_id:
+            if not child_assign:
                 continue
 
             # Phiên bản mục tiêu năm gắn với Kế hoạch của Bảng giao con
             # child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
-            child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # SRS: Lấy version qua "kế hoạch gắn với bảng giao" (kpi_plan_id)
+            # Fallback sang kpi_objective_month_main_id nếu không có kpi_plan_id (đơn vị trung gian)
+            if child_assign.kpi_plan_id and child_assign.kpi_plan_id.kpi_objective_month_main_id:
+                child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            elif child_assign.kpi_objective_month_main_id:
+                child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            else:
+                continue
 
             if not child_obj_year_main:
                 continue
