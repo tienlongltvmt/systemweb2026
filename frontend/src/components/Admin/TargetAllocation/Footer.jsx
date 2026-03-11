@@ -351,8 +351,8 @@ export default function Footer({
         }
 
         // Nếu không có id, call API create
-        // Lấy thông tin từ queryParams hoặc từ employeeAssignDetail nếu có id
-        const kpiAssignId = queryParams.kpi_assign_id;
+        // Lấy thông tin từ queryParams hoặc từ upgradeData (case 3 từ check_create)
+        const kpiAssignId = queryParams.kpi_assign_id || upgradeData?.kpi_assign_id;
         const departmentId = queryParams.department_id;
         const monthlyPeriodId = queryParams.monthly_period_id;
         const monthlyPeriodCode = queryParams.monthly_period_code;
@@ -673,8 +673,8 @@ export default function Footer({
             const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
             const mergedItems = [...items, ...employee_roles];
 
-            // Lấy thông tin từ queryParams
-            const kpiAssignId = queryParams.kpi_assign_id;
+            // Lấy thông tin từ queryParams hoặc từ upgradeData (case 3 từ check_create)
+            const kpiAssignId = queryParams.kpi_assign_id || upgradeData?.kpi_assign_id;
             const departmentId = queryParams.department_id;
             const monthlyPeriodId = queryParams.monthly_period_id;
             const monthlyPeriodCode = queryParams.monthly_period_code;
