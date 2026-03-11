@@ -328,6 +328,7 @@ class KPIAssignTargetMonthMain(models.Model):
                 }
             request_data['parent'] = parent_request_data_cache[
                 request.parent_id.id]
+            request_data['can_edit'] = not request.assign_department or assign_department_id == request.assign_department.id
             if request.id in plan_request_obj_month_item_rel:
                 plan_obj_month_item_data[
                     plan_request_obj_month_item_rel[request.id]][
