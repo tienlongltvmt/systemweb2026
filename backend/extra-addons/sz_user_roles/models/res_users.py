@@ -36,77 +36,8 @@ class ResUsers(models.Model):
                                               compute='_compute_allowed_department')
     current_department_id = fields.Many2one('hr.department', string="Current Department", copy=False)
     department_role_ids = fields.One2many('res.user.department_roles', 'user_id', string="Roles department")
-
-    # new security implement
-    current_department_role_ids = fields.One2many('ui.res.user.department_roles', 'user_id', string="Roles department")
-    child_department_role_ids = fields.Many2many('hr.department', 'ui_res_users_hr_department_rel', 'user_id', 'department_id')
-
     permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_permissions')
     all_permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_all_permissions')
-
-    @api.onchange('current_department_role_ids', 'child_department_role_ids')
-    def _onchange_ui_department_roles(self):
-        for user in self:
-            # 1. Lấy danh sách các department cha từ current_department_role_ids
-            parent_departments = user.current_department_role_ids.mapped('department_id')
-
-            # 2. Xóa dữ liệu cũ của department_role_ids (Command 5: clear all)
-            new_department_roles = [(5, 0, 0)]
-
-            # Lấy danh sách ID các child department được chọn thủ công
-            selected_child_ids = user.child_department_role_ids.ids
-
-            for ui_role in user.current_department_role_ids:
-                if not ui_role.department_id:
-                    continue
-
-                # Lấy các giá trị cần thiết từ UI role để copy sang role thật
-                # (Bạn có thể thêm các field khác nếu model ui.res.user.department_roles có)
-                base_role_data = {
-                    'role_id': ui_role.role_id.id,
-                    'job_id': ui_role.job_id.id if hasattr(ui_role, 'job_id') else False,
-                    'is_main_department': ui_role.is_main_department if hasattr(ui_role,
-                                                                                'is_main_department') else False,
-                    'is_manual': ui_role.is_manual if hasattr(ui_role, 'is_manual') else False,
-                }
-
-                # --- A. Update trực tiếp cho current_department_role_ids ---
-                current_role_data = base_role_data.copy()
-                current_role_data['department_id'] = ui_role.department_id.id
-                new_department_roles.append((0, 0, current_role_data))
-
-                # --- B. Xử lý cho child_department_role_ids ---
-                # Tìm tất cả các phòng ban con của department hiện tại (không bao gồm chính nó)
-                all_child_departments = self.env['hr.department'].search([
-                    ('id', 'child_of', ui_role.department_id.id),
-                    ('id', '!=', ui_role.department_id.id)
-                ])
-
-                # Nếu người dùng có chọn child_department_role_ids, thì chỉ lấy những child được chọn
-                if selected_child_ids:
-                    valid_child_departments = all_child_departments.filtered(lambda d: d.id in selected_child_ids)
-                else:
-                    # Nếu không chọn gì thì mặc định là tất cả child
-                    valid_child_departments = all_child_departments
-
-                # Fill data cho các child department tương tự như parent
-                for child in valid_child_departments:
-                    child_role_data = base_role_data.copy()
-                    child_role_data['department_id'] = child.id
-                    new_department_roles.append((0, 0, child_role_data))
-
-            # Cập nhật lại trường department_role_ids
-            user.department_role_ids = new_department_roles
-
-            # 3. Trả về domain để giới hạn lựa chọn của child_department_role_ids trên giao diện
-            return {
-                'domain': {
-                    'child_department_role_ids': [
-                        ('id', 'child_of', parent_departments.ids),
-                        ('id', 'not in', parent_departments.ids)  # Không cho phép chọn lại parent
-                    ]
-                }
-            }
 
     def _get_published_model_action(self):
         actions = super(ResUsers, self)._get_published_model_action()
