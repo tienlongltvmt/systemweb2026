@@ -747,7 +747,7 @@ class KPIAssignTargetMonthMain(models.Model):
         item_ids = self.item_ids
         if not item_ids:
             child_targets = self.env['kpi.assign.target.month.main'].search([('monthly_period_id', '=', self.monthly_period_id.id),
-                                                                             ('department_id', 'child_of', self.department.id)])
+                                                                             ('department_id', 'child_of', self.department_id.id)])
             if child_targets:
                 item_ids |= child_targets.item_ids
         # Prefetch related fields to avoid N+1 queries
