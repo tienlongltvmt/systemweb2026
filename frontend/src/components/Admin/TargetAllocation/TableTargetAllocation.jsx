@@ -191,6 +191,9 @@ const TableTargetAllocation = forwardRef(
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const value = item?.amount;
                     setValue(fieldName, value != null && value !== '' ? Number(value) : 0);
+                    // Tích "Giao chỉ tiêu" cho tất cả KPI (đặc biệt định tính) để tab Xem tổng quan hiển thị đúng
+                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                    setValue(isKpiAssignedFieldName, true);
                 });
             });
             hasInitializedSingleEmployeeFromKpiList.current = true;
