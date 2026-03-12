@@ -1164,7 +1164,8 @@ class KPIReportMonthMain(models.Model):
             request_general_data = self._get_request_general_data(
                 request_item.request_id)
             request_general_data['unplanned'] = request_item.unplanned
-            if self.state == 'approve':
+            # if self.state == 'approve':
+            if self.state in ('sent', 'approve'):
                 request_general_data['request_progress'] = request_item.request_progress
             item_data = {
                 'request_id': request_general_data,
@@ -1217,7 +1218,8 @@ class KPIReportMonthMain(models.Model):
                     'actual_amount': kpi_item.actual_amount,
                     'note': kpi_item.note or '',
                 }
-                if self.state == 'approve':
+                # if self.state == 'approve':
+                if self.state in ('sent', 'approve'):
                     kpi_item_data['progress'] = kpi_item.request_progress
                 professional_kpi_data.append(kpi_item_data)
             elif kpi_item.kpi_id.kpi_category_id.category_type in ['employee',
@@ -1461,6 +1463,18 @@ class KPIReportMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể Trình duyệt bản ghi ở trạng thái đang soạn thảo!')
+
+        for request_item in self.request_item_ids:
+            if request_item.request_id:
+                request_item.write({'request_progress': request_item.request_id.get_display_request_progress()})
+
+        kpi_progress_detail = self.get_kpi_request_progress(
+            self.kpi_item_ids.kpi_id.ids, self.employee_id.user_id.id,
+            self.department_id.id, self.request_item_ids.request_id.ids,
+            self.report_period_id.id)
+        for kpi_item in self.kpi_item_ids:
+            progress = kpi_progress_detail.get(kpi_item.kpi_id.id, 0)
+            kpi_item.write({'request_progress': progress})
 
         self.write({
             'state': 'sent',
