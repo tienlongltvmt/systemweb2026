@@ -1151,7 +1151,8 @@ class KPIReportMonthMain(models.Model):
         current_period_requests = []
         next_period_requests = []
         for request_item in self.request_item_ids:
-            if self.state == 'draft' and request_item.request_id and request_item.request_id.status in ('flag_cancel', 'flag_reject'):
+            if self.state in ('draft', 'sent') and request_item.request_id and request_item.request_id.status in ('flag_cancel', 'flag_reject'):
+                request_item.unlink()
                 continue
             if request_item.objective_month_item_id.id not in objective_month_item_data:
                 objective_month_item_data[
