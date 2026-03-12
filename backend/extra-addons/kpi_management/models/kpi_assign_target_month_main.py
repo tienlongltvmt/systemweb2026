@@ -743,18 +743,24 @@ class KPIAssignTargetMonthMain(models.Model):
         Get detailed information of the record with optimized prefetching.
         """
         data = self.get_general_data()
-
+        # Nếu không có item_ids cần  lấy từ các mục tiêu con
+        item_ids = self.item_ids
+        if not item_ids:
+            child_targets = self.env['kpi.assign.target.month.main'].search([('monthly_period_id', '=', self.monthly_period_id.id),
+                                                                             ('department_id', 'child_of', self.department.id)])
+            if child_targets:
+                item_ids |= child_targets.item_ids
         # Prefetch related fields to avoid N+1 queries
-        self.item_ids.mapped('kpi_id')
-        self.item_ids.mapped('objective_month_item_id')
-        self.item_ids.mapped('request_id')
+        item_ids.mapped('kpi_id')
+        item_ids.mapped('objective_month_item_id')
+        item_ids.mapped('request_id')
 
         kpi_details_data = {}  # cache kpi detail data
         obj_month_item_data = {}  # cache objective month item data
         report_period_data = {}  # cache report period data
 
         items_data = []
-        for item in self.item_ids:
+        for item in item_ids:
             kpi_id = item.kpi_id.id
             if kpi_id not in kpi_details_data:
                 kpi_details_data[kpi_id] = item.kpi_id.get_detail()
