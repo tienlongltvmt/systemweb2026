@@ -7,9 +7,6 @@
 
         <template id="request_report_template">
             <t t-call="ai_request_api.external_layout">
-                <!--
-                FIXME: Don't know why template not apply css in file, so we decide to create css class in here @@
-                -->
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="1"/>
                 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
@@ -31,13 +28,11 @@
                         display: block !important;
                         position: static !important;
                     }
-                    .force-page-break { page-break-before: always !important; }
-
 
                     .table-container, table {
                         page-break-inside: auto !important;
                     }
-                    tr { page-break-inside: avoid !important; }
+                    tr { page-break-inside: avoid !important;}
 
                     .original-content-html {
                         width: 100% !important;
@@ -63,17 +58,11 @@
                         word-break: break-word !important;
                         white-space: normal !important;
                     }
-                    .page-start {
-                        page-break-before: always !important;
-                        display: block;
-                        clear: both;
-                        height: 1px;
-                    }
+
                     .ma-ho-so-box { border: 2px solid black; padding: 10pt; text-align: center; min-width: 140pt; }
                     .systemz-status-request-icon { background-color: white; padding: 8px 12px; font-size: 11pt !important; border-radius: 12px; font-weight: bold; border: 2px solid; display: inline-block; white-space: nowrap; }
 
                     .section-iii-container {
-                        page-break-before: always !important;
                         display: block;
                         width: 100%;
                     }
@@ -82,6 +71,11 @@
                         font-weight: 600;
                         margin-bottom: 10pt;
                         margin-top: 10pt;
+                        page-break-after: avoid;
+                    }
+
+                    .header-avoid-break {
+                        page-break-after: avoid;
                     }
 
                     .seamless-table {
@@ -93,7 +87,7 @@
                         page-break-inside: avoid !important;
                     }
                     .seamless-table thead {
-                        display: table-row-group !important; /* Thay table-header-group bằng table-row-group */
+                        display: table-row-group !important;
                     }
                     .approval-box {
                         border: 1px solid black;
@@ -150,14 +144,14 @@
 
                     <!-- FIX LỖI 1: NỘI DUNG GỐC -->
                     <div class="border-full msgr-session" style="padding: 10pt;">
-                        <div class="text-bold" style="margin-bottom: 5pt;">I. NỘI DUNG GỐC:</div>
+                        <div class="text-bold header-avoid-break" style="margin-bottom: 5pt;">I. NỘI DUNG GỐC:</div>
                         <div style="width: 100%; overflow: hidden;">
                             <div class="original-content-html" t-field="o.request_text" widget="html"/>
                         </div>
                     </div>
                     <!-- DANH SÁCH FILE -->
                     <div class="msgr-session">
-                        <div class="text-bold" style="padding: 7pt;">II. DANH SÁCH FILE</div>
+                        <div class="text-bold header-avoid-break" style="padding: 7pt;">II. DANH SÁCH FILE</div>
                         <table class="table-border-full">
                             <tr>
                                 <th width="35%">Tên file</th><th width="20%">Nguồn</th><th width="20%">Ngày gửi</th><th width="25%">Người gửi</th>
@@ -208,25 +202,18 @@
                                         </t>
                                     </t>
 
-                                    <!-- DÒNG PHÊ DUYỆT CUỐI CÙNG (THAY THẾ CHO APPROVAL-BOX) -->
+                                    <!-- DÒNG PHÊ DUYỆT CUỐI CÙNG -->
                                     <t t-set="last_approver" t-value="o.get_last_approval_request()"/>
                                     <t t-if="last_approver and last_approver.status == 'started'">
                                         <tr>
-                                            <!-- 1. Phòng/ban: Lấy phòng ban của người duyệt hoặc để 'Ban Lãnh Đạo' -->
                                             <td>
                                                 <span t-if="last_approver.assign_department" t-esc="last_approver.assign_department.name"/>
                                             </td>
-
-                                            <!-- 2. Người cho ý kiến: Tên người phê duyệt cuối cùng -->
                                             <td>
                                                 <span t-if="last_approver.user_id" t-field="last_approver.user_id"/>
                                             </td>
-
-                                            <!-- 3. Phê duyệt -->
                                             <td>
                                             </td>
-
-                                            <!-- 4. Nội dung cho ý kiến/thẩm định -->
                                             <td>
                                             </td>
                                         </tr>
@@ -237,9 +224,9 @@
                     </t>
 
 
-                    <!-- NHẬT KÝ (SANG TRANG MỚI) -->
-                    <div class="msgr-session force-page-break" t-if="include_history">
-                        <div class="text-bold" style="padding: 7pt;">IV. NHẬT KÝ HỒ SƠ</div>
+                    <!-- NHẬT KÝ (THAY ĐỔI: Đã xóa class force-page-break để không ép sang trang mới) -->
+                    <div class="msgr-session" t-if="include_history">
+                        <div class="text-bold header-avoid-break" style="padding: 7pt;">IV. NHẬT KÝ HỒ SƠ</div>
                         <table class="table-border-full">
                             <tr><th width="20%">Thời gian</th><th width="25%">Người xử lý</th><th width="55%">Nội dung</th></tr>
                             <tr t-foreach="o.get_request_history_records(limit=100, count=False)" t-as="history">
