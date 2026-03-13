@@ -266,13 +266,12 @@ class KPIAssignMonthMain(models.Model):
                 kpi_plan_id = 0
                 objective_month_main_id = 0
                 if exist_record.department_id.child_ids:
+                    # TH3.2.2: Luồng Nâng cấp -> set is_upgrade=True để không ép Cha phải cùng version với Con
+                    self.validate_objective_version_sync(department_id, monthly_period_id, is_upgrade=True)
                     has_child_department = True
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
-                    else:
-                        # TH3.2.2: Luồng Nâng cấp -> set is_upgrade=True để không ép Cha phải cùng version với Con
-                        self.validate_objective_version_sync(department_id, monthly_period_id, is_upgrade=True)
                 else:
                     has_child_department = False
                     # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
