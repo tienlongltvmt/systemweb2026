@@ -3539,7 +3539,7 @@ class RequestRequest(models.Model):
                 return last_approval_request.get_style_by_status()
 
         if res.get('code') == 'started':
-            if (not self.parent_id and self.env.user.id == self.create_uid.id and self.type == 'cms'):
+            if (not self.parent_id and self.env.user.id == self.create_uid.id):
                 res.update(name='Bản nháp', code='draft')
             elif self.env.user.id == self.user_id.id and self.active_to_noti:
                 res['name'] = 'Cần tiếp nhận'
