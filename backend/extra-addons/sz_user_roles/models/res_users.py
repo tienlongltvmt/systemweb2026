@@ -93,6 +93,7 @@ class ResUsers(models.Model):
                 for child in valid_child_departments:
                     child_role_data = base_role_data.copy()
                     child_role_data['department_id'] = child.id
+                    child_role_data['is_main_department'] = False
                     new_department_roles.append((0, 0, child_role_data))
 
             # Cập nhật lại trường department_role_ids
