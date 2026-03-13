@@ -694,6 +694,8 @@ class KPIReportMonthMain(models.Model):
                 plan_request_ids = []
                 plan.item_ids.mapped('objective_month_item_id')
                 for item in plan.item_ids:
+                    if item.request_id.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                        continue
                     if item.objective_month_item_id.id not in objective_month_item_data:
                         objective_month_item_data[
                             item.objective_month_item_id.id] = {
