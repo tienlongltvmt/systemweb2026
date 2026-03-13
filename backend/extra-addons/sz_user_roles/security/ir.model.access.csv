@@ -7,5 +7,3 @@ access_res_user_department_roles_for_admin,Access Res User Department Roles for 
 access_res_user_department_roles_for_user,Access Res User Department Roles for User,sz_user_roles.model_res_user_department_roles,base.group_user,1,0,0,0
 access_res_resource_for_admin,Access Res Resource for Admin,sz_user_roles.model_res_resources,base.group_system,1,1,1,1
 access_res_resource_for_user,Access Res Resource for User,sz_user_roles.model_res_resources,base.group_user,1,0,0,0
-access_ui_res_user_department_roles_for_admin,Access UI Res User Department Roles for Admin,sz_user_roles.model_ui_res_user_department_roles,base.group_system,1,1,1,1
-access_ui_res_user_department_roles_for_user,Access UI Res User Department Roles for User,sz_user_roles.model_ui_res_user_department_roles,base.group_user,1,0,0,0
