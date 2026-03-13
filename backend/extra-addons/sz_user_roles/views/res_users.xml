@@ -27,18 +27,18 @@
                                 <field name="locked"/>
                             </tree>
                         </field>
-                        <field name="child_department_role_ids"/>
-                        <field name="current_department_role_ids" string="Config security" context="{'default_locked': False}">
-                            <tree editable="bottom">
-                                <field name="department_id"
-                                       attrs="{'readonly': [('locked', '=', True)]}"
-                                       options="{'no_create': True, 'no_create_edit': True}"/>
-                                <field name="job_id"/>
-                                <field name="is_main_department"/>
-                                <field name="role_id" options="{'no_create': True, 'no_create_edit': True}"/>
-                                <field name="locked"/>
-                            </tree>
-                        </field>
+<!--                        <field name="child_department_role_ids"/>-->
+<!--                        <field name="current_department_role_ids" string="Config security" context="{'default_locked': False}">-->
+<!--                            <tree editable="bottom">-->
+<!--                                <field name="department_id"-->
+<!--                                       attrs="{'readonly': [('locked', '=', True)]}"-->
+<!--                                       options="{'no_create': True, 'no_create_edit': True}"/>-->
+<!--                                <field name="job_id"/>-->
+<!--                                <field name="is_main_department"/>-->
+<!--                                <field name="role_id" options="{'no_create': True, 'no_create_edit': True}"/>-->
+<!--                                <field name="locked"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
                     </page>
                     <page name="page_permission" string="Permissions">
                         <field name="permission_ids" string="Permissions">
