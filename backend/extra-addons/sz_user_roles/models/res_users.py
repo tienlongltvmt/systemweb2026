@@ -46,11 +46,11 @@ class ResUsers(models.Model):
     permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_permissions')
     all_permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_all_permissions')
 
-    @api.onchange('current_department_role_ids', 'child_department_role_ids')
+    # BỎ child_department_role_ids khỏi đây
+    @api.onchange('current_department_role_ids')
     def _onchange_ui_department_roles(self):
         """
         Hàm này CHỈ dùng để xử lý UI: Lọc domain và xóa các phòng ban con không còn hợp lệ.
-        TUYỆT ĐỐI KHÔNG gán user.department_role_ids ở đây để tránh lỗi re-render mất data.
         """
         domain = {'child_department_role_ids': [('id', 'in', [])]}
 
@@ -64,17 +64,20 @@ class ResUsers(models.Model):
                     ('id', 'not in', parent_departments.ids)
                 ])
 
-                # Lọc lại child_department_role_ids: chỉ giữ lại những child hợp lệ
-                valid_selected_childs = user.child_department_role_ids.filtered(
-                    lambda d: d.id in valid_all_child_deps.ids
-                )
-                user.child_department_role_ids = [(6, 0, valid_selected_childs.ids)]
+                # Kiểm tra xem có child nào đang được chọn mà bị mất hợp lệ không (do user xóa parent)
+                current_child_ids = user.child_department_role_ids.ids
+                valid_child_ids = [cid for cid in current_child_ids if cid in valid_all_child_deps.ids]
+
+                # CHỈ GÁN LẠI NẾU CÓ SỰ THAY ĐỔI (Tránh lỗi reset UI của Odoo)
+                if set(current_child_ids) != set(valid_child_ids):
+                    user.child_department_role_ids = [(6, 0, valid_child_ids)]
 
                 # Cập nhật domain cho UI
                 domain['child_department_role_ids'] = [('id', 'in', valid_all_child_deps.ids)]
             else:
-                # Nếu không có parent nào, clear luôn child
-                user.child_department_role_ids = [(5, 0, 0)]
+                # Nếu không có parent nào, clear luôn child (Chỉ gán khi thực sự có data cần xóa)
+                if user.child_department_role_ids:
+                    user.child_department_role_ids = [(5, 0, 0)]
 
         return {'domain': domain}
 
