@@ -299,7 +299,6 @@ class RequestKindLine(models.Model):
             if (request_category.id in kine_line.categ_line_ids.mapped('categ_ids').ids if request_category else not kine_line.categ_line_ids) \
                     and set(attributes.ids) == set(kine_line.attribute_ids.ids) \
                     and all([i in kine_line.attribute_value_ids.ids for i in attribute_values.ids]) \
-                    and (not workflow_dept_ids or department_id in workflow_dept_ids.ids) \
                     and min_attribute_values_number > len(kine_line.attribute_value_ids.ids):
                 kind_line_with_minimum_attribute_values = kine_line
                 min_attribute_values_number = len(kine_line.attribute_value_ids.ids)
