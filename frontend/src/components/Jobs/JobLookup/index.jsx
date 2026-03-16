@@ -37,7 +37,7 @@ const JobLookup = props => {
     const schedule_id = new URLSearchParams(location.search).get('schedule_id');
     const isKpiRequests = location.pathname === PATH_ROUTE.kpiRequests;
 
-    // Param dùng trong redirect tư công việc chung
+    // Param dùng trong redirect từ công việc chung / Dashboard
     const params = queryString.parse(location?.search);
     //Filter
     const [filterCondition, setFilterCondition] = useState({});
@@ -530,7 +530,9 @@ const JobLookup = props => {
                     <CustomizedGroupTable 
                         columns={cols}
                         childrenColumns={childrenColumns}
-                        defaultCollapse
+                        // Khi redirect từ Dashboard (redirectSummary=true) thì expand all
+                        // Ngược lại, giữ behavior cũ: collapse mặc định
+                        defaultCollapse={!params?.redirectSummary}
                         showChildrenHeader={false}
                         handleClickRow={handleClickRow}
                         isLoading={loading}

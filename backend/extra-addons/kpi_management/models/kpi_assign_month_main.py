@@ -140,7 +140,7 @@ class KPIAssignMonthMain(models.Model):
             # if not child_assign or not child_assign.kpi_plan_id:
             # if not child_assign or not child_assign.kpi_objective_month_main_id:
             if not child_assign:
-                continue
+                raise ValidationError('Đơn vị con %s chưa có bảng giao hiệu lực hoặc chờ phê duyệt.' % child_dept.name)
 
             # Phiên bản mục tiêu năm gắn với Kế hoạch của Bảng giao con
             # child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
@@ -188,6 +188,13 @@ class KPIAssignMonthMain(models.Model):
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
         if not exist_record:
+            #Check active and wait plan
+            department_plan = self.env['kpi.plan.month.main'].search(
+                    [('state', 'in', ['active', 'wait']),
+                     ('monthly_period_id', '=', monthly_period_id),
+                     ('department_id', '=', department_id)], limit=1)
+            if not department_plan:
+                raise ValidationError('Kế hoạch của đơn vị chưa được trình hoặc phê duyệt!')
             lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
                                           ('department_id', '=', department_id),
                                           ('monthly_period_id', '=',
@@ -204,32 +211,25 @@ class KPIAssignMonthMain(models.Model):
             child_departments = self.env['hr.department'].search(
                 [('parent_id', '=', department_id)])
             if not child_departments:
-                department_plan = self.env['kpi.plan.month.main'].search(
-                    [('state', 'in', ['active', 'wait']),
-                     ('monthly_period_id', '=', monthly_period_id),
-                     ('department_id', '=', department_id)], limit=1)
-                if not department_plan:
-                    raise ValidationError('Kế hoạch của đơn vị chưa được trình hoặc phê duyệt!')
-                else:
-                    kpi_plan_id = department_plan.id
-                    objective_month_main_id = department_plan.kpi_objective_month_main_id.id
-                    kpi_objective_main_data = department_plan.get_kpi_objective_main_data(department_plan.kpi_objective_month_main_id)
+                kpi_plan_id = department_plan.id
+                objective_month_main_id = department_plan.kpi_objective_month_main_id.id
+                kpi_objective_main_data = department_plan.get_kpi_objective_main_data(department_plan.kpi_objective_month_main_id)
 
-                    # Use group_by_assign_items for consistency with get_detail
-                    # Pass empty items recordset since no assigns exist yet
-                    objectives_data = self.group_by_assign_items(
-                        items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
-                        objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
-                        monthly_period_id=monthly_period_id,
-                        objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
-                    )
+                # Use group_by_assign_items for consistency with get_detail
+                # Pass empty items recordset since no assigns exist yet
+                objectives_data = self.group_by_assign_items(
+                    items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
+                    objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
+                    monthly_period_id=monthly_period_id,
+                    objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
+                )
             else:  # 3.1
+                # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
+                self.validate_objective_version_sync(department_id, monthly_period_id)
                 active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(child_departments, monthly_period_id)
                 if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
                 else:  # 3.1.2
-                    # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
-                    self.validate_objective_version_sync(department_id, monthly_period_id)
                     # Don't pass objective_month_main_ids to get ALL month items from objective main
                     # not just those that exist in child department assigns
                     objectives_data = self.group_by_assign_items(
@@ -266,13 +266,12 @@ class KPIAssignMonthMain(models.Model):
                 kpi_plan_id = 0
                 objective_month_main_id = 0
                 if exist_record.department_id.child_ids:
+                    # TH3.2.2: Luồng Nâng cấp -> set is_upgrade=True để không ép Cha phải cùng version với Con
+                    self.validate_objective_version_sync(department_id, monthly_period_id, is_upgrade=True)
                     has_child_department = True
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
-                    else:
-                        # TH3.2.2: Luồng Nâng cấp -> set is_upgrade=True để không ép Cha phải cùng version với Con
-                        self.validate_objective_version_sync(department_id, monthly_period_id, is_upgrade=True)
                 else:
                     has_child_department = False
                     # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
