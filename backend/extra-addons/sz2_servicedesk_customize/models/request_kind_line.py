@@ -344,7 +344,7 @@ class RequestKindLine(models.Model):
         """
         workflows = self._get_workflow(request_type=request.type_id,
                                   request_category=request.category_id,
-                                  department=request.assign_department,
+                                  department=request.author_department_id,
                                   attributes=request.attribute_ids,
                                   attribute_values=request.attribute_value_ids)
         # SUAP-1527
