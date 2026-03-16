@@ -21,7 +21,8 @@ class ResUsers(models.Model):
         @return:
         """
         for rec in self:
-            rec.permission_ids = rec.department_role_ids.filtered(lambda t: t.department_id == rec.current_department_id).role_id.permission_ids
+            rec.permission_ids = rec.department_role_ids.filtered(
+                lambda t: t.department_id == rec.current_department_id).role_id.permission_ids
 
     @api.depends('department_role_ids.role_id', 'department_role_ids.role_id.permission_ids')
     def _compute_all_permissions(self):
@@ -39,29 +40,56 @@ class ResUsers(models.Model):
 
     # new security implement
     current_department_role_ids = fields.One2many('ui.res.user.department_roles', 'user_id', string="Roles department")
-    child_department_role_ids = fields.Many2many('hr.department', 'ui_res_users_hr_department_rel', 'user_id', 'department_id')
+    child_department_role_ids = fields.Many2many('hr.department', 'ui_res_users_hr_department_rel', 'user_id',
+                                                 'department_id')
 
     permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_permissions')
     all_permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_all_permissions')
 
     @api.onchange('current_department_role_ids', 'child_department_role_ids')
     def _onchange_ui_department_roles(self):
+        """
+        Hàm này CHỈ dùng để xử lý UI: Lọc domain và xóa các phòng ban con không còn hợp lệ.
+        TUYỆT ĐỐI KHÔNG gán user.department_role_ids ở đây để tránh lỗi re-render mất data.
+        """
+        domain = {'child_department_role_ids': [('id', 'in', [])]}
+
         for user in self:
-            # 1. Lấy danh sách các department cha từ current_department_role_ids
             parent_departments = user.current_department_role_ids.mapped('department_id')
 
-            # 2. Xóa dữ liệu cũ của department_role_ids (Command 5: clear all)
-            new_department_roles = [(5, 0, 0)]
+            if parent_departments:
+                # Tìm tất cả các phòng ban con hợp lệ của các parent hiện tại
+                valid_all_child_deps = self.env['hr.department'].search([
+                    ('id', 'child_of', parent_departments.ids),
+                    ('id', 'not in', parent_departments.ids)
+                ])
 
-            # Lấy danh sách ID các child department được chọn thủ công
+                # Lọc lại child_department_role_ids: chỉ giữ lại những child hợp lệ
+                valid_selected_childs = user.child_department_role_ids.filtered(
+                    lambda d: d.id in valid_all_child_deps.ids
+                )
+                user.child_department_role_ids = [(6, 0, valid_selected_childs.ids)]
+
+                # Cập nhật domain cho UI
+                domain['child_department_role_ids'] = [('id', 'in', valid_all_child_deps.ids)]
+            else:
+                # Nếu không có parent nào, clear luôn child
+                user.child_department_role_ids = [(5, 0, 0)]
+
+        return {'domain': domain}
+
+    def _sync_department_roles(self):
+        """
+        Hàm xử lý logic tạo dữ liệu thật. Sẽ được gọi khi bấm LƯU (create/write).
+        """
+        for user in self:
+            new_department_roles = [(5, 0, 0)]  # Lệnh xóa toàn bộ data cũ
             selected_child_ids = user.child_department_role_ids.ids
 
             for ui_role in user.current_department_role_ids:
                 if not ui_role.department_id:
                     continue
 
-                # Lấy các giá trị cần thiết từ UI role để copy sang role thật
-                # (Bạn có thể thêm các field khác nếu model ui.res.user.department_roles có)
                 base_role_data = {
                     'role_id': ui_role.role_id.id,
                     'job_id': ui_role.job_id.id if hasattr(ui_role, 'job_id') else False,
@@ -76,38 +104,44 @@ class ResUsers(models.Model):
                 new_department_roles.append((0, 0, current_role_data))
 
                 # --- B. Xử lý cho child_department_role_ids ---
-                # Tìm tất cả các phòng ban con của department hiện tại (không bao gồm chính nó)
                 all_child_departments = self.env['hr.department'].search([
                     ('id', 'child_of', ui_role.department_id.id),
                     ('id', '!=', ui_role.department_id.id)
                 ])
 
-                # Nếu người dùng có chọn child_department_role_ids, thì chỉ lấy những child được chọn
                 if selected_child_ids:
                     valid_child_departments = all_child_departments.filtered(lambda d: d.id in selected_child_ids)
                 else:
-                    # Nếu không chọn gì thì mặc định là tất cả child
                     valid_child_departments = all_child_departments
 
-                # Fill data cho các child department tương tự như parent
                 for child in valid_child_departments:
                     child_role_data = base_role_data.copy()
                     child_role_data['department_id'] = child.id
                     child_role_data['is_main_department'] = False
                     new_department_roles.append((0, 0, child_role_data))
 
-            # Cập nhật lại trường department_role_ids
+            # Gán lại data thật (Lúc này chạy ở backend nên rất an toàn)
             user.department_role_ids = new_department_roles
 
-            # 3. Trả về domain để giới hạn lựa chọn của child_department_role_ids trên giao diện
-            return {
-                'domain': {
-                    'child_department_role_ids': [
-                        ('id', 'child_of', parent_departments.ids),
-                        ('id', 'not in', parent_departments.ids)  # Không cho phép chọn lại parent
-                    ]
-                }
-            }
+    @api.model_create_multi
+    def create(self, vals_list):
+        """
+        Ghi đè hàm create để đồng bộ data khi tạo mới User
+        """
+        users = super(ResUsers, self).create(vals_list)
+        # Đồng bộ role sau khi user được tạo
+        users._sync_department_roles()
+        return users
+
+    def write(self, vals):
+        """
+        Ghi đè hàm write để đồng bộ data khi cập nhật User
+        """
+        res = super(ResUsers, self).write(vals)
+        # Chỉ chạy đồng bộ nếu người dùng có thay đổi 1 trong 2 bảng UI
+        if 'current_department_role_ids' in vals or 'child_department_role_ids' in vals:
+            self._sync_department_roles()
+        return res
 
     def _get_published_model_action(self):
         actions = super(ResUsers, self)._get_published_model_action()
@@ -192,7 +226,7 @@ class ResUsers(models.Model):
 			where "u"."id" = %s  and "p"."id" = %s 
         """, (user.id, approval_permission_id))
         allow_departments = self.env.cr.fetchall()
-        
+
         domain = [('id', 'in', allow_departments)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)])
@@ -243,7 +277,6 @@ class ResUsers(models.Model):
         available_department = available_departments[:1]
         self.write({'current_department_id': available_department.department_id.id})
         return available_department
-
 
     # def _remove_permissions(self, permissions):
     #     """
