@@ -179,7 +179,9 @@ class KPIAssessmentMonthMain(models.Model):
                 })
                 assessment_round_config = self.env[
                     'kpi.masterdata.assessment.round'].search(
-                    [('department_id', '=', department_id), ('monthly_period_id', '=', report_period.monthly_period_id.id)],
+                    [('department_id', '=', department_id), 
+                     ('monthly_period_id', '=', report_period.monthly_period_id.id), 
+                     ('yearly_period_id', '=', report_period.yearly_period_id.id)],
                     order='sequence ASC')
                 if not assessment_round_config:
                     raise ValidationError(
