@@ -356,7 +356,15 @@ class RequestKindLine(models.Model):
                                            attributes=request.attribute_ids,
                                            attribute_values=request.attribute_value_ids)
         return workflows
-
+    
+    def _get_department_root_list(self, department_id):
+        if not department_id:
+            return self.env['hr.department']
+        result = department_id
+        while department_id.parent_id:
+            result |= department_id.parent_id
+            department_id = department_id.parent_id
+        return result
 
 class RequestKind(models.Model):
     _inherit = 'request.kind'
@@ -912,12 +920,3 @@ class KindLineTagLine(models.Model):
                             return False
 
         return date
-    
-    def _get_department_root_list(self, department_id):
-        if not department_id:
-            return self.env['hr.department']
-        result = department_id
-        while department_id.parent_id:
-            result |= department_id.parent_id
-            department_id = department_id.parent_id
-        return result
