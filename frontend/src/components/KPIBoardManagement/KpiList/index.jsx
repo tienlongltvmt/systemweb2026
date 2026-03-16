@@ -753,6 +753,12 @@ export default function KpiList() {
         const callback = (responseData) => {
             const apiData = responseData;
             
+            // === CASE 1: Đã tồn tại bản nháp ===
+            if (apiData.case === 1) {
+                handleCase1(apiData);
+                return;
+            }
+
             // === CASE 2: Có thể nâng cấp ===
             if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
                 // Hiển thị popup xác nhận trước khi xử lý
