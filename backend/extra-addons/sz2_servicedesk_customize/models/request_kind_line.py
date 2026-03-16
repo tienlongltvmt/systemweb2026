@@ -293,12 +293,13 @@ class RequestKindLine(models.Model):
         else:
             department_id = False
         for kine_line in request_type.kind_line_ids:
+            workflow_dept_ids = self._get_department_root_list(kine_line.department_id)
             # FIXME: check all attribute values is in workflow's attribute values is not cover all cases
             #        maybe we need to improve later
             if (request_category.id in kine_line.categ_line_ids.mapped('categ_ids').ids if request_category else not kine_line.categ_line_ids) \
                     and set(attributes.ids) == set(kine_line.attribute_ids.ids) \
                     and all([i in kine_line.attribute_value_ids.ids for i in attribute_values.ids]) \
-                    and (not kine_line.department_id or kine_line.department_id.id == department_id) \
+                    and (not workflow_dept_ids or department_id in workflow_dept_ids.ids) \
                     and min_attribute_values_number > len(kine_line.attribute_value_ids.ids):
                 kind_line_with_minimum_attribute_values = kine_line
                 min_attribute_values_number = len(kine_line.attribute_value_ids.ids)
@@ -911,3 +912,12 @@ class KindLineTagLine(models.Model):
                             return False
 
         return date
+    
+    def _get_department_root_list(self, department_id):
+        if not department_id:
+            return self.env['hr.department']
+        result = department_id
+        while department_id.parent_id:
+            result |= department_id.parent_id
+            department_id = department_id.parent_id
+        return result
