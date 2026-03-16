@@ -345,13 +345,21 @@ class KPIAssignEmployeeMonthMain(models.Model):
 
         # Validation 2: Bảng giao đơn vị bị Huỷ/Từ chối
         # Yêu cầu: Popup hỏi xoá
-        if self.kpi_assign_id and self.kpi_assign_id.state in ['cancel', 'refuse']:
-            return {
-                'success': False,
-                'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?',
-                'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
-            }
+        if self.kpi_assign_id:
+            if self.kpi_assign_id.state == 'cancel':
+                return {
+                    'success': False,
+                    'warning_code': 'CONFIRM_CANCELLED_DELETE',
+                    'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị hủy, bạn có muốn xoá bảng phân bổ không?',
+                    'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
+                }
+            if self.kpi_assign_id.state == 'refuse':
+                return {
+                    'success': False,
+                    'warning_code': 'CONFIRM_REFUSED_DELETE',
+                    'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị từ chối, bạn có muốn xoá bảng phân bổ không?',
+                    'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
+                }
 
         # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản (Inactive nhưng có bản Active mới hơn)
         # Yêu cầu: Popup hỏi cập nhật
