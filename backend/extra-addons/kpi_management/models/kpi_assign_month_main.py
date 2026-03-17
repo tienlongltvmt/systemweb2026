@@ -468,8 +468,8 @@ class KPIAssignMonthMain(models.Model):
                 period_ids = item.get('period_ids', [])
                 period_vals = []
                 for period in period_ids:
-                    if period.get('period_id', False):
-                        period_vals.append((0, 0, {'report_period_id': period.get('period_id', False), 'amount': period.get('amount', 0)}))
+                    if period.get('report_period_id', False):
+                        period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'amount': period.get('amount', 0)}))
                 if period_vals:
                     item_val['period_report_ids'] = period_vals
                 item_need_to_create.append(item_val)
