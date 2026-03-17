@@ -454,6 +454,7 @@ class KPIAssignMonthMain(models.Model):
         item_need_to_create = []
         item_need_to_update = {}
         item_ids = []
+        period_update_vals = []
         for item in items:
             item_val = {
                 'kpi_id': item.get('kpi_id', False),
@@ -464,8 +465,19 @@ class KPIAssignMonthMain(models.Model):
             }
             if not item.get('item_id', False):
                 item_val['kpi_assign_id'] = self.id
+                period_ids = item.get('period_ids', [])
+                period_vals = []
+                for period in period_ids:
+                    if period.get('period_id', False):
+                        period_vals.append((0, 0, {'report_period_id': period.get('period_id', False), 'amount': period.get('amount', 0)}))
+                if period_vals:
+                    item_val['period_report_ids'] = period_vals
                 item_need_to_create.append(item_val)
             else:
+                period_ids = item.get('period_ids', [])
+                for period in period_ids:
+                    if period.get('id', False):
+                        period_update_vals.append({'id': period.get('id', False), 'amount': period.get('amount', False)})
                 item_need_to_update[item.get('item_id', False)] = item_val
                 item_ids.append(item.get('item_id', False))
         for item_record in self.item_ids:
@@ -475,6 +487,10 @@ class KPIAssignMonthMain(models.Model):
                 update_val = item_need_to_update.get(item_record.id, {})
                 if update_val:
                     item_record.update(update_val)
+        for period_update in period_update_vals:
+            period = self.env['kpi.assign.month.item.period.report'].browse(period_update.get('id', False)).exists()
+            if period:
+                period.write({'amount': period_update.get('amount', 0)})
         if len(item_need_to_create) > 0:
             self.env['kpi.assign.month.item'].create(item_need_to_create)
         if submit:
