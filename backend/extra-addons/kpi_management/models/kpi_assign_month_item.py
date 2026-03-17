@@ -22,6 +22,28 @@ class KPIAssignMonthItem(models.Model):
     employee_id = fields.Many2one('hr.employee', 'Nhân viên')
     department_id = fields.Many2one('hr.department', 'Phòng ban/Đơn vị')
     kpi_plan_id = fields.Many2one('kpi.plan.month.main', 'Kế hoạch tháng')
+    period_report_ids = fields.One2many('kpi.assign.month.item.period.report', 'month_item_id', string="Chi tiết kì báo cáo")
+    total_amount_month = fields.Float(string="Tổng giá trị tháng", compute='_compute_total_amount_month', store=True)
+    
+    @api.depends('period_report_ids.amount')
+    def _compute_total_amount_month(self):
+        for r in self:
+            r.total_amount_month = sum(r.period_report_ids.mapped('amount'))
+    
+    @api.model
+    def create(self, vals):
+        res = super(KPIAssignMonthItem, self).create(vals)
+        if res.kpi_plan_id:
+            period_reports = self.env['kpi.masterdata.report.period'].search([('monthly_period_id', '=', res.kpi_plan_id.monthly_period_id.id)])
+            update_vals = []
+            for period in period_reports:
+                update_vals.append((0, 0, {
+                        'month_item_id': res.id,
+                        'report_period_id': period.id
+                    }))
+            if update_vals:
+                res.write({'period_report_ids': update_vals})
+        return res
 
     # @api.constrains('assign_ratio')
     # def _check_assign_ratio(self):
