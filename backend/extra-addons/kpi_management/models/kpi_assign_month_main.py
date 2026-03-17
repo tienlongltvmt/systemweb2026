@@ -528,6 +528,13 @@ class KPIAssignMonthMain(models.Model):
                     }
                     for assign_item in items:
                         if assign_item.objective_year_item_id == objective_year_item and assign_item.objective_month_item_id == objective_month_item:
+                            period_ids = []
+                            if assign_item.period_report_ids:
+                                for period in assign_item.period_report_ids:
+                                    period_ids.append({
+                                        'amount': period.amount,
+                                        'description': period.description
+                                        })
                             kpi_val = {
                                 'kpi_id': {
                                     'id': assign_item.kpi_id.id,
@@ -554,6 +561,8 @@ class KPIAssignMonthMain(models.Model):
                                 'assign_ratio': assign_item.assign_ratio,
                                 'assign_amount': assign_item.assign_amount,
                                 'amount': assign_item.amount,
+                                'total_amount_month': assign_item.total_amount_month,
+                                'period_ids': period_ids
                             }
                             need_insert = True
                             for kpi_data in objective_month_item_val['kpi_data']:
