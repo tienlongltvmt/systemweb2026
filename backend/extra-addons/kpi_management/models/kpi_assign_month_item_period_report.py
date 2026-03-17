@@ -8,7 +8,7 @@ class KPIAssignMonthItemPeriodReport(models.Model):
     _name = 'kpi.assign.month.item.period.report'
     _description = 'Chi tiết giá trị theo kì báo cáo'
 
-    month_item_id = fields.Many2one('kpi.assign.month.item', string='Chi tiết bảng giao KPI')
+    month_item_id = fields.Many2one('kpi.assign.month.item', string='Chi tiết bảng giao KPI', ondelete='cascade')
     report_period_id = fields.Many2one('kpi.masterdata.report.period',
                                         string='Kỳ báo cáo', index=True)
     amount = fields.Float('Giá trị')
