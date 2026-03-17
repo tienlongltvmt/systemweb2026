@@ -142,7 +142,7 @@ const FilterTopic = (props) => {
                                     page,
                                     type_menu: 'cms',
                                     config_type: 'service',
-                                    check_config_request_rule: true,
+                                    check_config_request_rule: false,
                                     ...(search ? { key_word: search, keyword: search } : {}),
                                 }),
                                 errorMessage: 'Đã có lỗi khi lấy danh sách nhóm chức năng'
