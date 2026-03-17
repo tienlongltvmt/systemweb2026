@@ -584,13 +584,18 @@ class KPIAssignMonthMain(models.Model):
         if not plan:
             raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
 
-    def get_kpi_list(self, keyword=None, selected_ids=[]):
+    def get_kpi_list(self, keyword=None, selected_ids=[], monthly_period_id=None):
         domain = [('id', 'not in', selected_ids), ('kpi_category_id.category_type', '=', 'professional')]
         data = []
         if keyword is not None:
             domain = expression.AND([domain, ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]])
         records = self.env['kpi.masterdata.kpi'].search(domain)
         data_groupby = {}
+        period_vals = []
+        if monthly_period_id:
+            period_reports = self.env['kpi.masterdata.report.period'].search([('monthly_period_id', '=', monthly_period_id)])
+            for period in period_reports:
+                period_vals.append({'report_period_id': period.id, 'description': period.description})
         for kpi in records:
             kpi_data = {
                 'id': kpi.id,
@@ -603,6 +608,7 @@ class KPIAssignMonthMain(models.Model):
                     'id': kpi.kpi_unit_id.id or 0,
                     'name': kpi.kpi_unit_id.name or '',
                 },
+                'period_ids': period_vals
             }
             if kpi.kpi_category_id.id not in data_groupby:
                 data_groupby[kpi.kpi_category_id.id] = {
