@@ -532,8 +532,9 @@ class KPIAssignMonthMain(models.Model):
                             if assign_item.period_report_ids:
                                 for period in assign_item.period_report_ids:
                                     period_ids.append({
+                                        'id': period.id,
                                         'amount': period.amount,
-                                        'description': period.description
+                                        'description': period.description,
                                         })
                             kpi_val = {
                                 'kpi_id': {
