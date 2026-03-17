@@ -33,7 +33,7 @@ class KPIAssignMonthItem(models.Model):
     @api.model
     def create(self, vals):
         res = super(KPIAssignMonthItem, self).create(vals)
-        if res.kpi_assign_id:
+        if res.kpi_assign_id and not res.period_report_ids:
             period_reports = self.env['kpi.masterdata.report.period'].search([('monthly_period_id', '=', res.kpi_assign_id.monthly_period_id.id)])
             update_vals = []
             for period in period_reports:
