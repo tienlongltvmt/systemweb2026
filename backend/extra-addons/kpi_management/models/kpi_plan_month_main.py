@@ -282,7 +282,17 @@ class KpiPlanMonthMain(models.Model):
         items_data = []
         # Nếu có đơn vị con thì copy kế hoạch đơn vị con đã duyệt, nếu không có thì clone từ bản cũ
         if not self.department_id.child_ids:
-            plan_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            # plan_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            if self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
+                division_department = self.department_id.get_org_level_3(self.department_id)
+                lastest_objective = self.env['kpi.objective.year.month.main'].search(
+                    [('kpi_objective_year_main_id.state', 'in', ['active']),
+                     ('monthly_period_id', '=', self.monthly_period_id.id),
+                     ('kpi_objective_year_main_id.department_id', '=', division_department.id)],
+                    limit=1, order='create_date DESC')
+                plan_val['kpi_objective_month_main_id'] = lastest_objective.id if lastest_objective else self.kpi_objective_month_main_id.id
+            else:
+                plan_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id
             plan_val['related_plan_ids'] = [(6, 0, self.related_plan_ids.ids)]
             for item in self.item_ids:
                 item_val = {
@@ -492,20 +502,20 @@ class KpiPlanMonthMain(models.Model):
                 else:
                     has_child_department = False
                     # Nếu Mục tiêu của Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Mục tiêu hiệu lực mới nhất
-                    if exist_record.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
-                        lastest_division_objective = self.env['kpi.objective.year.month.main'].search(
-                            [('kpi_objective_year_main_id.state', '=', 'active'),
-                             ('monthly_period_id', '=', monthly_period_id),
-                             ('kpi_objective_year_main_id.department_id', '=', division_department.id)],
-                            limit=1, order='create_date DESC')
-
-                        if lastest_division_objective:
-                            objectives_data, objective_month_main_id = self.get_group_by_objective_data(
-                                lastest_division_objective)
-                            lastest_division_objective_data = {
-                                'objective_month_main_id': objective_month_main_id,
-                                'objectives_data': objectives_data,
-                            }
+                    # if exist_record.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
+                    #     lastest_division_objective = self.env['kpi.objective.year.month.main'].search(
+                    #         [('kpi_objective_year_main_id.state', '=', 'active'),
+                    #          ('monthly_period_id', '=', monthly_period_id),
+                    #          ('kpi_objective_year_main_id.department_id', '=', division_department.id)],
+                    #         limit=1, order='create_date DESC')
+                    #
+                    #     if lastest_division_objective:
+                    #         objectives_data, objective_month_main_id = self.get_group_by_objective_data(
+                    #             lastest_division_objective)
+                    #         lastest_division_objective_data = {
+                    #             'objective_month_main_id': objective_month_main_id,
+                    #             'objectives_data': objectives_data,
+                    #         }
                 data = {
                     'case': 2,
                     'case_type': case_type,
