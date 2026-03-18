@@ -37,3 +37,4 @@ from . import kpi_masterdata_working_hours_standard
 from . import hr_employee
 from . import kpi_objective_year_extra
 from . import kpi_assign_month_item_period_report
+from . import kpi_employee_month_item_period_report

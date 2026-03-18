@@ -199,6 +199,11 @@ class KPIAssignEmployeeMonthMain(models.Model):
         items_data = []
         items = data.get('items', [])
         for item in items:
+            period_ids = item.get('employee_period_ids', [])
+            period_vals = []
+            for period in period_ids:
+                if period.get('report_period_id', False):
+                    period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'amount': period.get('assign_amount', 0), 'is_kpi_assigned': period.get('is_kpi_assigned', False)}))
             item_val = {
                 'kpi_id': item.get('kpi_id', False),
                 'objective_month_item_id': item.get('objective_month_item_id',
@@ -210,6 +215,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_employee_kpi': item.get('is_employee_kpi', False),
                 'job_standard': item.get('job_standard', 0),
             }
+            if period_vals:
+                item_val['period_report_ids'] = period_vals
             items_data.append((0, 0, item_val))
         create_val['item_ids'] = items_data
         record = self.create(create_val)
@@ -238,6 +245,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         item_ids = []
         items_to_create = []
         items_to_update = []
+        period_update_vals = []
 
         for item_val in items_vals:
             item_update_val = {
@@ -256,8 +264,20 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 # Update existing item
                 item_ids.append(item_id)
                 items_to_update.append((item_id, item_update_val))
+                period_ids = item_val.get('period_ids', [])
+                for period in period_ids:
+                    if period.get('id', False):
+                        period_update_vals.append({'id': period.get('id', False), 'assign_amount': period.get('assign_amount', False)})
             else:
                 # Create new item
+                period_ids = item_val.get('period_ids', [])
+                period_vals = []
+                for period in period_ids:
+                    if period.get('report_period_id', False):
+                        period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'assign_amount': period.get('amount', 0), 'is_kpi_assigned': period.get('is_kpi_assigned', False)}))
+                if period_vals:
+                    item_update_val['period_report_ids'] = period_vals
+                
                 item_update_val['kpi_employee_id'] = self.id
                 items_to_create.append(item_update_val)
 
@@ -269,7 +289,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if items_to_create:
             new_items = self.env['kpi.assign.employee.month.item'].create(items_to_create)
             item_ids.extend(new_items.ids)
-
+        
+        for period_update in period_update_vals:
+            period = self.env['kpi.assign.employee.month.item.period.report'].browse(period_update.get('id', False)).exists()
+            if period:
+                period.write({'assign_amount': period_update.get('assign_amount', 0)})
+        
         # Delete items not in the updated list (batch operation)
         items_to_delete = self.env['kpi.assign.employee.month.item'].search(
             [('kpi_employee_id', '=', self.id), ('id', 'not in', item_ids)])
@@ -505,6 +530,23 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 # Trọng số lấy từ Bảng giao chỉ tiêu đơn vị
                 kpi_details_data[kpi_id]['ratio'] = kpi_assign_ratio_data.get(kpi_id, 0)
                 kpi_details_data[kpi_id]['amount'] = kpi_assign_amount_data.get(kpi_id, 0)
+            period_ids = []
+            employee_period_ids = []
+            if item.period_report_ids:
+                for period in item.period_report_ids:
+                    employee_period_ids.append({
+                        'id': period.id,
+                        'assign_amount': period.assign_amount,
+                        'description': period.description,
+                        'is_kpi_assigned': period.is_kpi_assigned
+                        })
+            if item.kpi_assign_month_item_id.period_report_ids:
+                for period in item.kpi_assign_month_item_id.period_report_ids:
+                    period_ids.append({
+                        'id': period.id,
+                        'amount': period.assign_amount,
+                        'description': period.description,
+                        })
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],
@@ -531,6 +573,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_manager_kpi': item.is_manager_kpi,
                 'is_employee_kpi': item.is_employee_kpi,
                 'job_standard': item.job_standard,
+                'period_ids': period_ids,
+                'employee_period_ids': employee_period_ids
             })
         data['items'] = items_data
         return data
@@ -619,11 +663,18 @@ class KPIAssignEmployeeMonthMain(models.Model):
             kpi_id = item.kpi_id.id
             if kpi_id not in kpi_details_data:
                 kpi_details_data[kpi_id] = item.kpi_id.get_detail()
+            period_vals = []
+            employee_period_vals = []
+            for period in item.period_report_ids:
+                period_vals.append({'id': period.id, 'description': period.description, 'amount': period.amount})
+                employee_period_vals.append({'report_period_id': period.report_period_id.id, 'description': period.description})
             kpi_assign_data = {
                 'kpi_id': kpi_details_data[kpi_id],
                 'assign_ratio': item.assign_ratio,
                 'assign_amount': item.assign_amount,
                 'amount': item.amount,
+                'period_ids': period_vals,
+                'employee_period_ids': employee_period_vals
             }
             if item.objective_month_item_id.id not in data_dict:
                 data_dict[item.objective_month_item_id.id] = {
