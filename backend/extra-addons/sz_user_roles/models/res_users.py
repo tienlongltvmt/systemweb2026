@@ -122,7 +122,7 @@ class ResUsers(models.Model):
 			where "u"."id" = %s  and "p"."id" = %s 
         """, (user.id, approval_permission_id))
         allow_departments = self.env.cr.fetchall()
-        
+
         domain = [('id', 'in', allow_departments)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)])
@@ -173,7 +173,6 @@ class ResUsers(models.Model):
         available_department = available_departments[:1]
         self.write({'current_department_id': available_department.department_id.id})
         return available_department
-
 
     # def _remove_permissions(self, permissions):
     #     """

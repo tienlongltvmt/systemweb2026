@@ -151,7 +151,6 @@ const FilterJobLookup = props => {
                 // Mapping label từ Summary sang key trong stateOptions
                 const labelToKeyMap = {
                     'Chờ xác nhận': 'waiting_done',
-                    'Cần tiếp nhận': 'started',
                     'Đang thực hiện': 'doing',
                     'Thực hiện lại': 'refuse_done',
                     'Hoàn thành': 'closed',
@@ -160,14 +159,23 @@ const FilterJobLookup = props => {
                 };
                 
                 // Map statusList sang format của stateOptions
-                const mappedStates = statusList.map(item => {
-                    const key = labelToKeyMap[item.label];
-                    if (key) {
-                        // Tìm option tương ứng trong stateOptions dựa vào key
-                        return stateOptions.find(opt => opt.key === key);
-                    }
-                    return null;
-                }).filter(Boolean);
+                // Yêu cầu mới: nếu click thẻ "Cần tiếp nhận" trên Dashboard
+                // thì trên màn Tra cứu sẽ lọc cả "Cần tiếp nhận" (need_receive)
+                // và "Chờ tiếp nhận" (started)
+                const mappedStates = statusList
+                    .flatMap(item => {
+                        if (item.label === 'Cần tiếp nhận') {
+                            return stateOptions.filter(
+                                opt => opt.key === 'need_receive' || opt.key === 'started'
+                            );
+                        }
+                        const key = labelToKeyMap[item.label];
+                        if (key) {
+                            return stateOptions.filter(opt => opt.key === key);
+                        }
+                        return [];
+                    })
+                    .filter(Boolean);
                 
                 if (mappedStates.length > 0) {
                     updateFilter('state', mappedStates);

@@ -119,12 +119,12 @@ export default function TargetAllocation() {
         }
     }, [id, finalQueryParams.kpi_assign_id, dispatch, userInfo?.login]);
 
-    // Call API check_create khi có isUpgrade=1 (trường hợp tạo phiên bản mới)
+    // Call API check_create khi có department_id + monthly_period_id (case 3: tạo mới; isUpgrade=1: tạo phiên bản mới)
     const [upgradeData, setUpgradeData] = useState(null);
     const [isLoadingUpgrade, setIsLoadingUpgrade] = useState(false);
     
     useEffect(() => {
-        if (!id && queryParams.department_id && queryParams.monthly_period_id && (queryParams.isUpgrade === '1' || queryParams.kpi_assign_id)) {
+        if (!id && queryParams.department_id && queryParams.monthly_period_id) {
             const fetchUpgradeData = async () => {
                 setIsLoadingUpgrade(true);
                 try {
@@ -141,9 +141,10 @@ export default function TargetAllocation() {
                     if (result?.RESULT === 'SUCCESS' && result?.DATA) {
                         setUpgradeData(result.DATA);
                         
-                        // Nếu có current_version_data, lấy items từ đó
-                        if (result.DATA.current_version_data?.items) {
-                            // Call API để lấy danh sách nhân viên và KPI
+                        const data = result.DATA;
+                        
+                        // Case 3: tạo mới — gọi get_kpi_list bằng kpi_assign_id từ response (khi URL chưa có)
+                        if (data.case === 3 && data.kpi_assign_id && !queryParams.kpi_assign_id) {
                             dispatch(getEmployeeListDataAction({
                                 login: userInfo?.login,
                                 params: {
@@ -152,9 +153,28 @@ export default function TargetAllocation() {
                                     },
                                 },
                             }));
-                            
-                            // Lấy kpi_assign_id từ current_version_data
-                            const kpiAssignId = result.DATA.current_version_data.kpi_assign_id;
+                            dispatch(getKpiListAction({
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        kpi_assign_id: Number(data.kpi_assign_id),
+                                        keyword: '',
+                                    },
+                                },
+                            }));
+                        }
+                        
+                        // Case 2 (isUpgrade): có current_version_data, lấy items từ đó
+                        if (data.current_version_data?.items) {
+                            dispatch(getEmployeeListDataAction({
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        department_id: Number(queryParams.department_id),
+                                    },
+                                },
+                            }));
+                            const kpiAssignId = data.current_version_data.kpi_assign_id;
                             if (kpiAssignId) {
                                 dispatch(getKpiListAction({
                                     login: userInfo?.login,
@@ -180,7 +200,6 @@ export default function TargetAllocation() {
         }
     }, [
         id,
-        queryParams.isUpgrade,
         queryParams.department_id,
         queryParams.monthly_period_id,
         dispatch,

@@ -166,7 +166,40 @@ const TableTargetAllocation = forwardRef(
         }
     }, [employees, setValue, getValues]);
 
-    // Function để collect data từ form
+    // Pre-fill amount cho trường hợp phòng ban chỉ có 1 người (tạo mới từ get_kpi_list)
+    // Để cột "Tổng giá trị" hiển thị đúng theo amount từ API
+    const hasInitializedSingleEmployeeFromKpiList = useRef(false);
+    useEffect(() => {
+        if (
+            !isViewMode &&
+            Array.isArray(listKPI) &&
+            listKPI.length > 0 &&
+            Array.isArray(employees) &&
+            employees.length === 1 &&
+            (!Array.isArray(existingItems) || existingItems.length === 0) &&
+            !hasInitializedSingleEmployeeFromKpiList.current
+        ) {
+            const emp = employees[0];
+            const empId = emp?.id ?? emp?.code;
+            if (empId == null) return;
+
+            listKPI.forEach((group) => {
+                const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
+                const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                kpiAssignData.forEach((item) => {
+                    const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const value = item?.amount;
+                    setValue(fieldName, value != null && value !== '' ? Number(value) : 0);
+                    // Tích "Giao chỉ tiêu" cho tất cả KPI (đặc biệt định tính) để tab Xem tổng quan hiển thị đúng
+                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                    setValue(isKpiAssignedFieldName, true);
+                });
+            });
+            hasInitializedSingleEmployeeFromKpiList.current = true;
+        }
+    }, [listKPI, employees, existingItems, isViewMode, setValue]);
+
     const collectFormData = () => {
         const allFormValues = getValues();
         const items = [];

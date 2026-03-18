@@ -509,7 +509,7 @@ function CreateSubRequest(props) {
     };
 
     
-    const handleGetDeadLine = (urgency,category,assignId) =>{
+    const handleGetDeadLine = (urgency,category,assignId,number_of_artifacts) =>{
         let arrAttrValue= [];
         for(var i=0; i < dataClone?.attributes?.length; i++) {
             arrAttrValue = [...arrAttrValue, dataClone?.attributes[i]?.attribute_value.find(val => val?.select)?.attribute_value_id]
@@ -521,6 +521,7 @@ function CreateSubRequest(props) {
             attribute_ids: attrId && attrId?.length > 0 ? attrId : dataClone && dataClone?.attributes?.length > 0  ? dataClone?.attributes.map(attr => attr?.attribute_id?.value) : [],
             attribute_value_ids: attrValueId && attrValueId?.length > 0 ? attrValueId : dataClone && dataClone?.attributes?.length > 0 ? arrAttrValue : [],
             date_created: formatDateTimeToUTC(currentDateCreate), // date line 'YYYY-MM-DD HH:mm:ss'
+            number_of_artifacts: number_of_artifacts || null,
         }
         getDeadLine(payload);
     }
@@ -593,6 +594,7 @@ function CreateSubRequest(props) {
                 project_management_id: false,
                 parent_id: false,
                 parent_stage_id: false,
+                number_of_artifacts: params?.number_of_artifacts ? Number(params.number_of_artifacts) : undefined,
             });
         // }
     };
@@ -909,6 +911,8 @@ function CreateSubRequest(props) {
             dataViewProcessFlow={dataViewProcessFlow}
             shouldUpdateDepartment={shouldUpdateDepartment}
             setShouldUpdateDepartment={setShouldUpdateDepartment}
+            handleGetDeadLine={handleGetDeadLine}
+            categoryId={categoryId}
         />        
     );
 }

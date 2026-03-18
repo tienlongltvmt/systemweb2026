@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState, useRef } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Box,  Grid,  } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
@@ -12,7 +12,7 @@ import {
     convertDateStringToLocal,
     convertObjectValue,
 } from '@constants/shared';
-import { useParams, useLocation } from 'react-router';
+import { useParams } from 'react-router';
 import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
 import * as userAction from '@actions/user';
@@ -22,10 +22,10 @@ import { getAssignUserApi } from '@services/apis/user';
 import { actionResetDeadline } from '@services/actions/config';
 import { searchApi } from '@services/apis/search';
 import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
+import { resetWork } from '@services/actions/work';
 import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
-import * as themeAction from '@actions/theme';
 import Additional from '../Additional';
 import TypographyCustom from '../TypographyCustom';
 import Divider from '@newCommon/Divider';
@@ -277,26 +277,7 @@ const ProfileInfomation = (props) => {
         if (detailType && request_type?.code && request_type?.name) {
             detailType.label = `${request_type.code} - ${request_type.name}`;
         }
-        // Set is_fund vào detailType nếu có từ request_type hoặc từ listTheme
-        if (request_type?.is_fund !== undefined) {
-            detailType.is_fund = request_type.is_fund;
-            if (detailType.data) {
-                detailType.data.is_fund = request_type.is_fund;
-            } else {
-                detailType.data = { ...detailType.data, is_fund: request_type.is_fund };
-            }
-        } else if (Array.isArray(listTheme) && listTheme?.length > 0 && request_type?.id) {
-            const detailTheme = listTheme.find((i) => i.id === request_type.id);
-            if (detailTheme?.is_fund !== undefined) {
-                detailType.is_fund = detailTheme.is_fund;
-                if (detailType.data) {
-                    detailType.data.is_fund = detailTheme.is_fund;
-                } else {
-                    detailType.data = { ...detailType.data, is_fund: detailTheme.is_fund };
-                }
-            }
-        }
-        
+       
         // Format category_id với code: [category_code] - category_name
         const detailCategory = convertObjectValue(category_id, true);
         if (detailCategory && category_id?.code && category_id?.name) {
@@ -304,63 +285,8 @@ const ProfileInfomation = (props) => {
         }
         
         setValue('service_id', detailService);
-        
-        // Dispatch action để load listTheme vào Redux khi service_id được set (chỉnh sửa)
-        // Điều này đảm bảo listTheme có sẵn để lấy is_fund sau này
-        if (detailService?.id && (id || state?.id)) {
-            const payload = {
-                login,
-                type_menu: 'cms',
-                service_ids: [detailService.id],
-                limit: 200,
-                page: 1,
-                check_config_request_rule: true,
-            };
-            dispatch(themeAction.getListThemeGroupBy(payload));
-        }
-        
         setValue('type_id', detailType);
         setValue('category_id', detailCategory);
-        
-        // Gọi handleChangeFilterProfile để trigger logic giống như khi select "Chức năng/nhiệm vụ"
-        // Điều này đảm bảo is_fund được set đúng cách, giống như handleChangeType
-        // handleChangeFilterProfile sẽ gọi setIsFund(value?.is_fund) trong container
-        
-        // Nếu detailType chưa có is_fund nhưng listTheme đã load, lấy từ listTheme trước
-        if (detailType?.is_fund === undefined && Array.isArray(listTheme) && listTheme?.length > 0 && request_type?.id) {
-            // Tìm trong listTheme (có thể có children, cần tìm recursive)
-            const findThemeInList = (items, targetId) => {
-                for (const item of items) {
-                    if (item.id === targetId || item.id?.toString() === targetId?.toString()) {
-                        return item;
-                    }
-                    if (item.children && item.children.length > 0) {
-                        const found = findThemeInList(item.children, targetId);
-                        if (found) return found;
-                    }
-                }
-                return null;
-            };
-            
-            const detailTheme = findThemeInList(listTheme, request_type.id);
-            if (detailTheme?.is_fund !== undefined) {
-                detailType.is_fund = detailTheme.is_fund;
-                if (detailType.data) {
-                    detailType.data.is_fund = detailTheme.is_fund;
-                } else {
-                    detailType.data = { ...detailType.data, is_fund: detailTheme.is_fund };
-                }
-                // Update lại type_id với is_fund
-                setValue('type_id', detailType);
-            }
-        }
-        
-        handleChangeFilterProfile('type_id', detailType);
-        
-        // Set is_fund trực tiếp vào form nếu đã có trong detailType (fallback)
-        if (detailType?.is_fund !== undefined) {
-            setValue('is_fund', detailType.is_fund || false);
-        }
         setValue('user_id', {
             id: user_id?.id,
             value: user_id?.id,
@@ -392,6 +318,11 @@ const ProfileInfomation = (props) => {
                 setValue(`attributes.${index}.attribute`, convertedDetail);
             });
         }
+
+        // time out handler refresh data clone cms
+        setTimeout(() => {
+            dispatch(resetWork());
+        }, 2000);
     };
 
     // thay dôỉ logic để tránh bị cache
@@ -430,29 +361,19 @@ const ProfileInfomation = (props) => {
 
             //trinh ho
             let isTrinhHo = false;
-            // Kiểm tra cả created_by_id và personal_responsible_id có tồn tại và có id không
-            const hasCreatedById = created_by_id && Object.keys(created_by_id)?.length > 0 && created_by_id.id;
-            const hasPersonalResponsibleId = personal_responsible_id && Object.keys(personal_responsible_id)?.length > 0 && personal_responsible_id.id;
-            
-            if (hasCreatedById && hasPersonalResponsibleId) {
-                // Chỉ set isTrinhHo = true nếu created_by_id.id !== personal_responsible_id.id
-                isTrinhHo = created_by_id.id !== personal_responsible_id.id;
+
+            if (Object.keys(created_by_id)?.length > 0 && Object.keys(personal_responsible_id)?.length > 0) {
             }
-            // Luôn set giá trị collapseTrinhHo (kể cả false) để đảm bảo giá trị được reset đúng
+
             setValue('collapseTrinhHo', isTrinhHo);
 
-            // Set các giá trị liên quan đến "Trình hộ" nếu isTrinhHo = true
-            if (isTrinhHo) {
-                if (author_department_id && Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0) {
-                    setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
+            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0 && isTrinhHo) {
+                if (
+                    Object.keys(personal_responsible_id)?.length > 0 &&
+                    personal_responsible_id.id !== 0 &&
+                    isTrinhHo
+                ) {
                 }
-                if (personal_responsible_id && Object.keys(personal_responsible_id)?.length > 0 && personal_responsible_id.id !== 0) {
-                    setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
-                }
-            } else {
-                // Nếu không phải "Trình hộ", reset các giá trị liên quan
-                setValue('phong_ban_chu_tri', null);
-                setValue('nguoi_chu_tri', null);
             }
             if (after_tax_value || pre_tax_value) {
                 setValue('collapseGiaTri', true);
@@ -478,35 +399,18 @@ const ProfileInfomation = (props) => {
                         amount_related_advance,
                     } = item;
                     
-                    // "Nguồn" (Source) - cost_department_id: "Trong ngân sách" (id: 1) nếu excluded = false, "Ngoài ngân sách" (id: 2) nếu excluded = true
                     const listSourcePaid = [
                         { id: 1, value: 1, label: 'Trong ngân sách' },
                         { id: 2, value: 2, label: 'Ngoài ngân sách' },
                     ];
-                    const sourceValue = listSourcePaid[excluded ? 1 : 0];
-                    
-                    // "Đơn vị chịu chi phí" (Cost-bearing unit) - department_pay_id: từ commitment_department_id (API trả về)
-                    let departmentPayId = null;
-                    if (item?.commitment_department_id) {
-                        departmentPayId = convertObjectValue(item.commitment_department_id, true);
-                        // Format label với code nếu có
-                        if (departmentPayId && item.commitment_department_id?.code && item.commitment_department_id?.name) {
-                            departmentPayId.label = item.commitment_department_id?.code 
-                                ? `[${item.commitment_department_id.code}] - ${item.commitment_department_id.name}` 
-                                : item.commitment_department_id.name;
-                        }
-                    }
-                    
                     return {
                         fund_center_id: convertObjectValue(fund_center_id, true),
                         commitment_group_id: convertObjectValue(commitment_group_id, true),
-                        cost_department_id: sourceValue, // "Nguồn" - Trong/Ngoài ngân sách
-                        department_pay_id: departmentPayId, // "Đơn vị chịu chi phí" - từ commitment_department_id
-                        amount_fund: amount_fund || 0, // "Giá trị ngân sách" - field name là amount_fund
+                        cost_department_id: listSourcePaid[excluded ? 0 : 1],
+                        amount_fund: `${amount_fund}`,
                         advance_amount: String(amount_advance),
                         residual_amount: String(amount_related_fund),
                         sidual_amount: String(amount_related_advance),
-                        isChecked: excluded || false,
                     };
                 });
 
@@ -543,49 +447,6 @@ const ProfileInfomation = (props) => {
         }
     }, [processWork, listTheme]);
 
-    // Set is_fund khi listTheme load xong và có type_id trong form
-    // Logic này giống như khi select "Chức năng/nhiệm vụ" - gọi handleChangeFilterProfile để trigger logic trong container
-    useEffect(() => {
-        const currentTypeId = getValues('type_id');
-        if (currentTypeId?.id && Array.isArray(listTheme) && listTheme?.length > 0) {
-            // Nếu type_id chưa có is_fund, lấy từ listTheme
-            if (currentTypeId?.is_fund === undefined && currentTypeId?.data?.is_fund === undefined) {
-                // Tìm trong listTheme (có thể có children, cần tìm recursive)
-                const findThemeInList = (items, targetId) => {
-                    for (const item of items) {
-                        if (item.id === targetId || item.id?.toString() === targetId?.toString()) {
-                            return item;
-                        }
-                        if (item.children && item.children.length > 0) {
-                            const found = findThemeInList(item.children, targetId);
-                            if (found) return found;
-                        }
-                    }
-                    return null;
-                };
-                
-                const detailTheme = findThemeInList(listTheme, currentTypeId.id);
-                if (detailTheme?.is_fund !== undefined) {
-                    // Update type_id với is_fund
-                    const updatedTypeId = {
-                        ...currentTypeId,
-                        is_fund: detailTheme.is_fund,
-                        data: {
-                            ...currentTypeId.data,
-                            is_fund: detailTheme.is_fund
-                        }
-                    };
-                    setValue('type_id', updatedTypeId);
-                    // Gọi handleChangeFilterProfile để trigger logic giống như khi select "Chức năng/nhiệm vụ"
-                    // Điều này sẽ gọi setIsFund(value?.is_fund) trong container
-                    handleChangeFilterProfile('type_id', updatedTypeId);
-                    // Set is_fund trực tiếp vào form
-                    setValue('is_fund', detailTheme.is_fund || false);
-                }
-            }
-        }
-    }, [listTheme, getValues, setValue, handleChangeFilterProfile]);
-
     useEffect(() => {
         if (!id) {
             handleRefresh();
@@ -611,8 +472,7 @@ const ProfileInfomation = (props) => {
             });
         }
     }, [id, attributesList]);
-    // Disable các field khi chỉnh sửa (có id từ URL hoặc từ state khi navigate từ detail về)
-    const isReadOnly = id || state?.id ? true : false;
+    const isReadOnly = id ? true : false;
     const [valueSearch, setValueSearch] = React.useState('');
     // const handleOnBlur = (e, val) => {
     //     if (val) {

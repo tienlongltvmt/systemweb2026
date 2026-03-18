@@ -256,6 +256,7 @@ class DialogClassCommon {
                     require={isRequire}
                     requireSignal={isRequire}
                     isTextArea
+                    maxLength={5000}
                     title={this.titleTxtArea}
                     placeholder={this.placeHolderTxtArea}
                     {...{

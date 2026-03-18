@@ -37,7 +37,7 @@ const JobLookup = props => {
     const schedule_id = new URLSearchParams(location.search).get('schedule_id');
     const isKpiRequests = location.pathname === PATH_ROUTE.kpiRequests;
 
-    // Param dùng trong redirect tư công việc chung
+    // Param dùng trong redirect từ công việc chung / Dashboard
     const params = queryString.parse(location?.search);
     //Filter
     const [filterCondition, setFilterCondition] = useState({});
@@ -477,20 +477,11 @@ const JobLookup = props => {
 
     const handleClickRow = id => {
         const rowData = dataSource?.find(ele => ele.id == id);
-        const displayType = rowData?.display_type || '';
-        
-        // Tạo query params
-        const queryParams = new URLSearchParams();
         if (Number(rowData?.default_impact?.code) == 3) {
-            queryParams.set('required', 'true');
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}?required=true`, '_blank');
+        } else {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
         }
-        if (displayType) {
-            queryParams.set('display_type', displayType);
-        }
-        const queryString = queryParams.toString();
-        const url = `${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}${queryString ? '?' + queryString : ''}`;
-        
-        window.open(url, '_blank');
     };
 
     const handleCloseReAssignButton = () => {
@@ -530,7 +521,9 @@ const JobLookup = props => {
                     <CustomizedGroupTable 
                         columns={cols}
                         childrenColumns={childrenColumns}
-                        defaultCollapse
+                        // Khi redirect từ Dashboard (redirectSummary=true) thì expand all
+                        // Ngược lại, giữ behavior cũ: collapse mặc định
+                        defaultCollapse={!params?.redirectSummary}
                         showChildrenHeader={false}
                         handleClickRow={handleClickRow}
                         isLoading={loading}

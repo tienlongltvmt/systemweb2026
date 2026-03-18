@@ -423,7 +423,7 @@ class RequestRequest(models.Model):
 
         request._complete_request_info(api_vals)
 
-        request._check_start_request()
+        # request._check_start_request()
 
         return request
 
