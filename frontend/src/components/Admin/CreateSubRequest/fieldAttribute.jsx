@@ -38,16 +38,19 @@ const AttributeField =(props) => {
             setValue(`attributes.${index}.attribute_id`, fields[index].attribute_id);
             const attributeValueSelected = fields[index]?.attribute_value?.find((item) => item?.select);
             if (attributeValueSelected) {
+                const formattedLabel = attributeValueSelected?.code && attributeValueSelected?.attribute_value
+                    ? `[${attributeValueSelected.code}] - ${attributeValueSelected.attribute_value}`
+                    : attributeValueSelected?.attribute_value || attributeValueSelected?.code || '';
                 setValue(`attributes.${index}.attribute_value_id`,
                     {id: attributeValueSelected.attribute_value_id,
                         value: attributeValueSelected.attribute_value_id,
-                        label: attributeValueSelected.attribute_value
+                        label: formattedLabel
                     }
                 );
                 setValueAttr({
                     id: attributeValueSelected.attribute_value_id,
                     value: attributeValueSelected.attribute_value_id,
-                    label: attributeValueSelected.attribute_value
+                    label: formattedLabel
                 });
             }
         }

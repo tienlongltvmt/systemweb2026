@@ -115,6 +115,8 @@ const CreateSubRequestComponent = (props) => {
         fileUpload,
         shouldUpdateDepartment,
         setShouldUpdateDepartment,
+        handleGetDeadLine,
+        categoryId,
     } = props;
     const { t } = useTranslation();
     const classes = useStyles();
@@ -250,6 +252,7 @@ const CreateSubRequestComponent = (props) => {
     const [isPrivate, setIsPrivate] = React.useState(false);
     const [defaultDate, setDefaultDate] = useState(new Date());
     const [isCategoryInitialized, setIsCategoryInitialized] = useState(false);
+    const [isUserChangeDeadline, setIsUserChangeDeadline] = React.useState(false);
 
     const listTemplate = getTemplate('sub-request') || [];
 
@@ -617,6 +620,8 @@ const CreateSubRequestComponent = (props) => {
             );
             if (!isPlanned) setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
             clearErrors('date_assigned');
+            // deadline auto-filled from BE suggestion
+            setIsUserChangeDeadline(false);
         }
         if (!dataDeadline) {
             setValue('date_assigned', '');
@@ -719,6 +724,16 @@ const CreateSubRequestComponent = (props) => {
     const handleChangeDeadline = (date) => {
         const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm:ss');
         setMaxDateCreate(deadlineParent);
+        // Mark deadline changed by user
+        setIsUserChangeDeadline(true);
+    };
+
+    const onBlurPropsNumberOfArtifacts = event => {
+        //urgency always === 1
+        if (handleGetDeadLine && event?.target?.value) {
+            const assignDepartmentId = watch('assign_department_id')?.id || watch('assign_department_id')?.value;
+            handleGetDeadLine('1', categoryId, assignDepartmentId, event?.target?.value);
+        }
     };
     const handleChangeDateCreate = (date) => {
         const dateCreate = moment(date).format('YYYY-MM-DD HH:mm:ss');
@@ -1454,6 +1469,7 @@ const CreateSubRequestComponent = (props) => {
                                                         }}
                                                         defaultValue={1}
                                                         error={_.get(errors, 'number_of_artifacts', '')}
+                                                        onBlurProps={onBlurPropsNumberOfArtifacts}
                                                     />
                                                 </Grid>
                                             ) : null

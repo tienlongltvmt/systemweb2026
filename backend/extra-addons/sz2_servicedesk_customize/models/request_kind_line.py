@@ -286,23 +286,59 @@ class RequestKindLine(models.Model):
             - Map all attributes
             - Map: the value of each request's attribute must be cover by workflow's attribute values 
         '''
+        # FIX: same logic as workflow
+        # Chuẩn hóa input attribute_ids thành set để so sánh
+        attribute_ids = attributes.ids
+        if not isinstance(attribute_ids, list):
+            attribute_ids = [attribute_ids]
+        input_attr_set = set(attribute_ids)
 
-        # TODO: Need to use direct sql to get all mapped workflow with passed params for better performance
-        if department:
-            department_id = department.id
-        else:
-            department_id = False
-        for kine_line in request_type.kind_line_ids:
-            # FIXME: check all attribute values is in workflow's attribute values is not cover all cases
-            #        maybe we need to improve later
-            if (request_category.id in kine_line.categ_line_ids.mapped('categ_ids').ids if request_category else not kine_line.categ_line_ids) \
-                    and set(attributes.ids) == set(kine_line.attribute_ids.ids) \
-                    and all([i in kine_line.attribute_value_ids.ids for i in attribute_values.ids]) \
-                    and kine_line.department_id.id == department_id \
-                    and min_attribute_values_number > len(kine_line.attribute_value_ids.ids):
-                kind_line_with_minimum_attribute_values = kine_line
-                min_attribute_values_number = len(kine_line.attribute_value_ids.ids)
+        # THÊM: Chuẩn hóa attribute_value_ids
+        attribute_value_ids = attribute_values.ids
+        if not isinstance(attribute_value_ids, list):
+            attribute_value_ids = [attribute_value_ids]
+        input_attr_val_set = set(attribute_value_ids)
 
+        # Chuẩn hóa department_id
+        input_dept_id = department and department.id or False
+        
+        # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
+        for kind_line in request_type.kind_line_ids:
+            if kind_line.active is False:
+                continue
+            # 1. Kiểm tra Category (Loại công việc)
+            workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
+            if request_category:
+                if request_category.id not in workflow_categ_ids:
+                    continue
+            else:
+                if kind_line.categ_line_ids:
+                    continue
+
+            # 2. Kiểm tra Department (Phòng ban)
+            workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
+            if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
+                continue
+
+            # 3. Kiểm tra Attributes (Các thuộc tính)
+            config_attr_set = set(kind_line.attribute_ids.ids)
+            if len(input_attr_set) < len(config_attr_set):
+                if not input_attr_set.issubset(config_attr_set):
+                    continue
+            else:
+                if input_attr_set != config_attr_set:
+                    continue
+            
+            if min_attribute_values_number <= len(kind_line.attribute_value_ids.ids):
+                continue
+
+            # 4. Kiểm tra Attribute Values (Giá trị thuộc tính)
+            # Sử dụng attribute_value_ids trực tiếp
+            config_attr_val_set = set(kind_line.attribute_value_ids.ids)
+            if input_attr_val_set.issubset(config_attr_val_set):
+                # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
+                kind_line_with_minimum_attribute_values = kind_line
+                min_attribute_values_number = len(kind_line.attribute_value_ids.ids)
         return kind_line_with_minimum_attribute_values
 
     def get_workflow_lines(self, request_category, attribute_values):
@@ -344,7 +380,7 @@ class RequestKindLine(models.Model):
         """
         workflows = self._get_workflow(request_type=request.type_id,
                                   request_category=request.category_id,
-                                  department=request.assign_department,
+                                  department=request.author_department_id,
                                   attributes=request.attribute_ids,
                                   attribute_values=request.attribute_value_ids)
         # SUAP-1527
@@ -355,7 +391,15 @@ class RequestKindLine(models.Model):
                                            attributes=request.attribute_ids,
                                            attribute_values=request.attribute_value_ids)
         return workflows
-
+    
+    def _get_department_root_list(self, department_id):
+        if not department_id:
+            return self.env['hr.department']
+        result = department_id
+        while department_id.parent_id:
+            result |= department_id.parent_id
+            department_id = department_id.parent_id
+        return result
 
 class RequestKind(models.Model):
     _inherit = 'request.kind'

@@ -127,6 +127,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     reportId: request.reportData?.id,
                     reportName: request.reportData?.name,
                     user_id: request.user_id, // Lưu user_id để hiển thị avatar
+                    can_edit: request.can_edit,
                     // Lưu thông tin request gốc để hiển thị trong tooltip
                     requestData: {
                         id: request.id, // ID của request để mở detail

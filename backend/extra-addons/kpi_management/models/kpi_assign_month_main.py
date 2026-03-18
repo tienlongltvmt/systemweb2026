@@ -87,7 +87,7 @@ class KPIAssignMonthMain(models.Model):
                             state = 'active'
             rec.sudo().state = state
 
-    def validate_objective_version_sync(self, department_id, monthly_period_id):
+    def validate_objective_version_sync(self, department_id, monthly_period_id, is_upgrade=False):
         """
         TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu giữa đơn vị và cấp dưới.
 
@@ -95,19 +95,30 @@ class KPIAssignMonthMain(models.Model):
         - Phiên bản MT tại Kế hoạch Chờ duyệt/Phê duyệt mới nhất của đơn vị
         - Phiên bản MT tại Kế hoạch gắn với Bảng giao của đơn vị cấp dưới liền kề
         """
-        # Lấy Kế hoạch mới nhất (wait/active) của đơn vị hiện tại
-        current_plan = self.env['kpi.plan.month.main'].search([
-            ('department_id', '=', department_id),
-            ('monthly_period_id', '=', monthly_period_id),
-            ('state', 'in', ['active', 'wait'])
-        ], limit=1, order='create_date DESC')
+        current_version = False
+        if not is_upgrade:
+            # Lấy Kế hoạch mới nhất (wait/active) của đơn vị hiện tại
+            current_plan = self.env['kpi.plan.month.main'].search([
+                ('department_id', '=', department_id),
+                ('monthly_period_id', '=', monthly_period_id),
+                ('state', 'in', ['active', 'wait'])
+            ], limit=1, order='create_date DESC')
 
-        if not current_plan or not current_plan.kpi_objective_month_main_id:
-            return  # Không có plan hoặc chưa gắn mục tiêu → bỏ qua
-
-        # Phiên bản mục tiêu năm của đơn vị hiện tại
-        current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
-        current_version = current_obj_year_main.version
+            if current_plan and current_plan.kpi_objective_month_main_id:
+                current_obj_year_main = current_plan.kpi_objective_month_main_id.kpi_objective_year_main_id
+                if current_obj_year_main:
+                    current_version = current_obj_year_main.version
+            else:
+                # TH không Kế hoạch (đơn vị trung gian): Lấy Bản giao hiện tại nếu là Nâng cấp
+                current_assign = self.search([
+                    ('department_id', '=', department_id),
+                    ('monthly_period_id', '=', monthly_period_id),
+                    ('state', 'in', ['active', 'wait'])
+                ], limit=1, order='create_date DESC')
+                if current_assign and current_assign.kpi_objective_month_main_id:
+                    current_obj_year_main = current_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+                    if current_obj_year_main:
+                        current_version = current_obj_year_main.version
 
         # Lấy đơn vị cấp dưới
         child_departments = self.env['hr.department'].search([
@@ -119,29 +130,45 @@ class KPIAssignMonthMain(models.Model):
 
         # Kiểm tra từng đơn vị con
         for child_dept in child_departments:
-            # Bảng giao hiệu lực của đơn vị con
+            # Bảng giao hiệu lực hoặc chờ duyệt của đơn vị con
             child_assign = self.search([
                 ('department_id', '=', child_dept.id),
                 ('monthly_period_id', '=', monthly_period_id),
-                ('state', '=', 'active')
+                ('state', 'in', ['active', 'wait'])
             ], limit=1, order='create_date DESC')
 
-            if not child_assign or not child_assign.kpi_plan_id:
-                continue
+            # if not child_assign or not child_assign.kpi_plan_id:
+            # if not child_assign or not child_assign.kpi_objective_month_main_id:
+            if not child_assign:
+                raise ValidationError('Đơn vị con %s chưa có bảng giao hiệu lực hoặc chờ phê duyệt.' % child_dept.name)
 
             # Phiên bản mục tiêu năm gắn với Kế hoạch của Bảng giao con
-            child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            # SRS: Lấy version qua "kế hoạch gắn với bảng giao" (kpi_plan_id)
+            # Fallback sang kpi_objective_month_main_id nếu không có kpi_plan_id (đơn vị trung gian)
+            if child_assign.kpi_plan_id and child_assign.kpi_plan_id.kpi_objective_month_main_id:
+                child_obj_year_main = child_assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id
+            elif child_assign.kpi_objective_month_main_id:
+                child_obj_year_main = child_assign.kpi_objective_month_main_id.kpi_objective_year_main_id
+            else:
+                continue
 
             if not child_obj_year_main:
                 continue
 
             child_version = child_obj_year_main.version
 
-            # So sánh phiên bản
-            if current_version != child_version:
-                raise ValidationError(
-                    'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
-                )
+            if not current_version:
+                # Nếu Cha không Kế hoạch và không Bảng giao (Tạo mới đơn vị trung gian)
+                # Lấy đứa con đầu tiên có Mục tiêu làm gốc tham chiếu cho các con sau
+                current_version = child_version
+            else:
+                # So sánh phiên bản
+                if current_version != child_version:
+                    raise ValidationError(
+                        'Vui lòng đồng bộ phiên bản mục tiêu tại bảng giao của đơn vị và cấp dưới'
+                    )
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
@@ -161,6 +188,13 @@ class KPIAssignMonthMain(models.Model):
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
         if not exist_record:
+            #Check active and wait plan
+            department_plan = self.env['kpi.plan.month.main'].search(
+                    [('state', 'in', ['active', 'wait']),
+                     ('monthly_period_id', '=', monthly_period_id),
+                     ('department_id', '=', department_id)], limit=1)
+            if not department_plan:
+                raise ValidationError('Kế hoạch của đơn vị chưa được trình hoặc phê duyệt!')
             lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
                                           ('department_id', '=', department_id),
                                           ('monthly_period_id', '=',
@@ -177,32 +211,25 @@ class KPIAssignMonthMain(models.Model):
             child_departments = self.env['hr.department'].search(
                 [('parent_id', '=', department_id)])
             if not child_departments:
-                department_plan = self.env['kpi.plan.month.main'].search(
-                    [('state', 'in', ['active', 'wait']),
-                     ('monthly_period_id', '=', monthly_period_id),
-                     ('department_id', '=', department_id)], limit=1)
-                if not department_plan:
-                    raise ValidationError('Kế hoạch của đơn vị chưa được trình hoặc phê duyệt!')
-                else:
-                    kpi_plan_id = department_plan.id
-                    objective_month_main_id = department_plan.kpi_objective_month_main_id.id
-                    kpi_objective_main_data = department_plan.get_kpi_objective_main_data(department_plan.kpi_objective_month_main_id)
+                kpi_plan_id = department_plan.id
+                objective_month_main_id = department_plan.kpi_objective_month_main_id.id
+                kpi_objective_main_data = department_plan.get_kpi_objective_main_data(department_plan.kpi_objective_month_main_id)
 
-                    # Use group_by_assign_items for consistency with get_detail
-                    # Pass empty items recordset since no assigns exist yet
-                    objectives_data = self.group_by_assign_items(
-                        items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
-                        objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
-                        monthly_period_id=monthly_period_id,
-                        objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
-                    )
+                # Use group_by_assign_items for consistency with get_detail
+                # Pass empty items recordset since no assigns exist yet
+                objectives_data = self.group_by_assign_items(
+                    items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
+                    objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
+                    monthly_period_id=monthly_period_id,
+                    objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
+                )
             else:  # 3.1
+                # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
+                self.validate_objective_version_sync(department_id, monthly_period_id)
                 active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(child_departments, monthly_period_id)
                 if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
                 else:  # 3.1.2
-                    # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
-                    self.validate_objective_version_sync(department_id, monthly_period_id)
                     # Don't pass objective_month_main_ids to get ALL month items from objective main
                     # not just those that exist in child department assigns
                     objectives_data = self.group_by_assign_items(
@@ -239,19 +266,18 @@ class KPIAssignMonthMain(models.Model):
                 kpi_plan_id = 0
                 objective_month_main_id = 0
                 if exist_record.department_id.child_ids:
+                    # TH3.2.2: Luồng Nâng cấp -> set is_upgrade=True để không ép Cha phải cùng version với Con
+                    self.validate_objective_version_sync(department_id, monthly_period_id, is_upgrade=True)
                     has_child_department = True
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
-                    # else:
-                    #     # TH3.2.1: Gọi hàm Validate đồng bộ phiên bản mục tiêu cho luồng Nâng cấp
-                    #     self.validate_objective_version_sync(department_id, monthly_period_id)
                 else:
                     has_child_department = False
                     # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
                     if exist_record.kpi_plan_id.state == 'inactive':
                         lastest_department_plan = self.env['kpi.plan.month.main'].search(
-                                            [('state', '=', 'active'),
+                                            [('state', 'in', ['active', 'wait']),
                                              ('monthly_period_id', '=', monthly_period_id),
                                              ('department_id', '=', department_id)], limit=1)
                         if lastest_department_plan:
@@ -346,9 +372,9 @@ class KPIAssignMonthMain(models.Model):
         if not self.department_id.child_ids:
             # TH3.2.2: Kiểm tra version Kế hoạch có thay đổi không
             if self.kpi_plan_id and self.kpi_plan_id.state == 'inactive':
-                # Kế hoạch cũ đã hết hiệu lực => Lấy từ Kế hoạch hiệu lực mới nhất
+                # Kế hoạch cũ đã hết hiệu lực => Lấy từ Kế hoạch hiệu lực/chờ duyệt mới nhất
                 lastest_plan = self.env['kpi.plan.month.main'].search([
-                    ('state', '=', 'active'),
+                    ('state', 'in', ['active', 'wait']),
                     ('department_id', '=', self.department_id.id),
                     ('monthly_period_id', '=', self.monthly_period_id.id)
                 ], limit=1, order='create_date DESC')
@@ -378,7 +404,7 @@ class KPIAssignMonthMain(models.Model):
         else:
             active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(self.department_id.child_ids, self.monthly_period_id.id)
             if active_assign_count != len(self.department_id.child_ids):
-                raise ValidationError('Bảng giao của đơn vị cấp dưới chưa có hiệu lực!')
+                raise ValidationError('Bảng giao của đơn vị cấp dưới chưa có hiệu lực hoặc chờ phê duyệt!')
 
             # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
             self.validate_objective_version_sync(self.department_id.id, self.monthly_period_id.id)
@@ -428,6 +454,7 @@ class KPIAssignMonthMain(models.Model):
         item_need_to_create = []
         item_need_to_update = {}
         item_ids = []
+        period_update_vals = []
         for item in items:
             item_val = {
                 'kpi_id': item.get('kpi_id', False),
@@ -438,8 +465,19 @@ class KPIAssignMonthMain(models.Model):
             }
             if not item.get('item_id', False):
                 item_val['kpi_assign_id'] = self.id
+                period_ids = item.get('period_ids', [])
+                period_vals = []
+                for period in period_ids:
+                    if period.get('report_period_id', False):
+                        period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'amount': period.get('amount', 0)}))
+                if period_vals:
+                    item_val['period_report_ids'] = period_vals
                 item_need_to_create.append(item_val)
             else:
+                period_ids = item.get('period_ids', [])
+                for period in period_ids:
+                    if period.get('id', False):
+                        period_update_vals.append({'id': period.get('id', False), 'amount': period.get('amount', False)})
                 item_need_to_update[item.get('item_id', False)] = item_val
                 item_ids.append(item.get('item_id', False))
         for item_record in self.item_ids:
@@ -449,6 +487,10 @@ class KPIAssignMonthMain(models.Model):
                 update_val = item_need_to_update.get(item_record.id, {})
                 if update_val:
                     item_record.update(update_val)
+        for period_update in period_update_vals:
+            period = self.env['kpi.assign.month.item.period.report'].browse(period_update.get('id', False)).exists()
+            if period:
+                period.write({'amount': period_update.get('amount', 0)})
         if len(item_need_to_create) > 0:
             self.env['kpi.assign.month.item'].create(item_need_to_create)
         if submit:
@@ -502,6 +544,14 @@ class KPIAssignMonthMain(models.Model):
                     }
                     for assign_item in items:
                         if assign_item.objective_year_item_id == objective_year_item and assign_item.objective_month_item_id == objective_month_item:
+                            period_ids = []
+                            if assign_item.period_report_ids:
+                                for period in assign_item.period_report_ids:
+                                    period_ids.append({
+                                        'id': period.id,
+                                        'amount': period.amount,
+                                        'description': period.description,
+                                        })
                             kpi_val = {
                                 'kpi_id': {
                                     'id': assign_item.kpi_id.id,
@@ -528,6 +578,8 @@ class KPIAssignMonthMain(models.Model):
                                 'assign_ratio': assign_item.assign_ratio,
                                 'assign_amount': assign_item.assign_amount,
                                 'amount': assign_item.amount,
+                                'total_amount_month': assign_item.total_amount_month,
+                                'period_ids': period_ids
                             }
                             need_insert = True
                             for kpi_data in objective_month_item_val['kpi_data']:
@@ -548,13 +600,18 @@ class KPIAssignMonthMain(models.Model):
         if not plan:
             raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
 
-    def get_kpi_list(self, keyword=None, selected_ids=[]):
+    def get_kpi_list(self, keyword=None, selected_ids=[], monthly_period_id=None):
         domain = [('id', 'not in', selected_ids), ('kpi_category_id.category_type', '=', 'professional')]
         data = []
         if keyword is not None:
             domain = expression.AND([domain, ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]])
         records = self.env['kpi.masterdata.kpi'].search(domain)
         data_groupby = {}
+        period_vals = []
+        if monthly_period_id:
+            period_reports = self.env['kpi.masterdata.report.period'].search([('monthly_period_id', '=', monthly_period_id)])
+            for period in period_reports:
+                period_vals.append({'report_period_id': period.id, 'description': period.description})
         for kpi in records:
             kpi_data = {
                 'id': kpi.id,
@@ -567,6 +624,7 @@ class KPIAssignMonthMain(models.Model):
                     'id': kpi.kpi_unit_id.id or 0,
                     'name': kpi.kpi_unit_id.name or '',
                 },
+                'period_ids': period_vals
             }
             if kpi.kpi_category_id.id not in data_groupby:
                 data_groupby[kpi.kpi_category_id.id] = {
@@ -603,10 +661,10 @@ class KPIAssignMonthMain(models.Model):
                 },
                 'assign_state': '',
             }
-            # check xem có bản ghi hiệu lực chưa, nếu chưa thì lấy bản mới nhất
+            # check xem có bản ghi hiệu lực/chờ duyệt chưa, nếu chưa thì lấy bản mới nhất
             child_department_assign = self.search(
                 [('department_id', '=', department.id),
-                 ('state', '=', 'active'),
+                 ('state', 'in', ['active', 'wait']),
                  ('monthly_period_id', '=', monthly_period_id)], limit=1,
                 order='create_date DESC')
             if not child_department_assign:
@@ -639,7 +697,7 @@ class KPIAssignMonthMain(models.Model):
                 department_val['assign_state'] = child_department_assign.state
                 child_department_assign_summary['has_assign'].append(
                     department_val)
-                if child_department_assign.state == 'active':
+                if child_department_assign.state in ['active', 'wait']:
                     active_assign_count += 1
             for assign_item in child_department_assign.item_ids:
                 child_department_assign_items.append(assign_item)

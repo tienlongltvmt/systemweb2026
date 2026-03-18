@@ -25,7 +25,8 @@ export default function TaskDialog({
                                        kpiEmployeeId,
                                        departmentId,
                                        monthlyPeriodId,
-                                       requestAssignId
+                                       requestAssignId,
+                                       canEdit = true
                                    }) {
     const schema = yup.object().shape({
         report: yup
@@ -194,6 +195,8 @@ export default function TaskDialog({
     const isCmsType = taskData?.type === 'cms';
     const isParentRequest = taskData?.isParent === true || taskData?.has_child === true;
     const isCmsParent = isCmsType && isParentRequest;
+    // Disable khi can_edit = false hoặc isDetail = true
+    const isDisabled = !canEdit || isDetail;
     return (
         <DialogTaskRequestAssign
             openDialog={open}
@@ -207,6 +210,7 @@ export default function TaskDialog({
                 actionOnlySave: true,
                 bottomRightTitle: 'Xác nhận',
                 loading,
+                isDisableSubmit: isDisabled, // Disable button khi can_edit = false
             })}
         >
             <Box
@@ -559,7 +563,7 @@ export default function TaskDialog({
                                     label="Người thực hiện"
                                     placeholder="Chọn"
                                     isClearable={false}
-                                    isDisable={false}
+                                    isDisable={isDisabled}
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
@@ -600,7 +604,7 @@ export default function TaskDialog({
                                     label="Kỳ báo cáo"
                                     placeholder="Chọn"
                                     isClearable={false}
-                                    isDisable={false}
+                                    isDisable={isDisabled}
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
@@ -642,7 +646,7 @@ export default function TaskDialog({
                                 label="Chỉ tiêu"
                                 placeholder="Chọn"
                                 isClearable={false}
-                                isDisable={false}
+                                isDisable={isDisabled}
                                 isMulti={false}
                                 labelMarginBottom={generateClamp(8)}
                                 apiConfig={{

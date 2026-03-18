@@ -10,7 +10,7 @@ export default function ActionWorkReportList(props) {
             <h2 className='block-title'>{title}</h2>
 
             <Box className='action-ctrl' style={{ display: 'flex', gap: 12 }}>
-                <ButtonContainer
+                {/* <ButtonContainer
                     onClick={onOpenPlanReport}
                     styleTitle={{ fontWeight: 500, fontSize: '16px', color: '#005FAF' }}
                     style={{
@@ -21,7 +21,7 @@ export default function ActionWorkReportList(props) {
                         border: '1px solid #005FAF',
                     }}
                     title='Báo cáo kế hoạch'
-                />
+                /> */}
                 <ButtonContainer
                     onClick={handAddNew}
                     styleTitle={{ fontWeight: 500, fontSize: '16px', color: '#fff' }}

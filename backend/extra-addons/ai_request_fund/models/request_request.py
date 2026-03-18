@@ -426,6 +426,9 @@ class RequestRequest(models.Model):
             if not self.project_management_id:
                 if not tag_ids:
                     if not self.user_id:
+                        if self.kind_line_id:
+                            raise ValidationError(
+                                _("Công việc %s đã map được với luồng quy trình %s, tuy nhiên chưa map được với giá trị thuộc tính trong các bước của luồng quy trình nên chưa xác định được người thực hiện. Vui lòng liên hệ quản trị viên kiểm tra lại cấu hình luồng quy trình.") % (self.category_id.name, self.kind_line_id.code))
                         raise ValidationError(
                             _("Bạn phải nhập người thực hiện trước khi bắt đầu công việc %s!") % self.category_id.name)
                     if not self.assign_department:

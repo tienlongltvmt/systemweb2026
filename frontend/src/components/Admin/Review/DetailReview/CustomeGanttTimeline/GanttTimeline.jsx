@@ -1412,6 +1412,7 @@ export const GanttTimeline = ({
                 monthlyPeriodId={reqAssignData?.departmentInfo.monthly_period_id}
                 isDetail={mode === 'detail'}
                 requestAssignId={id}
+                canEdit={selectedTask?.can_edit}
                 onTaskUpdate={(updatedTask) => {
                     setOpenTaskDialog(false);
                     const updateTaskInTree = (nodes) => {
