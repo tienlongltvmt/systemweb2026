@@ -9,7 +9,7 @@ import useStyles from './styles';
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap';
 const INTER_FALLBACK = 'Inter, Arial, sans-serif';
-const DEFAULT_SIZE = '14px';
+const DEFAULT_SIZE = '16px';
 
 const decodeHtmlEntities = (html) => {
     if (!html) return '';
