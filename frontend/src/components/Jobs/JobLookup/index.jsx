@@ -477,20 +477,11 @@ const JobLookup = props => {
 
     const handleClickRow = id => {
         const rowData = dataSource?.find(ele => ele.id == id);
-        const displayType = rowData?.display_type || '';
-        
-        // Tạo query params
-        const queryParams = new URLSearchParams();
         if (Number(rowData?.default_impact?.code) == 3) {
-            queryParams.set('required', 'true');
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}?required=true`, '_blank');
+        } else {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
         }
-        if (displayType) {
-            queryParams.set('display_type', displayType);
-        }
-        const queryString = queryParams.toString();
-        const url = `${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}${queryString ? '?' + queryString : ''}`;
-        
-        window.open(url, '_blank');
     };
 
     const handleCloseReAssignButton = () => {
