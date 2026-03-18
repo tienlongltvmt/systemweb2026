@@ -142,22 +142,22 @@ class RequestKindLine(models.Model):
                 service = name_service
                 sheet.write(row, col, service, title)
                 col += 1
-                request_type = '[' + data_line['request_type_id'].code + ']-' + data_line['request_type_id'].name
+                request_type = '[' + data_line['request_type_id'].code and data_line['request_type_id'].code or '' + ']-' + data_line['request_type_id'].name and data_line['request_type_id'].name or ''
                 sheet.write(row, col, request_type, title)
                 col += 1
                 categ_line = ''
                 for n_categ_id in data_line['categ_line_ids'].categ_ids:
-                    categ_line += '[' + str(n_categ_id.code) + ']-' + str(n_categ_id.name) + ', '
+                    categ_line += '[' + str(n_categ_id.code and n_categ_id.code or '') + ']-' + str(n_categ_id.name and n_categ_id.name or '') + ', '
                 sheet.write(row, col, categ_line[:-2] if categ_line[:-2] else '', title)
                 col += 1
-                department = '[' + data_line['department_id'].code + ']-' + data_line['department_id'].name if data_line['department_id'] else ''
+                department = '[' + data_line['department_id'].code and data_line['department_id'].code or '' + ']-' + data_line['department_id'].name if data_line['department_id'] else ''
                 sheet.write(row, col, department, title)
                 col += 1
                 sheet.write(row, col, tag_id['stage_id'].name if tag_id['stage_id'].name else '', title)
                 col += 1
                 sheet.write(row, col, tag_id['step'] if tag_id['step'] else '', title)
                 col += 1
-                category = '[' + tag_id['category_id'].code + ']-' + tag_id['category_id'].name if tag_id['category_id'] else ''
+                category = '[' + tag_id['category_id'].code and tag_id['category_id'].code or '' + ']-' + tag_id['category_id'].name if tag_id['category_id'] else ''
                 sheet.write(row, col, category, title)
                 col += 1
 
@@ -173,10 +173,10 @@ class RequestKindLine(models.Model):
                             for wkf_attribute_val in wkf_attribute_vals:
                                 if wkf_attribute_val.id not in attr_values:
                                     continue
-                                attr_val += '[' + wkf_attribute_val.code + ']-' + wkf_attribute_val.name + '; '
+                                attr_val += '[' + wkf_attribute_val.code and wkf_attribute_val.code or '' + ']-' + wkf_attribute_val.name and wkf_attribute_val.name or '' + '; '
                             sheet.write(row, col + u, attr_val[:-2], title)
                 col += len(attrs)
-                department_stage = '[' + tag_id['department_id'].code + ']-' + tag_id['department_id'].name if tag_id['department_id'] else ''
+                department_stage = '[' + tag_id['department_id'].code and tag_id['department_id'].code or '' + ']-' + tag_id['department_id'].name if tag_id['department_id'] else ''
                 sheet.write(row, col, department_stage, title)
                 col += 1
                 sheet.write(row, col, data_line['create_date'], title)
@@ -907,17 +907,17 @@ class RequestKindLine(models.Model):
         if 'ids' in filter_condition:
             domain.append(('id', '=', filter_condition['ids']))
         # Loại công việc của workflow
-        if 'request_categ' in filter_condition:
+        if filter_condition.get('request_categ', False):
             categ_line = self.env['bas.categ.line'].search([('request_type_id', '=', filter_condition['request_type_id']), ('categ_ids', '=', filter_condition['request_categ'])])
             domain.append(('categ_line_ids', '=', categ_line.id))
-        if 'service_id' in filter_condition:
+        if filter_condition.get('service_id', False):
             service_obj = self.env['generic.service'].search([('id', '=', filter_condition['service_id'])])
             if not service_obj:
                 raise MissingError(u'ID nhóm chức năng không tồn tại!')
             request_type_obj = service_obj.with_context(active_test=False).request_type_ids
             domain.append(('request_type_id', 'in', request_type_obj.ids))
 
-        if 'request_type_id' in filter_condition:
+        if filter_condition.get('request_type_id', False):
             domain.append(('request_type_id', '=', filter_condition['request_type_id']))
         is_private = filter_condition.get('is_private', 'none')
         if is_private != 'none':
