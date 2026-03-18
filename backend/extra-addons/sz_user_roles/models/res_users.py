@@ -23,7 +23,6 @@ class ResUsers(models.Model):
         for rec in self:
             rec.permission_ids = rec.department_role_ids.filtered(lambda t: t.department_id == rec.current_department_id).role_id.permission_ids
 
-
     @api.depends('department_role_ids.role_id', 'department_role_ids.role_id.permission_ids')
     def _compute_all_permissions(self):
         """
