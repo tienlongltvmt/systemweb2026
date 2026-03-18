@@ -3,7 +3,7 @@ import React, { useState, useRef } from 'react';
 import icons from '@assets/icon';
 import { getUserInfoAruze } from '@commons/storage';
 import moment from 'moment';
-import { useParams, useLocation } from 'react-router';
+import { useParams } from 'react-router';
 import { downloadFileRequest } from '@services/apis/work';
 import { useSelector } from 'react-redux';
 import { convertTimeStampUTCToLocal, convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
@@ -35,11 +35,7 @@ const UploadFileCustom = (props) => {
     const processWork = useSelector((state) => state?.work?.dataWorkDetail);
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
-    const { id: idFromParams } = useParams();
-    const location = useLocation();
-    const { state } = location;
-    // Lấy id từ nhiều nguồn: URL params, location.state, hoặc processWork.id
-    const id = idFromParams || state?.id || processWork?.id;
+    const { id } = useParams();
     const fileInputRef = useRef(null);
 
     const style = makeStyles((theme) => ({
@@ -359,15 +355,9 @@ const UploadFileCustom = (props) => {
                                 processWork?.list_attachment_url
                                     ?.map((i) => i.attachment_id)
                                     ?.indexOf(item.id) !== -1;
-                            // Cho phép xóa file khi:
-                            // 1. Create mode (!id)
-                            // 2. Edit mode nhưng file chưa upload (!isExistUploaded)
-                            // 3. Edit mode và file đã upload (isExistUploaded) - cho phép xóa để gọi API
                             const isShowDelete = !id
                                 ? true
-                                : id && !isExistUploaded
-                                ? true
-                                : id && isExistUploaded && !isDisabled
+                                : id && isDisabled && !isExistUploaded
                                 ? true
                                 : false;
 
@@ -469,14 +459,10 @@ const UploadFileCustom = (props) => {
         //     return newList;
         // });
 
-        const fileToRemove = dataCreateProfile.files[indexToRemove];
         
-        // Chỉ xóa khỏi local state, không gọi API ngay
-        // API xóa sẽ được gọi khi click "Cập nhật"
         const newList = [...dataCreateProfile.files];
-        if (fileToRemove?.preview) {
-            URL.revokeObjectURL(fileToRemove.preview);
-        }
+        const fileToRemove = newList[indexToRemove];
+        URL.revokeObjectURL(fileToRemove.preview);
         newList.splice(indexToRemove, 1);
         handleChangeFilterProfile('files', newList);
 
@@ -559,30 +545,7 @@ const UploadFileCustom = (props) => {
 
             {dataCreateProfile.files?.length > 0 ? (
                 <div className={classes.imageContainer}>
-                    {dataCreateProfile.files?.map((image, index) => {
-                        // Check xem image có phải là File/Blob object không (từ upload) hay là object từ API
-                        const isFileObject = image instanceof File || image instanceof Blob;
-                        const fileName = image?.name || image?.file_name || '';
-                        const fileType = checkTypeFile(fileName);
-                        
-                        // Chỉ tạo object URL cho File objects (từ upload), không phải cho objects từ API
-                        let imageSrc = null;
-                        if (isFileObject) {
-                            try {
-                                imageSrc = URL.createObjectURL(image);
-                            } catch (err) {
-                                console.error('Error creating object URL:', err);
-                                imageSrc = null;
-                            }
-                        }
-                        
-                        // handleShowTypeFile trả về icon, không phải preview image
-                        // Nếu là image file và có imageSrc (từ File object), có thể hiển thị preview
-                        // Nếu không, chỉ hiển thị icon
-                        const isImageFile = ['jpg', 'jpeg', 'png', 'gif'].includes(fileType.toLowerCase());
-                        const displaySrc = (isImageFile && imageSrc) ? imageSrc : handleShowTypeFile(fileType);
-                        
-                        return (
+                    {dataCreateProfile.files?.map((image, index) => (
                         <div key={index} className={classes.imageItem}>
                             <div
                                 style={{
@@ -596,25 +559,19 @@ const UploadFileCustom = (props) => {
                                 }}
                             >
                                 <img
-                                    src={displaySrc}
-                                    alt={fileName}
+                                   src={handleShowTypeFile(checkTypeFile(image?.name), URL.createObjectURL(image))}
+                                   alt={image.name}
                                     className={classes.thumbnail}
-                                    onError={(e) => {
-                                        // Nếu preview image lỗi, fallback về icon
-                                        e.target.src = handleShowTypeFile(fileType);
-                                    }}
                                 />
                             </div>
                             <div className={classes.imageInfo}>
                                 <div style={{ display: 'flex', flexDirection: 'row' }}>
                                     <Typography className={classes.fileName}>
-                                        {image?.name || image?.file_name || ''}
+                                        {image?.name}
                                     </Typography>
-                                    {image?.size && (
-                                        <Typography className={classes.fileSize}>
-                                            {formatFileSize(image.size)}
-                                        </Typography>
-                                    )}
+                                    <Typography className={classes.fileSize}>
+                                        {formatFileSize(image.size)}
+                                    </Typography>
                                 </div>
 
                                 <div className={classes.progressContainer}>
@@ -632,8 +589,7 @@ const UploadFileCustom = (props) => {
                                 <CloseIcon />
                             </IconButton>
                         </div>
-                        );
-                    })}
+                    ))}
                 </div>
             ) : (
                 <></>
