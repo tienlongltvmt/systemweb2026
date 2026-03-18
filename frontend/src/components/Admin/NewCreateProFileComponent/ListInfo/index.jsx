@@ -60,8 +60,6 @@ const ListInfo = (props) => {
     } = props;
     const { t } = useTranslation();
     const { id } = useParams();
-    const location = useLocation();
-    const { state } = location;
     const [tab, setTab] = useState(0);
     const dispatch = useDispatch();
     const classes = useStyles();
@@ -323,7 +321,7 @@ const ListInfo = (props) => {
     const isCreateHaveFund = !id && isFund;
     const isHaveInfoMationTable =
         dataCreateProfile?.budget_lines?.length > 0 && isFund ? true : false;
-
+    const location = useLocation();
     const isTypeCms = id && processWork && processWork?.type?.code === 'cms';
     const isNotTypeCms = id && processWork?.type?.code !== 'cms';
     const isNewPage = !id && location.pathname === PATH_ROUTE.newCreateProfile;
@@ -532,26 +530,6 @@ const ListInfo = (props) => {
     }
     
     // Khi edit mode, chỉ cho phép edit ở tab "Nội dung" và "Tệp đính kèm"
-    // Các tab khác sẽ bị disabled
-    const isEditMode = id || state?.id;
-    const getIsDisabledForTab = (tabIndex) => {
-        if (!isEditMode) {
-            // Không phải edit mode, dùng isDisabled gốc
-            return isDisabled;
-        }
-        
-        // Edit mode: check tab hiện tại có phải "Nội dung" hoặc "Tệp đính kèm" không
-        const currentTabName = listTaskRender[tabIndex];
-        const editableTabs = ['noi_dung', 'file_dinh_kem'];
-        
-        if (currentTabName && editableTabs.includes(currentTabName)) {
-            // Tab "Nội dung" hoặc "Tệp đính kèm": cho phép edit (dùng isDisabled gốc)
-            return isDisabled;
-        } else {
-            // Các tab khác: luôn disabled
-            return true;
-        }
-    };
     useEffect(() => {
         if (processWork?.last_approval_request) {
             setTab(0);
@@ -624,7 +602,6 @@ const ListInfo = (props) => {
             </nav>
             <div style={{ display: isShowContent }}>
                 <Content
-                    key={`content-${id || 'create'}-${location.pathname}`}
                     typePage={typePage}
                     control={control}
                     errors={errors}
@@ -656,7 +633,7 @@ const ListInfo = (props) => {
             } */}
             <div style={{ display: isShowTree }}>
                 <TreeBusiness
-                    isDisabled={getIsDisabledForTab(tab)}
+                    isDisabled={isDisabled}
                     listSubTaskSort={list}
                     handleActionsWork={handleActionsWork}
                     handleActionsWorkAprroved={handleActionsWorkAprroved}
@@ -667,7 +644,7 @@ const ListInfo = (props) => {
             </div>
             <div style={{ display: isShowAction }}>
                 <ActionComponent
-                    isDisabled={getIsDisabledForTab(tab)}
+                    isDisabled={isDisabled}
                     subTaskWork={processWork?.subtask}
                     listSubTaskSort={list}
                     handleChangeCreateSubtask={handleChangeCreateSubtask}
@@ -721,7 +698,7 @@ const ListInfo = (props) => {
                     display: isShowAddInfo,
                 }}
             >
-                <AddInfo isDisabled={getIsDisabledForTab(tab)} control={control} setValue={setValue} />{' '}
+                <AddInfo isDisabled={isDisabled} control={control} setValue={setValue} />{' '}
             </div>
             <div
                 style={{
@@ -752,7 +729,6 @@ const ListInfo = (props) => {
                     control={control}
                     handleGetData={getListIdsReturn}
                     setValue={setValue}
-                    isDisabled={getIsDisabledForTab(tab)}
                     style={{ marginBottom: '150px' }}
                 />
             </div>

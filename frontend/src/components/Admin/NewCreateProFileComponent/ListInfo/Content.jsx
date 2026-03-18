@@ -119,7 +119,7 @@ const Content = React.memo((props) => {
                                 defaultValue={
                                     typePage === 'schedule'
                                         ? dataDetail?.description || ''
-                                        : (id ? (processWork?.request_text || getValues('request_text') || '') : (getValues('request_text') || ''))
+                                        : processWork?.request_text || getValues('request_text') || ''
                                 }
                                 disabled={!!id}
                                 maxLength={35000}
