@@ -30,7 +30,7 @@ export default makeStyles(() => ({
       width: "100%",
       maxWidth: "100%",
       background: "transparent",
-      fontSize: 14,
+      fontSize: 16,
       color: "#151515",
     },
 
@@ -65,13 +65,13 @@ export default makeStyles(() => ({
       borderBottomRightRadius: 16,
       background: colors.white,
       zIndex: 1,
-      fontSize: 14,
+      fontSize: 16,
       color: "#151515",
       overflow: "auto !important",
       maxWidth: "100%",
       // SunEditor uses .se-wrapper-inner for the editable area
       "& .se-wrapper-inner": {
-        fontSize: 14,
+        fontSize: 16,
         color: "#151515",
         maxWidth: "100%",
         whiteSpace: "pre-wrap !important",
@@ -109,7 +109,7 @@ export default makeStyles(() => ({
         },
       },
       "&[contenteditable='true']": {
-        fontSize: 14,
+        fontSize: 16,
         color: "#151515",
         maxWidth: "100%",
         wordBreak: "break-word !important",
