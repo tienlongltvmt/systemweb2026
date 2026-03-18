@@ -142,6 +142,7 @@ const FilterJobLookup = props => {
 
     const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions, isKpiRequests));
     const [allCategoryIds, setAllCategoryIds] = useState([]); // Lưu tất cả category IDs mặc định
+    const shouldTriggerSearchRef = useRef(false); // Flag để trigger search sau khi state thay đổi
 
     // Bind statusList từ Summary khi redirect
     useEffect(() => {
@@ -295,6 +296,12 @@ const FilterJobLookup = props => {
         }
 
         setFilterCondition(condition);
+        
+        // Nếu flag được set, chỉ reset flag, không gọi handSearch ở đây
+        // Component cha sẽ tự động gọi search khi filterCondition.status thay đổi
+        if (shouldTriggerSearchRef.current) {
+            shouldTriggerSearchRef.current = false;
+        }
     }, [filters, isKpiRequests, allCategoryIds]);
 
     useEffect(() => {
@@ -699,7 +706,12 @@ const FilterJobLookup = props => {
                                 <CheckListField
                                     options={dataOptionsState}
                                     value={filters.state}
-                                    onApply={(vals) => updateFilter('state', vals)}
+                                    onApply={(vals) => {
+                                        // Set flag để trigger search sau khi filterCondition được cập nhật
+                                        shouldTriggerSearchRef.current = true;
+                                        // Cập nhật filters state - useEffect sẽ tự động cập nhật filterCondition và gọi handSearch
+                                        updateFilter('state', vals);
+                                    }}
                                     hasSelectAll={true}
                                     isLoading={false}
                                     label={t('trang_thai')}
