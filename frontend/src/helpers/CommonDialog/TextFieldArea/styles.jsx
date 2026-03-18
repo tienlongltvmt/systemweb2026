@@ -19,7 +19,7 @@ export default makeStyles((theme) => ({
         borderRadius: 5,
         color: colors.systemBlack,
         fontFamily: 'inherit',
-        fontSize: 14,
+        fontSize: 16,
         '& textarea:forcus': {
             minHeight: 38,
             color: 'inherit',
@@ -35,7 +35,7 @@ export default makeStyles((theme) => ({
         border: '1px solid',
         borderRadius: 5,
         backgroundColor: colors.white,
-        fontSize: 14,
+        fontSize: 16,
         fontFamily: 'inherit',
         fontFamily: 'inherit',
         '& textarea:forcus': {
@@ -51,7 +51,7 @@ export default makeStyles((theme) => ({
         borderColor: colors.borderGray,
         backgroundColor: colors.smokeWhite,
         borderRadius: 5,
-        fontSize: 14,
+        fontSize: 16,
         color: 'inherit',
         fontFamily: 'inherit',
         '& textarea:forcus': {
