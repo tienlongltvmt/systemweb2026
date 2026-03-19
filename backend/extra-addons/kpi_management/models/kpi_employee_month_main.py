@@ -274,7 +274,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 period_vals = []
                 for period in period_ids:
                     if period.get('report_period_id', False):
-                        period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'assign_amount': period.get('amount', 0), 'is_kpi_assigned': period.get('is_kpi_assigned', False)}))
+                        period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'assign_amount': period.get('assign_amount', period.get('amount', 0)), 'is_kpi_assigned': period.get('is_kpi_assigned', False)}))
                 if period_vals:
                     item_update_val['period_report_ids'] = period_vals
                 
@@ -369,22 +369,21 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'không thể xác nhận phân bổ chỉ tiêu cá nhân')
 
         # Validation 2: Bảng giao đơn vị bị Huỷ/Từ chối
-        # Yêu cầu: Popup hỏi xoá
-        if self.kpi_assign_id:
-            if self.kpi_assign_id.state == 'cancel':
-                return {
-                    'success': False,
-                    'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                    'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị hủy, bạn có muốn xoá bảng phân bổ không?',
-                    'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
-                }
-            if self.kpi_assign_id.state == 'refuse':
-                return {
-                    'success': False,
-                    'warning_code': 'CONFIRM_REFUSED_DELETE',
-                    'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị từ chối, bạn có muốn xoá bảng phân bổ không?',
-                    'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
-                }
+        # Yêu cầu: Popup hỏi xoá (FE chỉ xử lý CONFIRM_CANCELLED_DELETE cho cả 2 case)
+        if self.kpi_assign_id and self.kpi_assign_id.state in ('cancel', 'refuse'):
+            assign_state = self.kpi_assign_id.state
+            message = (
+                'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị hủy, bạn có muốn xoá bảng phân bổ không?'
+                if assign_state == 'cancel'
+                else 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị từ chối, bạn có muốn xoá bảng phân bổ không?'
+            )
+            return {
+                'success': False,
+                'warning_code': 'CONFIRM_CANCELLED_DELETE',
+                'assign_state': assign_state,  # để BE biết state thực tế nếu cần
+                'message': message,
+                'action_required': 'force_delete'
+            }
 
         # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản (Inactive nhưng có bản Active mới hơn)
         # Yêu cầu: Popup hỏi cập nhật
