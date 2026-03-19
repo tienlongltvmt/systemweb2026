@@ -16,6 +16,7 @@ class HomeScreen(http.Controller):
         json_value = request.jsonrequest.copy()
         header_token = request.httprequest.headers.get('authorization')
         request_id = json_value.get('request_id', False)
+        template_id = json_value.get('template_id', False)
         for_bidding_request = json_value.get('for_bidding_request', False)
         try:
             token = header_token.replace('Bearer ', '')
@@ -39,9 +40,12 @@ class HomeScreen(http.Controller):
                 'STATUS_CODE': '04'
             }
         try:
-            request_request = request.env['request.request'].search([('id', '=', request_id)])
-            request_request.check_detail_request_security()
-            return_data = request.env['request.request'].clone_request(request_id, user, for_bidding_request=for_bidding_request)
+            if request_id:
+                request_request = request.env['request.request'].search([('id', '=', request_id)])
+                request_request.check_detail_request_security()
+                return_data = request.env['request.request'].clone_request(request_id, user, for_bidding_request=for_bidding_request)
+            else:
+                return_data = request.env['request.template'].clone_request(template_id, user, for_bidding_request=for_bidding_request)
             return return_data
         except Exception as e:
             request.env.cr.rollback()
