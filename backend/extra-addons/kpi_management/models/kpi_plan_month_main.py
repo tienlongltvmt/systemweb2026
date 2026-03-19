@@ -286,7 +286,7 @@ class KpiPlanMonthMain(models.Model):
             if self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
                 division_department = self.department_id.get_org_level_3(self.department_id)
                 lastest_objective = self.env['kpi.objective.year.month.main'].search(
-                    [('kpi_objective_year_main_id.state', 'in', ['active']),
+                    [('kpi_objective_year_main_id.state', '=', 'active'),
                      ('monthly_period_id', '=', self.monthly_period_id.id),
                      ('kpi_objective_year_main_id.department_id', '=', division_department.id)],
                     limit=1, order='create_date DESC')
