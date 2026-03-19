@@ -42,7 +42,7 @@ class KPIEmployeeMonthItem(models.Model):
     @api.model
     def create(self, vals):
         res = super(KPIEmployeeMonthItem, self).create(vals)
-        if res.kpi_assign_month_item_id.period_report_ids:
+        if res.kpi_assign_month_item_id.period_report_ids and not res.period_report_ids:
             update_vals = []
             for period in res.kpi_assign_month_item_id.period_report_ids:
                 assign_amount = 0
