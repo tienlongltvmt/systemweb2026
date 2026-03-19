@@ -199,7 +199,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         items_data = []
         items = data.get('items', [])
         for item in items:
-            period_ids = item.get('employee_period_ids', [])
+            period_ids = item.get('period_ids', [])
             period_vals = []
             for period in period_ids:
                 if period.get('report_period_id', False):
@@ -267,7 +267,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 period_ids = item_val.get('period_ids', [])
                 for period in period_ids:
                     if period.get('id', False):
-                        period_update_vals.append({'id': period.get('id', False), 'assign_amount': period.get('assign_amount', False)})
+                        period_update_vals.append({'id': period.get('id', False), 'assign_amount': period.get('assign_amount', False), 'is_kpi_assigned': period.get('is_kpi_assigned', False)})
             else:
                 # Create new item
                 period_ids = item_val.get('period_ids', [])
