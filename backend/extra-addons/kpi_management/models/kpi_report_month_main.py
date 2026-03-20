@@ -798,7 +798,7 @@ class KPIReportMonthMain(models.Model):
             report_period_id)
         for item in assign_employee_items:
             if item.kpi_id:
-                period_item = item.period_report_ids.filtered(lambda p: p.report_period_id.id == report_period_id.id)
+                period_item = item.period_report_ids.filtered(lambda p: p.report_period_id.id == report_period_id)
                 if item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
                     kpi_unit_data[item.kpi_id.kpi_unit_id.id] = {
                         'id': item.kpi_id.kpi_unit_id.id,
