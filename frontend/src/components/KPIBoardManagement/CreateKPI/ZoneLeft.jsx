@@ -340,20 +340,9 @@ const ZoneLeft = forwardRef((props, ref) => {
 
                         const isQualitative = (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative');
 
-                        if (isQualitative) {
-                            const allMatch = periods.every((p) => {
-                                const amt = p && p.amount !== undefined && p.amount !== null ? Number(p.amount) : 0;
-                                return !Number.isNaN(amt) && amt === numericValue;
-                            });
-                            if (!allMatch) {
-                                isPeriodValid = false;
-                                setError(fieldPath, {
-                                    type: 'period_mismatch',
-                                    message: 'Giá trị và tổng giá trị giao không giống nhau',
-                                });
-                            }
-                            return;
-                        }
+                        // KPI định tính: không validate so sánh value với tổng giao các tuần.
+                        // Luồng "popup tuần" sẽ tự set period.amount = value để đảm bảo dữ liệu khi submit.
+                        if (isQualitative) return;
 
                         const sumPeriods = periods.reduce((sum, p) => {
                             const amt = p && p.amount !== undefined && p.amount !== null ? Number(p.amount) : 0;

@@ -343,16 +343,32 @@ export default function TargetAllocation() {
             // Lấy unique employees từ items
             const employeeMap = new Map();
             items.forEach((item) => {
-                if (item.employee_id && !employeeMap.has(item.employee_id.id)) {
-                    employeeMap.set(item.employee_id.id, {
-                        id: item.employee_id.id,
-                        name: item.employee_id.name || '',
-                        code: item.employee_id.code || '',
-                        work_email: item.employee_id.work_email || '',
-                        is_manager: item.is_manager_kpi || false,
-                        is_manager_role: item.employee_id.is_manager || false,
-                        position: item.employee_id.position || {},
+                const employeeId = item?.employee_id?.id ?? item?.employee_id;
+                if (employeeId == null) return;
+
+                const rawEmp = item?.employee_id;
+                if (!employeeMap.has(employeeId)) {
+                    employeeMap.set(employeeId, {
+                        id: employeeId,
+                        name: rawEmp?.name || '',
+                        code: rawEmp?.code || '',
+                        work_email: rawEmp?.work_email || '',
+                        is_manager: Boolean(item?.is_manager_kpi) || false,
+                        is_manager_role: Boolean(rawEmp?.is_manager) || false,
+                        position: rawEmp?.position || {},
                     });
+                } else {
+                    const existing = employeeMap.get(employeeId);
+                    // OR qua tất cả items để đảm bảo flag manager đúng
+                    existing.is_manager = existing.is_manager || Boolean(item?.is_manager_kpi);
+                    existing.is_manager_role =
+                        existing.is_manager_role || Boolean(rawEmp?.is_manager);
+
+                    // Update lại thông tin nếu lần gặp trước thiếu
+                    existing.name = existing.name || rawEmp?.name || '';
+                    existing.code = existing.code || rawEmp?.code || '';
+                    existing.work_email = existing.work_email || rawEmp?.work_email || '';
+                    existing.position = existing.position || rawEmp?.position || {};
                 }
             });
             const employees = Array.from(employeeMap.values());
