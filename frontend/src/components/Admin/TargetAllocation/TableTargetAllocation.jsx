@@ -939,6 +939,68 @@ const TableTargetAllocation = forwardRef(
                 rowData.amount = item?.kpi_id?.amount;
 
                 rows.push(rowData);
+
+                // Nếu KPI có period_ids, thêm các dòng "tuần" vào PopupOverview
+                if (hasPeriods) {
+                    periods.forEach((period) => {
+                        const periodId = period?.id;
+                        const periodTarget = period?.amount ?? 0;
+                        const periodTargetValueNum = parseValue(periodTarget);
+                        const isZeroValuePeriod = periodTargetValueNum === 0;
+
+                        let totalAssignedForPeriod = 0;
+                        const periodRowData = {
+                            id: `kpi_${itemKey}_p${periodId}`,
+                            kpiName: period?.description ?? '',
+                        };
+
+                        employees?.forEach((emp) => {
+                            const empId = emp?.id ?? emp?.code;
+                            const isDisabledField = Boolean(emp?.is_manager);
+
+                            const fieldName = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                periodId,
+                                empId
+                            );
+
+                            const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+
+                            // Với manager ở chế độ read-only, formValues có thể không có giá trị.
+                            // Vì vậy, lấy trực tiếp theo hàm getManagerTargetValue để hiển thị đúng.
+                            const numericAmount = isDisabledField
+                                ? getManagerTargetValue(item, periodId)
+                                : parseValue(allFormValues?.[fieldName]);
+
+                            if (isZeroValuePeriod || isQualitative) {
+                                periodRowData[`emp_${empId}`] = isKpiAssigned;
+                                if (isKpiAssigned && !isDisabledField) {
+                                    totalAssignedForPeriod += 1;
+                                }
+                            } else {
+                                const v = Number.isFinite(numericAmount) ? numericAmount : 0;
+                                periodRowData[`emp_${empId}`] = v;
+                                if (!isDisabledField) {
+                                    totalAssignedForPeriod += v;
+                                }
+                            }
+                        });
+
+                        if ((isZeroValuePeriod || isQualitative) && totalAssignedForPeriod === 0) {
+                            periodRowData.total = '';
+                        } else {
+                            periodRowData.total = totalAssignedForPeriod;
+                        }
+
+                        periodRowData.targetValue = periodTarget;
+                        periodRowData.kpiType = item?.kpi_id?.kpi_type;
+                        periodRowData.amount = period?.amount ?? item?.kpi_id?.amount ?? item?.amount;
+
+                        rows.push(periodRowData);
+                    });
+                }
             });
         });
 
