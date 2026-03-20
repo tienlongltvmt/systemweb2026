@@ -433,6 +433,23 @@ export default function CreateKPI() {
                         if (formItem.value !== undefined) {
                             updatedKpi.value = formItem.value;
                             updatedKpi.amount = formItem.value;
+
+                            // KPI định tính: tự động đẩy giá trị value vào tất cả period_ids.amount
+                            // để khi bấm Lưu/Trình hiệu lực dữ liệu tuần đã khớp.
+                            const isQualitativeKpi =
+                                updatedKpi?.kpi_id?.type === 'qualitative' ||
+                                updatedKpi?.kpi_id?.kpi_type === 'qualitative' ||
+                                updatedKpi?.type === 'Định tính' ||
+                                updatedKpi?.type === 'qualitative';
+                            if (isQualitativeKpi && Array.isArray(updatedKpi?.period_ids)) {
+                                const vNum = Number(formItem.value);
+                                if (!Number.isNaN(vNum)) {
+                                    updatedKpi.period_ids = updatedKpi.period_ids.map((p) => ({
+                                        ...p,
+                                        amount: vNum,
+                                    }));
+                                }
+                            }
                         }
                         return updatedKpi;
                     }),
@@ -587,6 +604,7 @@ export default function CreateKPI() {
         const itemIdMap = new Map();
         const assignAmountMap = new Map();
         const periodMap = new Map();
+        const qualitativeMap = new Map(); // key -> true nếu KPI định tính
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
@@ -600,6 +618,12 @@ export default function CreateKPI() {
                             }
                             if (Array.isArray(k?.period_ids)) {
                                 periodMap.set(key, k.period_ids);
+                            }
+
+                            const kpiType = k?.kpi_id?.type ?? k?.kpi_id?.kpi_type ?? k?.type;
+                            const isQualitative = kpiType === 'qualitative' || kpiType === 'Định tính';
+                            if (isQualitative) {
+                                qualitativeMap.set(key, true);
                             }
                     });
                 });
@@ -631,6 +655,19 @@ export default function CreateKPI() {
                   const existingPeriods = periodMap.get(key);
                   if (existingPeriods) {
                       item.period_ids = existingPeriods;
+                  }
+
+                  // KPI định tính: period_ids[].amount phải = amount của KPI
+                  if (
+                      qualitativeMap.get(key) &&
+                      Array.isArray(item.period_ids) &&
+                      item.amount !== undefined &&
+                      item.amount !== null
+                  ) {
+                      item.period_ids = item.period_ids.map((p) => ({
+                          ...p,
+                          amount: item.amount,
+                      }));
                   }
                   return item;
               })
@@ -783,6 +820,7 @@ export default function CreateKPI() {
         const itemIdMap = new Map();
         const assignAmountMap = new Map();
         const periodMap = new Map();
+        const qualitativeMap = new Map(); // key -> true nếu KPI định tính
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
@@ -796,6 +834,12 @@ export default function CreateKPI() {
                         }
                         if (Array.isArray(k?.period_ids)) {
                             periodMap.set(key, k.period_ids);
+                        }
+
+                        const kpiType = k?.kpi_id?.type ?? k?.kpi_id?.kpi_type ?? k?.type;
+                        const isQualitative = kpiType === 'qualitative' || kpiType === 'Định tính';
+                        if (isQualitative) {
+                            qualitativeMap.set(key, true);
                         }
                     });
                 });
@@ -826,6 +870,19 @@ export default function CreateKPI() {
                   const existingPeriods = periodMap.get(key);
                   if (existingPeriods) {
                       item.period_ids = existingPeriods;
+                  }
+
+                  // KPI định tính: period_ids[].amount phải = amount của KPI
+                  if (
+                      qualitativeMap.get(key) &&
+                      Array.isArray(item.period_ids) &&
+                      item.amount !== undefined &&
+                      item.amount !== null
+                  ) {
+                      item.period_ids = item.period_ids.map((p) => ({
+                          ...p,
+                          amount: item.amount,
+                      }));
                   }
                   return item;
               })
