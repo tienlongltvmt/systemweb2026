@@ -451,8 +451,9 @@ const TableTargetAllocation = forwardRef(
                 // Sử dụng employees gốc để collect data (không filter)
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const isManager = Boolean(emp?.is_manager);
-                    const isManagerFromStart = Boolean(emp?.is_manager); // Manager từ đầu (từ API)
+                    // Manager dựa trên role hiện tại (radio trong footer), thay vì chỉ dựa vào API `emp.is_manager`
+                    const isManagerNow = Boolean(employeeRoleMap.get(empId)?.is_manager_kpi);
+                    const isManagerFromStart = Boolean(emp?.is_manager); // Manager theo API ban đầu (chỉ dùng cho một số logic hiển thị)
 
                     if (hasPeriods) {
                         // KPI có period_ids: một item mỗi period
@@ -482,7 +483,7 @@ const TableTargetAllocation = forwardRef(
                                 itemData.item_id = existingItemId;
                             }
 
-                            if (isManager) {
+                            if (isManagerNow) {
                                 itemData.assign_amount = getManagerTargetValue(item, periodId);
                             } else {
                                 itemData.assign_amount = (
@@ -499,7 +500,7 @@ const TableTargetAllocation = forwardRef(
                                 itemData.job_standard = employeeRole.job_standard;
                                 itemData.is_manager_kpi = employeeRole.is_manager_kpi;
                                 itemData.is_employee_kpi = employeeRole.is_employee_kpi;
-                                itemData.is_kpi_assigned = isManagerFromStart ? true : isKpiAssigned;
+                                itemData.is_kpi_assigned = isManagerNow ? true : isKpiAssigned;
                             } else {
                                 itemData.is_kpi_assigned = isKpiAssigned;
                             }
@@ -529,7 +530,7 @@ const TableTargetAllocation = forwardRef(
                             itemData.item_id = existingItemId;
                         }
 
-                        if (isManager) {
+                        if (isManagerNow) {
                             itemData.assign_amount = getManagerTargetValue(item);
                         } else {
                             itemData.assign_amount = (
@@ -546,7 +547,7 @@ const TableTargetAllocation = forwardRef(
                             itemData.job_standard = employeeRole.job_standard;
                             itemData.is_manager_kpi = employeeRole.is_manager_kpi;
                             itemData.is_employee_kpi = employeeRole.is_employee_kpi;
-                            itemData.is_kpi_assigned = isManagerFromStart ? true : isKpiAssigned;
+                            itemData.is_kpi_assigned = isManagerNow ? true : isKpiAssigned;
                         } else {
                             itemData.is_kpi_assigned = isKpiAssigned;
                         }
@@ -1016,7 +1017,7 @@ const TableTargetAllocation = forwardRef(
                 const totalFromEmployees =
                     employees?.reduce((sum, emp, empIndex) => {
                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                        if (Boolean(emp?.is_manager)) return sum;
+                        if (emp?.is_manager) return sum;
                         let numeric = 0;
                         if (hasPeriods) {
                             periods.forEach((p) => {
@@ -1502,7 +1503,7 @@ const TableTargetAllocation = forwardRef(
                                                 const calcTotalFromNonManagers = (periodId) => {
                                                     return employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        if (Boolean(emp?.is_manager)) return sum;
+                                                        if (emp?.is_manager) return sum;
                                                         const fname = getAmountFieldName(groupKey, itemKey, periodId, empId);
                                                         const raw = formValues?.[fname] ?? 0;
                                                         const num = raw === '' || raw === null || raw === undefined ? 0 : Number(raw);
@@ -1514,11 +1515,11 @@ const TableTargetAllocation = forwardRef(
                                                     ? periods.reduce((s, p) => s + calcTotalFromNonManagers(p?.id), 0)
                                                     : calcTotalFromNonManagers(null);
 
-                                                const hasNonManagers = employees?.some(emp => !Boolean(emp?.is_manager));
+                                                const hasNonManagers = employees?.some(emp => !emp?.is_manager);
                                                 const allNonManagersHaveZeroAmount = hasNonManagers && totalFromNonManagers === 0;
                                                 const totalFromManagers = employees?.reduce((sum, emp) => {
                                                     const empId = emp?.id ?? emp?.code;
-                                                    if (!Boolean(emp?.is_manager)) return sum;
+                                                    if (!emp?.is_manager) return sum;
                                                     const addForPeriods = (pid) => {
                                                         const fname = getAmountFieldName(groupKey, itemKey, pid, empId);
                                                         const raw = formValues?.[fname] ?? 0;
@@ -1616,7 +1617,27 @@ const TableTargetAllocation = forwardRef(
                                                                         </TableCell>
                                                                         <TableCell className='ta-td-cell'>
                                                                             {item?.kpi_id?.kpi_type !== 'qualitative' && (
-                                                                                <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{periodTotal}</TypographySystem>
+                                                                                <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
+                                                                                    <TypographySystem
+                                                                                        variant='label'
+                                                                                        tag='p'
+                                                                                        style={{ textAlign: 'center' }}
+                                                                                    >
+                                                                                        {periodTotal}
+                                                                                    </TypographySystem>
+                                                                                    {shouldShowWarning(period?.amount, periodTotal, item?.kpi_id?.kpi_type) && (
+                                                                                        <Box
+                                                                                            title={getWarningMessage(period?.amount, periodTotal, item?.kpi_id?.kpi_type)}
+                                                                                            style={{ transform: 'translateY(3px)', cursor: 'pointer' }}
+                                                                                        >
+                                                                                            <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                                                <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5' />
+                                                                                                <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round' />
+                                                                                                <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000' />
+                                                                                            </svg>
+                                                                                        </Box>
+                                                                                    )}
+                                                                                </Box>
                                                                             )}
                                                                         </TableCell>
                                                                     </TableRow>
@@ -1927,8 +1948,10 @@ const TableTargetAllocation = forwardRef(
                                                                 <TableRow key={`r-${groupKey}-${itemKey}-parent`}>
                                                                     {filteredEmployees?.map((emp, empIdx) => {
                                                                         const empId = emp?.id ?? emp?.code ?? empIdx;
-                                                                        const isManager = Boolean(emp?.is_manager);
-                                                                        const totalForEmp = Boolean(emp?.is_manager)
+                                                                        const roleFieldName = `employee_role_${empId}`;
+                                                                        const roleValue = formValues?.[roleFieldName];
+                                                                        const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                        const totalForEmp = isManager
                                                                             ? getManagerTargetValue(item)
                                                                             : periods.reduce((s, p) => {
                                                                                 const fn = getAmountFieldName(groupKey, itemKey, p?.id, empId);
@@ -1961,7 +1984,9 @@ const TableTargetAllocation = forwardRef(
                                                                                         empId
                                                                                     );
                                                                                     const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
-                                                                                    const isManager = Boolean(emp?.is_manager);
+                                                                                    const roleFieldName = `employee_role_${empId}`;
+                                                                                    const roleValue = formValues?.[roleFieldName];
+                                                                                    const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
                                                                                     const isManagerFromStart = Boolean(emp?.is_manager);
                                                                                     const isKpiInputDisabled = isDisabled || isManager;
                                                                                     const currentValue = formValues[fieldName];
@@ -2010,8 +2035,10 @@ const TableTargetAllocation = forwardRef(
                                                                     const renderCell = (periodId, isReadonlyTotal) => {
                                                                         return filteredEmployees?.map((emp, empIdx) => {
                                                                             const empId = emp?.id ?? emp?.code ?? empIdx;
-                                                                            const isManager = Boolean(emp?.is_manager);
-                                                                            const totalForEmp = Boolean(emp?.is_manager)
+                                                                            const roleFieldName = `employee_role_${empId}`;
+                                                                            const roleValue = formValues?.[roleFieldName];
+                                                                            const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                            const totalForEmp = isManager
                                                                                 ? getManagerTargetValue(item)
                                                                                 : periods.reduce((s, p) => {
                                                                                     const fn = getAmountFieldName(groupKey, itemKey, p?.id, empId);
@@ -2049,8 +2076,10 @@ const TableTargetAllocation = forwardRef(
                                                                     empId
                                                                 );
                                                                 const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
-                                                                const isManager = Boolean(emp?.is_manager);
-                                                                const isManagerFromStart = Boolean(emp?.is_manager);
+                                                                const roleFieldName = `employee_role_${empId}`;
+                                                                const roleValue = formValues?.[roleFieldName];
+                                                                const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                const isManagerFromStart = isManager;
                                                                 const isKpiInputDisabled = isDisabled || isManager;
 
                                                                 const currentValue = formValues[fieldName];
