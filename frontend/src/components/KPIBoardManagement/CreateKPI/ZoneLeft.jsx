@@ -88,21 +88,18 @@ const createValidationSchema = (objectivesData) => {
                 const isQualitative = typeKpi === 'qualitative';
                 const uniqueKey = `${child.id}_${kpiId}`; // Unique key cho validation
 
-                const valueField = isQualitative
-                    ? optionalNumberField.test('value-non-negative', '', function (value) {
+                // KPI định tính: bắt buộc phải có giá trị (cho phép bằng 0), giống KPI Thuận/Nghịch
+                const valueField = (isQualitative ? requiredNumberField : requiredNumberField).test(
+                    'value-non-negative',
+                    '',
+                    function (value) {
                         if (value === null || value === undefined) return true;
                         if (value < 0) {
                             return this.createError({ message: '', type: 'min' });
                         }
                         return true;
-                    })
-                    : requiredNumberField.test('value-non-negative', '', function (value) {
-                        if (value === null || value === undefined) return true;
-                        if (value < 0) {
-                            return this.createError({ message: '', type: 'min' });
-                        }
-                        return true;
-                    });
+                    }
+                );
 
                 // Tạo schema cho kpi_data[uniqueKey] object
                 if (!requestsSchemaFields[uniqueKey]) {
