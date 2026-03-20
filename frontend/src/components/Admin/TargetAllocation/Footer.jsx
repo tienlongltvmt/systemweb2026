@@ -64,6 +64,159 @@ export default function Footer({
     const recordState = employeeAssignDetail?.state || '';
     const isReadOnlyState = recordState === 'active' || recordState === 'cancel' || recordState === 'inactive';
 
+    const normalizeId = (value) => {
+        if (value != null && typeof value === 'object') {
+            return value.id ?? null;
+        }
+
+        return value ?? null;
+    };
+
+    const extractEmployeeRoles = (rawItems = []) => {
+        const employeeRoleMap = new Map();
+
+        rawItems.forEach((item) => {
+            const empId = normalizeId(item?.employee_id);
+            if (!empId || employeeRoleMap.has(empId)) return;
+
+            employeeRoleMap.set(empId, {
+                employee_id: empId,
+                is_employee_kpi: !!item?.is_employee_kpi,
+                is_manager_kpi: !!item?.is_manager_kpi,
+                job_standard: Number(item?.job_standard) || 0,
+            });
+        });
+
+        return Array.from(employeeRoleMap.values());
+    };
+
+    const buildSubmissionItems = (rawItems = []) => {
+        const groupedKpiItems = new Map();
+
+        rawItems.forEach((item) => {
+            const empId = normalizeId(item?.employee_id);
+            const kpiId = normalizeId(item?.kpi_id);
+            const objectiveMonthItemId = normalizeId(item?.objective_month_item_id);
+
+            if (!empId || !kpiId || !objectiveMonthItemId) return;
+
+            const groupKey = `${kpiId}_${objectiveMonthItemId}_${empId}`;
+            const reportPeriodId = normalizeId(item?.report_period_id);
+            const hasPeriods = reportPeriodId != null;
+            const existingGroup = groupedKpiItems.get(groupKey);
+
+            if (!hasPeriods) {
+                if (Array.isArray(existingGroup?.period_ids) && existingGroup.period_ids.length > 0) {
+                    return;
+                }
+
+                const {
+                    job_standard,
+                    is_manager_kpi,
+                    is_employee_kpi,
+                    report_period_id: _rpFlat,
+                    item_id: flatRawItemId,
+                    ...rest
+                } = item;
+                const flatItemId = normalizeId(flatRawItemId);
+                groupedKpiItems.set(groupKey, {
+                    ...rest,
+                    kpi_id: kpiId,
+                    objective_month_item_id: objectiveMonthItemId,
+                    employee_id: empId,
+                    assign_amount: Number(rest?.assign_amount) || 0,
+                    is_kpi_assigned: !!rest?.is_kpi_assigned,
+                    ...(flatItemId ? { item_id: flatItemId } : {}),
+                });
+                return;
+            }
+
+            const normalizedLineItemId = normalizeId(item?.item_id);
+
+            const nextGroup = Array.isArray(existingGroup?.period_ids)
+                ? existingGroup
+                : {
+                ...(normalizedLineItemId ? { item_id: normalizedLineItemId } : {}),
+                kpi_id: kpiId,
+                objective_month_item_id: objectiveMonthItemId,
+                employee_id: empId,
+                assign_amount: 0,
+                is_kpi_assigned: false,
+                period_ids: [],
+            };
+
+            if (!nextGroup.item_id && normalizedLineItemId) {
+                nextGroup.item_id = normalizedLineItemId;
+            }
+
+            nextGroup.period_ids.push({
+                ...(normalizedLineItemId ? { item_id: normalizedLineItemId } : {}),
+                report_period_id: reportPeriodId,
+                assign_amount: Number(item?.assign_amount) || 0,
+                is_kpi_assigned: !!item?.is_kpi_assigned,
+            });
+
+            nextGroup.assign_amount = nextGroup.period_ids.reduce(
+                (sum, period) => sum + (Number(period?.assign_amount) || 0),
+                0
+            );
+            nextGroup.is_kpi_assigned = nextGroup.period_ids.some(
+                (period) => !!period?.is_kpi_assigned
+            );
+
+            groupedKpiItems.set(groupKey, nextGroup);
+        });
+
+        return Array.from(groupedKpiItems.values());
+    };
+
+    const buildMergedItems = (rawItems = []) => {
+        const employeeRoles = extractEmployeeRoles(rawItems);
+        const kpiItems = buildSubmissionItems(rawItems);
+        return [...kpiItems, ...employeeRoles];
+    };
+
+    const buildUpdateData = (items = []) => {
+        const monthlyPeriodId = normalizeId(employeeAssignDetail?.monthly_period_id);
+        const departmentId = normalizeId(employeeAssignDetail?.department_id);
+        const kpiAssignId = normalizeId(employeeAssignDetail?.kpi_assign_id)
+            || normalizeId(employeeAssignDetail?.kpi_assign_data?.id);
+        const oldVersionId = normalizeId(employeeAssignDetail?.old_version_id);
+        const normalizedItems = items.map((item) => {
+            if (!Array.isArray(item?.period_ids)) {
+                return item;
+            }
+
+            return {
+                ...item,
+                period_ids: item.period_ids.map((period) => {
+                    const { report_period_id, ...restPeriod } = period;
+
+                    return {
+                        ...restPeriod,
+                        id: normalizeId(report_period_id),
+                    };
+                }),
+            };
+        });
+
+        const updateData = {
+            code: employeeAssignDetail?.code || '',
+            name: employeeAssignDetail?.name || '',
+            version: employeeAssignDetail?.version || '',
+            monthly_period_id: monthlyPeriodId ? Number(monthlyPeriodId) : null,
+            kpi_assign_id: kpiAssignId ? Number(kpiAssignId) : null,
+            department_id: departmentId ? Number(departmentId) : null,
+            items: normalizedItems,
+        };
+
+        if (oldVersionId) {
+            updateData.old_version_id = Number(oldVersionId);
+        }
+
+        return updateData;
+    };
+
     const handleCancel = () => {
         setPendingConfirmId(null);
         if (history) {
@@ -310,36 +463,16 @@ export default function Footer({
 
         const formData = tableRef.current.collectFormData();
         const rawItems = formData.items || [];
-
-        // Tách role/job_standard theo employee, bỏ khỏi item
-        const employeeRoleMap = new Map();
-        rawItems.forEach((item) => {
-            const empId = item?.employee_id;
-            if (!empId) return;
-            if (!employeeRoleMap.has(empId)) {
-                employeeRoleMap.set(empId, {
-                    employee_id: empId,
-                    is_employee_kpi: !!item?.is_employee_kpi,
-                    is_manager_kpi: !!item?.is_manager_kpi,
-                    job_standard: Number(item?.job_standard) || 0,
-                });
-            }
-        });
-        const employee_roles = Array.from(employeeRoleMap.values());
-
-        // Loại bỏ các field role khỏi items (kpi_id vẫn giữ nguyên)
-        const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
-        const mergedItems = [...items, ...employee_roles];
+        const mergedItems = buildMergedItems(rawItems);
 
         // Nếu ở edit mode (có id và isEditMode), call API update
         if (id && isEditMode) {
+            const updateData = buildUpdateData(mergedItems);
             dispatch(updateEmployeeAssignAction({
                 login: userInfo?.login,
                 id: Number(id),
                 params: {
-                    data: {
-                        items: mergedItems,
-                    },
+                    data: updateData,
                 },
             }, history, () => {
                 // Chuyển về mode view sau khi update thành công
@@ -356,6 +489,7 @@ export default function Footer({
         const departmentId = queryParams.department_id;
         const monthlyPeriodId = queryParams.monthly_period_id;
         const monthlyPeriodCode = queryParams.monthly_period_code;
+        const isUpgrade = queryParams.isUpgrade === '1';
 
         if (!kpiAssignId || !departmentId || !monthlyPeriodId) {
             toastFail('Thiếu thông tin cần thiết để lưu dữ liệu');
@@ -418,7 +552,6 @@ export default function Footer({
         const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName}/${yearName}`;
         
         let version = code;
-        const isUpgrade = queryParams.isUpgrade === '1';
         
         if (isUpgrade && upgradeData?.current_version_data?.version) {
             const currentVersion = upgradeData.current_version_data.version;
@@ -518,7 +651,10 @@ export default function Footer({
         const departmentCode = employeeAssignDetail?.department_id?.code || '';
         const departmentName = employeeAssignDetail?.department_id?.name || '';
         const version = employeeAssignDetail?.version || '';
-        const customMessage = `Xoá bảng phân bổ chỉ tiêu ${monthlyPeriodDesc}/${yearlyPeriodDesc} của đơn vị [${departmentCode}] – ${departmentName}, phiên bản ${version} thành công.`;
+        const customMessage =
+            `Xoá bảng phân bổ chỉ tiêu ${monthlyPeriodDesc}/${yearlyPeriodDesc} `
+            + `của đơn vị [${departmentCode}] – ${departmentName}, `
+            + `phiên bản ${version} thành công.`;
 
         try {
             const res = await executeConfirmAction({
@@ -571,7 +707,8 @@ export default function Footer({
                 const result = raw?.result ?? raw;
                 const data = result?.DATA;
 
-                // Ưu tiên xử lý theo DATA: khi có success: false hoặc warning_code/action_required thì coi là validation, không phải thành công
+                // Ưu tiên xử lý theo DATA: nếu có success=false hoặc warning/action_required
+                // thì coi là validation, không phải thành công.
                 const hasValidation = data && (data.success === false || data.warning_code || data.action_required);
 
                 if (hasValidation) {
@@ -584,12 +721,16 @@ export default function Footer({
                         return;
                     }
                     // Validation 3: bảng giao đã nâng cấp phiên bản → hỏi cập nhật sang phiên bản mới
-                    if (data.warning_code === 'CONFIRM_VERSION_UPGRADED' || data.action_required === 'upgrade_version') {
+                    if (
+                        data.warning_code === 'CONFIRM_VERSION_UPGRADED'
+                        || data.action_required === 'upgrade_version'
+                    ) {
                         setNewerKpiAssignId(data.newer_kpi_assign_id);
                         setOpenUpgradeVersionModal(true);
                         return;
                     }
-                    // Validation 1: bảng giao đang chờ phê duyệt (hoặc lỗi khác) → hiển thị message, không gọi action_confirm, về list
+                    // Validation 1: bảng giao đang chờ phê duyệt hoặc lỗi khác
+                    // thì hiển thị message, không gọi action_confirm, rồi về list.
                     const message = data.message || result?.MESSAGE || 'Không thể xác nhận phân bổ chỉ tiêu cá nhân';
                     toastFail(message);
                     if (history) history.push(PATH_ROUTE.employeeAssignConfig);
@@ -654,30 +795,14 @@ export default function Footer({
 
             const formData = tableRef.current.collectFormData();
             const rawItems = formData.items || [];
-
-            const employeeRoleMap = new Map();
-            rawItems.forEach((item) => {
-                const empId = item?.employee_id;
-                if (!empId) return;
-                if (!employeeRoleMap.has(empId)) {
-                    employeeRoleMap.set(empId, {
-                        employee_id: empId,
-                        is_employee_kpi: !!item?.is_employee_kpi,
-                        is_manager_kpi: !!item?.is_manager_kpi,
-                        job_standard: Number(item?.job_standard) || 0,
-                    });
-                }
-            });
-            const employee_roles = Array.from(employeeRoleMap.values());
-
-            const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
-            const mergedItems = [...items, ...employee_roles];
+            const mergedItems = buildMergedItems(rawItems);
 
             // Lấy thông tin từ queryParams hoặc từ upgradeData (case 3 từ check_create)
             const kpiAssignId = queryParams.kpi_assign_id || upgradeData?.kpi_assign_id;
             const departmentId = queryParams.department_id;
             const monthlyPeriodId = queryParams.monthly_period_id;
             const monthlyPeriodCode = queryParams.monthly_period_code;
+            const isUpgrade = queryParams.isUpgrade === '1';
 
             if (!kpiAssignId || !departmentId || !monthlyPeriodId) {
                 toastFail('Thiếu thông tin cần thiết để lưu dữ liệu');
@@ -739,7 +864,6 @@ export default function Footer({
             const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName}/${yearName}`;
             
             let version = code;
-            const isUpgrade = queryParams.isUpgrade === '1';
             
             if (isUpgrade && upgradeData?.current_version_data?.version) {
                 const currentVersion = upgradeData.current_version_data.version;
@@ -801,27 +925,13 @@ export default function Footer({
             return;
         }
 
-        // Nếu ở edit mode (có id và isEditMode), update với submit: true (vừa lưu vừa xác nhận, không gọi API confirm riêng)
+        // Nếu ở edit mode thì update với submit=true
+        // để vừa lưu vừa xác nhận, không gọi API confirm riêng.
         if (id && isEditMode) {
             const formData = tableRef.current.collectFormData();
             const rawItems = formData.items || [];
-
-            const employeeRoleMap = new Map();
-            rawItems.forEach((item) => {
-                const empId = item?.employee_id;
-                if (!empId) return;
-                if (!employeeRoleMap.has(empId)) {
-                    employeeRoleMap.set(empId, {
-                        employee_id: empId,
-                        is_employee_kpi: !!item?.is_employee_kpi,
-                        is_manager_kpi: !!item?.is_manager_kpi,
-                        job_standard: Number(item?.job_standard) || 0,
-                    });
-                }
-            });
-            const employee_roles = Array.from(employeeRoleMap.values());
-            const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
-            const mergedItems = [...items, ...employee_roles];
+            const mergedItems = buildMergedItems(rawItems);
+            const updateData = buildUpdateData(mergedItems);
 
             const updateCallback = () => {
                 // Sau khi update + submit thành công, redirect về danh sách
@@ -835,9 +945,7 @@ export default function Footer({
                 id: Number(id),
                 params: {
                     submit: true, // backend sẽ hiểu là update + xác nhận luôn
-                    data: {
-                        items: mergedItems,
-                    },
+                    data: updateData,
                 },
             }, history, updateCallback, true)); // skipUpdateToast = true vì đang ở flow xác nhận
             return;
@@ -1101,8 +1209,16 @@ export default function Footer({
                     }}
                 >
                     <Box style={{ textAlign: 'center' }}>
-                        <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
-                            Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới không?
+                        <Typography
+                            style={{
+                                color: '#151515',
+                                fontSize: '16px',
+                                fontWeight: 400,
+                                marginBottom: '16px',
+                            }}
+                        >
+                            Bảng giao chỉ tiêu đơn vị đã được cập nhật,
+                            bạn có muốn cập nhật dữ liệu sang phiên bản mới không?
                         </Typography>
                     </Box>
                 </CommonDialog>
@@ -1131,7 +1247,14 @@ export default function Footer({
                     }}
                 >
                     <Box style={{ textAlign: 'center' }}>
-                        <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
+                        <Typography
+                            style={{
+                                color: '#151515',
+                                fontSize: '16px',
+                                fontWeight: 400,
+                                marginBottom: '16px',
+                            }}
+                        >
                             {deleteVersionMessage}
                         </Typography>
                     </Box>
