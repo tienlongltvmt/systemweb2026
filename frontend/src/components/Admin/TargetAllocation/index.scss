@@ -100,6 +100,19 @@
         .ta-section-header-row:last-child {
             border-radius: 0px 12px 12px 0px;
         }
+
+        .ta-td-cell {
+            vertical-align: middle;
+
+            p {
+                margin: 0;
+                line-height: 30px;
+            }
+        }
+
+        .ta-right-kpi-cell {
+            padding-left: 0;
+        }
     }
 
     .ta-table {
