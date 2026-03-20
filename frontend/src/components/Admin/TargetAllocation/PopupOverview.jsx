@@ -165,12 +165,19 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 const cellValue = row[col.key];
                                 
                                 let displayValue = '';
+                                const isQualitativeKpiParentRow =
+                                    row?.kpiType === 'qualitative' &&
+                                    typeof row?.id === 'string' &&
+                                    !row.id.includes('_p');
                                 if (col.key === 'kpiName') {
                                     displayValue = cellValue || '';
                                 } else if (col.key === 'total') {
-                                    // Không hiển thị giá trị nếu là KPI định tính
                                     if (row.kpiType === 'qualitative') {
-                                        displayValue = '';
+                                        // KPI định tính hiển thị giá trị KPI (amount) thay vì để trống
+                                        displayValue =
+                                            row.amount !== undefined && row.amount !== null
+                                                ? String(row.amount)
+                                                : '';
                                     } else {
                                         // Nếu không có nhân viên thường hoặc tất cả nhân viên thường đều có giá trị = 0 thì dùng data trưởng phòng
                                         if (shouldUseManagerValue(row)) {
@@ -183,7 +190,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 } else {
                                     // Employee columns
                                     if (cellValue === true) {
-                                        displayValue = '✓';
+                                        displayValue = isQualitativeKpiParentRow ? '' : '✓';
                                     } else if (
                                         cellValue === false || 
                                         cellValue === null || 
@@ -210,6 +217,15 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                     row.id && 
                                     row.id.startsWith('kpi_') &&
                                     shouldShowWarning(row.amount, totalForWarning, row.kpiType);
+
+                                const shouldIndentQuarter =
+                                    col.key === 'kpiName' &&
+                                    typeof displayValue === 'string' &&
+                                    (displayValue.toLowerCase().includes('quý') ||
+                                        displayValue.toLowerCase().includes('quy'));
+
+                                const isPeriodRow =
+                                    typeof row?.id === 'string' && row.id.includes('_p');
 
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
@@ -274,7 +290,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     </svg>
                                                 </Box>
                                             </Box>
-                                        ) : col.key !== 'kpiName' && col.key !== 'total' && cellValue === true ? (
+                                        ) : col.key !== 'kpiName' && col.key !== 'total' && cellValue === true && !isQualitativeKpiParentRow ? (
                                             // Hiển thị icon tích cho checkbox được tích
                                             <Box
                                                 style={{
@@ -293,7 +309,18 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                 />
                                             </Box>
                                         ) : (
-                                            displayValue
+                                            col.key === 'kpiName' ? (
+                                                <span
+                                                    style={{
+                                                        paddingLeft:
+                                                            shouldIndentQuarter || isPeriodRow ? 10 : 0,
+                                                    }}
+                                                >
+                                                    {displayValue}
+                                                </span>
+                                            ) : (
+                                                displayValue
+                                            )
                                         )}
                                     </div>
                                 );
