@@ -749,7 +749,6 @@ class KPIAssignMonthMain(models.Model):
 
     def get_detail(self):
         data = self.get_assign_data()
-        # data['items'] = self.group_by_assign_items(items=self.item_ids, show_all_objectives=True)
         data['items'] = self.group_by_assign_items(items=self.item_ids)
         child_department_assign_summary = {}
         if self.department_id.child_ids:

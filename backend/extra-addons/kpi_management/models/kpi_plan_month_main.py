@@ -422,6 +422,7 @@ class KpiPlanMonthMain(models.Model):
             objective_month_main_id = False
             related_plan_ids = []
             objectives_data = []
+            additional_objective = []
             child_department_plans_summary = {'has_plan': [], 'no_plan': []}
             kpi_objective_main_data = {}
 
@@ -490,6 +491,8 @@ class KpiPlanMonthMain(models.Model):
                     )
                     objectives_data = self.group_by_plan_items(child_department_plan_items, objective_year_item_list,
                                                                monthly_period_id, child_request_ids=child_request_ids, additional_objective_ids=additional_objective_ids)
+                    if additional_objective_ids is not None:
+                        additional_objective = additional_objective_ids.ids
 
             data = {
                 'case': case,
@@ -502,6 +505,7 @@ class KpiPlanMonthMain(models.Model):
                 'yearly_period_id': monthly_period.yearly_period_id.get_detail(),
                 'related_plan_ids': related_plan_ids,
                 'child_department_plans_summary': child_department_plans_summary,
+                'additional_objective_ids': additional_objective,
                 'objectives_data': objectives_data
             }
         else:
