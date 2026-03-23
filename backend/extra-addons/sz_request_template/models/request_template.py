@@ -14,6 +14,16 @@ class RequestTemplate(models.Model):
     name = fields.Char(string='Tên mẫu')
     auto_delete = fields.Boolean(string='Tự động xóa', default=False)
     request_id = fields.Many2one(comodel_name='request.request', string=_('Bản yêu cầu'))
+    related_request_ids = fields.Many2many(
+        'request.request',
+        'request_template_request_rel', 'related_id', 'related_to_id',
+        string='Related requests',
+        help="Other requests referenced from this request")
+    related_reverse_request_ids = fields.Many2many(
+        'request.request',
+        'request_template_request_rel', 'related_to_id', 'related_id',
+        string='Related to requests',
+        help="Requests that have references to this request")
 
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
