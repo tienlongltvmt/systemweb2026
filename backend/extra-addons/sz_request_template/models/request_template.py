@@ -14,6 +14,14 @@ class RequestTemplate(models.Model):
     name = fields.Char(string='Tên mẫu')
     auto_delete = fields.Boolean(string='Tự động xóa', default=False)
     request_id = fields.Many2one(comodel_name='request.request', string=_('Bản yêu cầu'))
+    name_request = fields.Char(string="Name request", required=False)
+    type_id = fields.Many2one(
+        'request.type', 'Type', ondelete='restrict',
+        required=False, index=True, tracking=True,
+        help="Type of request")
+    stage_id = fields.Many2one(
+        'request.stage', 'Stage', ondelete='restrict',
+        required=False, index=True, tracking=True, copy=False)
     related_request_ids = fields.Many2many(
         'request.request',
         'request_template_request_rel', 'related_id', 'related_to_id',
@@ -50,6 +58,56 @@ class RequestTemplate(models.Model):
                                           column1='rework_request_id', column2='returned_request_id')
     follower_ids = fields.Many2many(comodel_name='res.users', relation='request_template_follower',
                                     column1='request_id', column2='user_id', string=_('Followers'))
+    value_ids = fields.One2many(
+        'request.field.value', 'template_id', string='Values',
+        readonly=True)
+    related_doc_ids = fields.One2many(
+        'request.related.document', 'template_id', string='Documents')
+    trigger_event_ids = fields.One2many(
+        'request.stage.route.trigger.event', 'template_id', readonly=True)
+    attachment_ids = fields.One2many(
+        'ir.attachment', 'res_id',
+        domain=[('res_model', '=', 'request.template')],
+        string='Attachments')
+    parent_id = fields.Many2one(
+        'request.template', 'Parent',
+        help="Parent template request")
+    child_ids = fields.One2many(
+        'request.template', 'parent_id', 'Subrequests', readonly=True)
+    sla_log_ids = fields.One2many('request.sla.log', 'template_id', copy=False)
+    bid_forwarding_template_id = fields.Many2one(comodel_name='request.template', string='Công việc chuyển thầu')
+    bid_request_ids = fields.One2many(comodel_name='request.template',
+                                      inverse_name='bid_forwarding_template_id',
+                                      string='Các HS thầu')
+    follower_detail_ids = fields.One2many(comodel_name='request.follower', inverse_name='template_id',
+                                          string=_('Follower Details'))
+    request_log_ids = fields.One2many(comodel_name='request.request.log', inverse_name="template_id",
+                                      string='Lịch sử bản ghi')
+    sla_control_ids = fields.One2many(
+        'request.sla.control', 'template_id', 'SLA Controls', readonly=True,
+        copy=False)
+    channel_ids = fields.One2many('request.mail.channel', 'template_id', string='Group chat')
+    deadline_log_ids = fields.One2many('deadline.log', 'template_id')
+    preview_ids = fields.One2many('bas.preview.sub.task', 'template_id', string='Preview sub task')
+    request_assign_ids = fields.One2many('request.assignment', 'template_id')
+    budget_lines = fields.One2many('request.budget', 'template_id', string='Budget lines')
+    inverse_additional_template_id = fields.Many2one(comodel_name='request.template', string=_('Related Template'))
+    additional_request_ids = fields.One2many(comodel_name='request.template',
+                                             inverse_name='inverse_additional_template_id',
+                                             string=_('Additional Request for Single Request'))
+    rating_ids = fields.One2many('request.rating', 'template_id', 'All Ratings', readonly=True)
+    not_cancel_rating_ids = fields.One2many('request.rating', 'template_id', 'Active Ratings', readonly=True,
+                                            domain=[('state', '!=', 'cancel')], copy=False)
+    done_rating_ids = fields.One2many('request.rating', 'template_id', 'Done Ratings', readonly=True,
+                                      domain=[('state', '=', 'done')], copy=False)
+    draft_rating_ids = fields.One2many('request.rating', 'template_id', 'Draft Ratings', readonly=True,
+                                       domain=[('state', '=', 'draft')], copy=False)
+    fund_line_ids = fields.One2many(comodel_name='request.fund.line', inverse_name='template_id',
+                                    readonly=1, string=_('Fund Details'), copy=False)
+    action_change_status_ids = fields.One2many(comodel_name='action.change.status.request',
+                                               inverse_name='action_template_id',
+                                               ondelete='cascade')
+    action_reason_ids = fields.One2many('request.action.reason', 'template_id')
     
     @api.depends('parent_id', 'parent_id.root_request_id')
     def _compute_root_request(self):
