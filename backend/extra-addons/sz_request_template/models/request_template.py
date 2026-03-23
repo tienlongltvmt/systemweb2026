@@ -125,7 +125,7 @@ class RequestTemplate(models.Model):
         ])
         return published_model_action
 
-    def get_list(self, keyword=False, type=False, limit=20, page=1, sort='name'):
+    def get_list(self, keyword=False, type=False, limit=20, page=1, sort='create_date desc'):
         domain = [('create_uid', '=', self.env.user.id)]
         if keyword and isinstance(keyword, str):
             domain.append(("name_template", "ilike", keyword))
@@ -266,7 +266,6 @@ class RequestTemplate(models.Model):
                 budget.append(val)
 
             res = {
-                "name_template": clone_request.name_template or '',
                 "name_request": clone_request.name_request or '',
                 "service_id": clone_request.service_id.id or '',
                 "service_name": clone_request.service_id.name or '',
