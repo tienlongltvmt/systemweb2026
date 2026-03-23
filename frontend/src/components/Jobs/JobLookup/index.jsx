@@ -281,21 +281,29 @@ const JobLookup = props => {
             isFirstRender.current = false;
             prevCriticalLevel.current = filterCondition.default_impact;
             prevWorkType.current = filterCondition.type;
+            prevStatus.current = filterCondition.status;
             return;
         }
 
         // Kiểm tra xem default_impact hoặc type có thay đổi không
         const criticalLevelChanged = prevCriticalLevel.current !== filterCondition.default_impact;
         const workTypeChanged = prevWorkType.current !== filterCondition.type;
+        const statusChanged = JSON.stringify(prevStatus.current) !== JSON.stringify(filterCondition.status);
 
         if (criticalLevelChanged || workTypeChanged) {
+            handSearch();
+        }
+        
+        // Tự động gọi search khi status thay đổi (từ CheckListField "Áp dụng")
+        if (statusChanged && filterCondition.status !== undefined) {
             handSearch();
         }
 
         // Cập nhật giá trị prev
         prevCriticalLevel.current = filterCondition.default_impact;
         prevWorkType.current = filterCondition.type;
-    }, [filterCondition.default_impact, filterCondition.type]);
+        prevStatus.current = filterCondition.status;
+    }, [filterCondition.default_impact, filterCondition.type, filterCondition.status]);
 
     // Tự động gọi search khi category_ids thay đổi (cho KPI requests)
     // Chỉ gọi khi category_ids thay đổi từ undefined/null sang có giá trị (lần đầu)

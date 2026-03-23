@@ -367,9 +367,10 @@ class KPIReportMonthMain(models.Model):
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
             for assign_item in kpi_assign_record.item_ids:
                 if assign_item.kpi_id.id not in kpi_metrics_data:
+                    period_item = assign_item.period_report_ids.filtered(lambda p: p.report_period_id.id == current_period.id)
                     kpi_metrics_data[assign_item.kpi_id.id] = {
                         'assign_ratio': assign_item.assign_ratio,
-                        'assign_amount': assign_item.assign_amount,
+                        'assign_amount': period_item and period_item[0].amount or assign_item.assign_amount,
                         'target_amount': assign_item.amount,
                     }
             kpi_ids = report_kpi_items.kpi_id.ids
@@ -797,6 +798,7 @@ class KPIReportMonthMain(models.Model):
             report_period_id)
         for item in assign_employee_items:
             if item.kpi_id:
+                period_item = item.period_report_ids.filtered(lambda p: p.report_period_id.id == report_period_id)
                 if item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
                     kpi_unit_data[item.kpi_id.kpi_unit_id.id] = {
                         'id': item.kpi_id.kpi_unit_id.id,
@@ -811,7 +813,7 @@ class KPIReportMonthMain(models.Model):
                                                               0),
                     'target_amount': kpi_target_amount_data.get(item.kpi_id.id,
                                                                 0),
-                    'assign_amount': item.assign_amount,
+                    'assign_amount': period_item and period_item[0].assign_amount or item.assign_amount,
                     'is_kpi_assigned': item.is_kpi_assigned,
                     'system_amount': 0,
                     'progress': kpi_progress_detail.get(item.kpi_id.id, 0),

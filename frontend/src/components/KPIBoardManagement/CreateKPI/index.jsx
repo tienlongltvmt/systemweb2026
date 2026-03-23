@@ -94,11 +94,13 @@ export default function CreateKPI() {
         try {
             const usedIds = getUsedKpiIds();
             const selectedIds = Array.from(usedIds);
-            
+            console.log('monthlyPeriodId', monthlyPeriodId)
             const response = await getListKpiApi({
                 login: userInfo?.login,
                 params: {
                     keyword: keyword || '',
+                    // Truyền thêm monthly_period_id để API lọc KPI theo kỳ lập bảng giao
+                    ...(monthlyPeriodId && { monthly_period_id: monthlyPeriodId }),
                     // ...(selectedIds.length > 0 && { selected_ids: selectedIds })
                     selected_ids: selectedIds // API search luôn truyền selected_ids trong mọi trường hợp, kể cả khi mảng rỗng.
                 }
@@ -133,13 +135,13 @@ export default function CreateKPI() {
     }, [componentType, dispatch]);
 
 
-    // Load KPI list từ API khi component mount
+    // Load KPI list từ API khi đã có login và monthlyPeriodId
     useEffect(() => {
-        if (userInfo?.login) {
+        if (userInfo?.login && monthlyPeriodId) {
             loadKpiList('');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userInfo?.login]);
+    }, [userInfo?.login, monthlyPeriodId]);
 
     // Xử lý kéo giãn thu nhỏ giữa ZoneLeft và ZoneRight
     useEffect(() => {
@@ -202,6 +204,10 @@ export default function CreateKPI() {
                     const items = Array.isArray(data?.items) ? data.items : [];
                     setObjectivesData(items);
                     setPlanningPeriod(data?.monthly_period_id?.description);
+                    // Lưu lại id kỳ lập bảng giao để dùng khi gọi get_kpi_list
+                    if (data?.monthly_period_id?.id) {
+                        setMonthlyPeriodId(data.monthly_period_id.id);
+                    }
                     const ver = data?.version;
                     if (ver) setVersionCode(ver);
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
@@ -427,6 +433,23 @@ export default function CreateKPI() {
                         if (formItem.value !== undefined) {
                             updatedKpi.value = formItem.value;
                             updatedKpi.amount = formItem.value;
+
+                            // KPI định tính: tự động đẩy giá trị value vào tất cả period_ids.amount
+                            // để khi bấm Lưu/Trình hiệu lực dữ liệu tuần đã khớp.
+                            const isQualitativeKpi =
+                                updatedKpi?.kpi_id?.type === 'qualitative' ||
+                                updatedKpi?.kpi_id?.kpi_type === 'qualitative' ||
+                                updatedKpi?.type === 'Định tính' ||
+                                updatedKpi?.type === 'qualitative';
+                            if (isQualitativeKpi && Array.isArray(updatedKpi?.period_ids)) {
+                                const vNum = Number(formItem.value);
+                                if (!Number.isNaN(vNum)) {
+                                    updatedKpi.period_ids = updatedKpi.period_ids.map((p) => ({
+                                        ...p,
+                                        amount: vNum,
+                                    }));
+                                }
+                            }
                         }
                         return updatedKpi;
                     }),
@@ -541,6 +564,29 @@ export default function CreateKPI() {
         return isValid;
     };
 
+    // Cập nhật period_ids cho một KPI cụ thể trong objectivesData
+    const handleUpdateKpiPeriods = (kpiId, monthItemId, periodIds) => {
+        setObjectivesData((prev) =>
+            (prev || []).map((yearItem) => ({
+                ...yearItem,
+                obj_month_items: (yearItem.obj_month_items || []).map((monthItem) => {
+                    if (monthItem.id !== monthItemId) return monthItem;
+                    return {
+                        ...monthItem,
+                        kpi_data: (monthItem.kpi_data || []).map((kpi) => {
+                            const kid = kpi?.id ?? kpi?.kpi_id?.id;
+                            if (kid !== kpiId) return kpi;
+                            return {
+                                ...kpi,
+                                period_ids: periodIds,
+                            };
+                        }),
+                    };
+                }),
+            }))
+        );
+    };
+
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = (formValues) => {
         // Kiểm tra nếu ở mode CREATE và chưa có KPI nào được kéo sang
@@ -554,21 +600,31 @@ export default function CreateKPI() {
         }
         setIsLoading(true)
         // Chuẩn hóa danh sách items trước
-        // Map (kpi_id + objective_month_item_id) -> item_id nếu có
+        // Map (kpi_id + objective_month_item_id) -> item_id, assign_amount, period_ids nếu có
         const itemIdMap = new Map();
         const assignAmountMap = new Map();
+        const periodMap = new Map();
+        const qualitativeMap = new Map(); // key -> true nếu KPI định tính
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
                     (m.kpi_data || []).forEach((k) => {
                         const kid = k?.id ?? k?.kpi_id?.id;
-                        if (kid) {
+                            if (!kid) return;
                             const key = `${kid}-${m.id}`;
                             if (k?.item_id) itemIdMap.set(key, k.item_id);
                             if (k?.assign_amount !== undefined && k?.assign_amount !== null) {
                                 assignAmountMap.set(key, k.assign_amount);
                             }
-                        }
+                            if (Array.isArray(k?.period_ids)) {
+                                periodMap.set(key, k.period_ids);
+                            }
+
+                            const kpiType = k?.kpi_id?.type ?? k?.kpi_id?.kpi_type ?? k?.type;
+                            const isQualitative = kpiType === 'qualitative' || kpiType === 'Định tính';
+                            if (isQualitative) {
+                                qualitativeMap.set(key, true);
+                            }
                     });
                 });
             });
@@ -595,6 +651,24 @@ export default function CreateKPI() {
                       existingAssignAmount !== undefined && existingAssignAmount !== null
                           ? Number(existingAssignAmount)
                           : 100;
+
+                  const existingPeriods = periodMap.get(key);
+                  if (existingPeriods) {
+                      item.period_ids = existingPeriods;
+                  }
+
+                  // KPI định tính: period_ids[].amount phải = amount của KPI
+                  if (
+                      qualitativeMap.get(key) &&
+                      Array.isArray(item.period_ids) &&
+                      item.amount !== undefined &&
+                      item.amount !== null
+                  ) {
+                      item.period_ids = item.period_ids.map((p) => ({
+                          ...p,
+                          amount: item.amount,
+                      }));
+                  }
                   return item;
               })
             : [];
@@ -745,17 +819,27 @@ export default function CreateKPI() {
         // Chuẩn hóa danh sách items trước
         const itemIdMap = new Map();
         const assignAmountMap = new Map();
+        const periodMap = new Map();
+        const qualitativeMap = new Map(); // key -> true nếu KPI định tính
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
                     (m.kpi_data || []).forEach((k) => {
                         const kid = k?.id ?? k?.kpi_id?.id;
-                        if (kid) {
-                            const key = `${kid}-${m.id}`;
-                            if (k?.item_id) itemIdMap.set(key, k.item_id);
-                            if (k?.assign_amount !== undefined && k?.assign_amount !== null) {
-                                assignAmountMap.set(key, k.assign_amount);
-                            }
+                        if (!kid) return;
+                        const key = `${kid}-${m.id}`;
+                        if (k?.item_id) itemIdMap.set(key, k.item_id);
+                        if (k?.assign_amount !== undefined && k?.assign_amount !== null) {
+                            assignAmountMap.set(key, k.assign_amount);
+                        }
+                        if (Array.isArray(k?.period_ids)) {
+                            periodMap.set(key, k.period_ids);
+                        }
+
+                        const kpiType = k?.kpi_id?.type ?? k?.kpi_id?.kpi_type ?? k?.type;
+                        const isQualitative = kpiType === 'qualitative' || kpiType === 'Định tính';
+                        if (isQualitative) {
+                            qualitativeMap.set(key, true);
                         }
                     });
                 });
@@ -782,6 +866,24 @@ export default function CreateKPI() {
                       existingAssignAmount !== undefined && existingAssignAmount !== null
                           ? Number(existingAssignAmount)
                           : 100;
+
+                  const existingPeriods = periodMap.get(key);
+                  if (existingPeriods) {
+                      item.period_ids = existingPeriods;
+                  }
+
+                  // KPI định tính: period_ids[].amount phải = amount của KPI
+                  if (
+                      qualitativeMap.get(key) &&
+                      Array.isArray(item.period_ids) &&
+                      item.amount !== undefined &&
+                      item.amount !== null
+                  ) {
+                      item.period_ids = item.period_ids.map((p) => ({
+                          ...p,
+                          amount: item.amount,
+                      }));
+                  }
                   return item;
               })
             : [];
@@ -1089,6 +1191,9 @@ export default function CreateKPI() {
                             componentType={componentType}
                             stateAssign={stateAssign}
                             departmentInfo={departmentInfo}
+                            planningPeriod={planningPeriod}
+                            yearly={yearly}
+                            onUpdateKpiPeriods={handleUpdateKpiPeriods}
                             onDropToMonthItem={handleDropToMonthItem}
                             containerStyle={
                                 componentType === COMPONENT_TYPE.VIEW_DETAIL
