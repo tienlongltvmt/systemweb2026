@@ -188,7 +188,7 @@ class RequestTemplate(models.Model):
             raise ValidationError(error)
         author_department = self.env.user.current_department_id
         vals = self.env['request.request']._prepare_request_vals_from_api(data, author_department)
-        vals['name'] = data.get('name_template', '')
+        vals['name'] = 'Draft - %s' % data.get('name_template', '')
         vals['auto_delete'] = True
         template = self.with_context(not_push_notify=True).create(vals)
         return {

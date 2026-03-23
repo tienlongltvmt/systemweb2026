@@ -9,3 +9,4 @@ class RequestSlaControl(models.Model):
 
     template_id = fields.Many2one(
         'request.template', 'Request', ondelete='cascade')
+    request_id = fields.Many2one('request.request', required=False)
