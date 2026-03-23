@@ -3575,7 +3575,7 @@ class RequestRequest(models.Model):
         else:
             return False
 
-    def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None):
+    def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None, assign_department_id=None):
         """
         Check workflow existence based on Type, Category, Department and Attribute Definitions.
         Modified: Now includes Attribute Values matching.
@@ -3593,7 +3593,7 @@ class RequestRequest(models.Model):
         input_attr_val_set = set(attribute_value_ids)
 
         # Chuẩn hóa department_id
-        input_dept_id = department_id or False
+        input_dept_id = assign_department_id or False
 
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
         for kind_line in request_type.kind_line_ids:
@@ -3609,9 +3609,13 @@ class RequestRequest(models.Model):
                     continue
 
             # 2. Kiểm tra Department (Phòng ban)
+            #TODO: Check priority để lấy workflow
             workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
-            if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
+            if not input_dept_id and kind_line.department_id:
                 continue
+            if input_dept_id and kind_line.department_id:
+                if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
+                    continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
             config_attr_set = set(kind_line.attribute_ids.ids)
