@@ -48,6 +48,8 @@ class RequestTemplate(models.Model):
                                             column1='returned_request_id', column2='rework_request_id')
     rework_request_ids = fields.Many2many(comodel_name='request.request', relation='request_template_request_return_rework_rel',
                                           column1='rework_request_id', column2='returned_request_id')
+    follower_ids = fields.Many2many(comodel_name='res.users', relation='request_template_follower',
+                                    column1='request_id', column2='user_id', string=_('Followers'))
 
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
