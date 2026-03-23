@@ -59,6 +59,7 @@ function NewCreateProFile(props) {
     const {
         typePage,
         onClickSave,
+        saveDraftTemplate,
         handleCancelSchedule,
         handleChangeFilterProfile,
         dataCreateProfile,
@@ -833,7 +834,6 @@ function NewCreateProFile(props) {
     const handleSaveDraftDirect = () => {
         const nameClone = getValues('name_clone');
         if (!nameClone || !String(nameClone).trim()) {
-            // Nếu chưa nhập tên biểu mẫu, mở modal để nhập
             setDraftTemplateName((prev) => {
                 const next = prev && String(prev).trim() !== '' ? String(prev) : DRAFT_PREFIX;
                 return next.startsWith(DRAFT_PREFIX) ? next : `${DRAFT_PREFIX}${next}`;
@@ -841,27 +841,22 @@ function NewCreateProFile(props) {
             setOpenDraftDialog(true);
             return;
         }
-        // Đã có tên biểu mẫu, lưu trực tiếp (bỏ tiền tố nếu có)
-        const nameWithoutPrefix = String(nameClone).replace(DRAFT_PREFIX, '').trim();
-        const currentValues = getValues();
-        const payload = {
-            ...currentValues,
-            isSaveTemplate: true,
-            name_clone: nameWithoutPrefix,
-            save_type: 'draft_template',
+        const params = {
+            ...getValues(),
+            isSaveTemplate: false,
         };
-        // TODO: call API when available
-        // eslint-disable-next-line no-console
-        console.log('SAVE_DRAFT_TEMPLATE_PAYLOAD (direct)', payload);
+        delete params.start;
+        if (typeof saveDraftTemplate === 'function') {
+            saveDraftTemplate(params);
+        }
     };
 
     const handleOpenDraftDialog = () => {
-        // Nếu đã checked "Lưu làm biểu mẫu", lưu trực tiếp với tên từ name_clone
         if (isSaveTemplate) {
             handleSaveDraftDirect();
             return;
         }
-        // Chưa checked, mở modal để nhập tên
+        setDraftNameError(null);
         setDraftTemplateName((prev) => {
             const next = prev && String(prev).trim() !== '' ? String(prev) : DRAFT_PREFIX;
             return next.startsWith(DRAFT_PREFIX) ? next : `${DRAFT_PREFIX}${next}`;
@@ -890,23 +885,24 @@ function NewCreateProFile(props) {
         }
     };
 
-    const handleSaveDraftTemplate = () => {
+    const handleSaveDraftTemplate = async () => {
         const nameWithoutPrefix = String(draftTemplateName || '').replace(DRAFT_PREFIX, '').trim();
         if (!nameWithoutPrefix) {
             setDraftNameError({ message: 'Tên biểu mẫu không được để trống' });
             return;
         }
-        const currentValues = getValues();
-        const payload = {
-            ...currentValues,
-            isSaveTemplate: true,
-            name_clone: draftTemplateName,
-            save_type: 'draft_template',
+        const params = {
+            ...getValues(),
+            isSaveTemplate: false,
+            name_template: String(draftTemplateName || '').trim(),
         };
-        // TODO: call API when available
-        // eslint-disable-next-line no-console
-        console.log('SAVE_DRAFT_TEMPLATE_PAYLOAD', payload);
-        setOpenDraftDialog(false);
+        delete params.start;
+        if (typeof saveDraftTemplate === 'function') {
+            const ok = await saveDraftTemplate(params);
+            if (ok) {
+                setOpenDraftDialog(false);
+            }
+        }
     };
     const [requestId, setRequestId] = useState(null);
 
@@ -1847,6 +1843,7 @@ function NewCreateProFile(props) {
 
 NewCreateProFile.propTypes = {
     onClickSave: PropTypes.func,
+    saveDraftTemplate: PropTypes.func,
 };
 
 export default NewCreateProFile;
