@@ -141,7 +141,7 @@ class RequestTemplate(models.Model):
         for rec in recs:
             records.append({
                 "id": rec.id,
-                "name": rec.name_template,
+                "name": rec.name_template or rec.name,
                 "type": rec.type,
                 "request_id": rec.request_id.id
             })
