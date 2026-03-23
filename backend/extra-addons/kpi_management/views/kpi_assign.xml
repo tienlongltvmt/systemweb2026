@@ -34,7 +34,6 @@
                         <field name="monthly_period_id"/>
                         <field name="department_id"/>
                         <field name="kpi_objective_month_main_id"/>
-                        <field name="additional_objective_ids" widget="many2many_tags"/>
                         <field name="old_version_id"/>
                     </group>
                     <notebook>
