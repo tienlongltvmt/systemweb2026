@@ -11,7 +11,7 @@ class RequestTemplate(models.Model):
     _inherit = 'request.request'
     _description = _('Request Template')
 
-    name = fields.Char(string='Tên mẫu')
+    name_template = fields.Char(string='Tên mẫu')
     auto_delete = fields.Boolean(string='Tự động xóa', default=False)
     request_id = fields.Many2one(comodel_name='request.request', string=_('Bản yêu cầu'))
     name_request = fields.Char(string="Name request", required=False)
@@ -128,7 +128,7 @@ class RequestTemplate(models.Model):
     def get_list(self, keyword=False, type=False, limit=20, page=1, sort='name'):
         domain = [('create_uid', '=', self.env.user.id)]
         if keyword and isinstance(keyword, str):
-            domain.append(("name", "ilike", keyword))
+            domain.append(("name_template", "ilike", keyword))
 
         if type:
             domain.append(("type", "=", type))
@@ -141,7 +141,7 @@ class RequestTemplate(models.Model):
         for rec in recs:
             records.append({
                 "id": rec.id,
-                "name": rec.name,
+                "name": rec.name_template,
                 "type": rec.type,
                 "request_id": rec.request_id.id
             })
@@ -154,17 +154,17 @@ class RequestTemplate(models.Model):
         search_request_request = self.env['request.request'].search([('id', '=', request_id)], limit=1)
         if search_request_request:
             # check xem user hiện tại đã lưu biểu mẫu công việc với tên tương tự chưa
-            duplicate_records = self.env['request.template'].search_count([('name', '=', name), ('create_uid', '=', self.env.user.id)])
+            duplicate_records = self.env['request.template'].search_count([('name_template', '=', name), ('create_uid', '=', self.env.user.id)])
             if duplicate_records > 0:
                 raise UserError('Dữ liệu không hợp lệ!')
             template = self.env['request.template'].create({
-                'name': name,
+                'name_template': name,
                 'request_id': request_id,
                 'type': type or search_request_request.type
             })
             return {
                 "id": template.id,
-                "name": template.name,
+                "name": template.name_template,
                 "type": template.type,
                 "request_id": template.request_id.id
             }
@@ -188,12 +188,12 @@ class RequestTemplate(models.Model):
             raise ValidationError(error)
         author_department = self.env.user.current_department_id
         vals = self.env['request.request']._prepare_request_vals_from_api(data, author_department)
-        vals['name'] = 'Draft - %s' % data.get('name_template', '')
+        vals['name_template'] = data.get('name_template', '')
         vals['auto_delete'] = True
         template = self.with_context(not_push_notify=True).create(vals)
         return {
             "id": template.id,
-            "name": template.name,
+            "name": template.name_template,
             "type": template.type,
         }
         
@@ -209,7 +209,7 @@ class RequestTemplate(models.Model):
         template.write(vals)
         return {
             "id": template.id,
-            "name": template.name,
+            "name": template.name_template,
             "type": template.type,
         }
     
@@ -266,6 +266,7 @@ class RequestTemplate(models.Model):
                 budget.append(val)
 
             res = {
+                "name_template": clone_request.name_template or '',
                 "name_request": clone_request.name_request or '',
                 "service_id": clone_request.service_id.id or '',
                 "service_name": clone_request.service_id.name or '',
