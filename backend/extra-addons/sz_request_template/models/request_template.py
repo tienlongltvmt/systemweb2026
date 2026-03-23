@@ -30,6 +30,24 @@ class RequestTemplate(models.Model):
                                            'value_id',
                                            string='Attribute Value')
     parent_stage_ids = fields.Many2many('request.stage', 'request_template_bas_request_stage_rel', 'request_id', 'stage_id')
+    done_attachment_ids = fields.Many2many('ir.attachment', 'request_template_done_attachment_rel', 'request_id',
+                                           'attachment_id')
+    wait_done_attachment_ids = fields.Many2many('ir.attachment', 'request_template_wait_done_attachment_rel', 'request_id',
+                                                'attachment_id')
+    group_noti_ids = fields.Many2many('bas.group.noti', 'request_template_group_noti_rel', 'request_id', 'group_id',
+                                      string='Nhóm nhận thông tin')
+    user_ids = fields.Many2many('res.users', 'request_template_user_rel', 'request_id', 'user_id')
+    prev_request_ids = fields.Many2many(comodel_name='request.request', relation='request_template_request_sequence_rel',
+                                        column1='prev_request_id', column2='next_request_id',
+                                        string=_('Previous Requests'), help=_('Using to define which tasks need to '
+                                                                              'finish before this task can be perform'))
+    next_request_ids = fields.Many2many(comodel_name='request.request', relation='request_template_request_sequence_rel',
+                                        column1='next_request_id', column2='prev_request_id')
+    returned_request_ids = fields.Many2many(comodel_name='request.request',
+                                            relation='request_template_request_return_rework_rel',
+                                            column1='returned_request_id', column2='rework_request_id')
+    rework_request_ids = fields.Many2many(comodel_name='request.request', relation='request_template_request_return_rework_rel',
+                                          column1='rework_request_id', column2='returned_request_id')
 
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
