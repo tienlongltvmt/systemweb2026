@@ -61,7 +61,9 @@ class RequestTemplate(models.Model):
         published_model_action.extend([
             'get_list',
             'save_template',
-            'delete_template'
+            'delete_template',
+            'create_draft_template',
+            'update_draft_template',
         ])
         return published_model_action
 
