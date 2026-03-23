@@ -125,7 +125,7 @@ class RequestTemplate(models.Model):
         return True
     
     def create_draft_template(self, data):
-        error = self.env['request.request'].env_validate_vals_create_request_api(data)
+        error = self.env['request.request']._validate_vals_create_request_api(data)
         if error:
             raise ValidationError(error)
         author_department = self.env.user.current_department_id
@@ -143,7 +143,7 @@ class RequestTemplate(models.Model):
         template = self.env['request.template'].browse(id).exists()
         if not template:
             raise ValidationError('Không tồn tại template có id ' + str(id) + '!')
-        error = self.env['request.request'].env_validate_vals_create_request_api(data)
+        error = self.env['request.request']._validate_vals_create_request_api(data)
         if error:
             raise ValidationError(error)
         author_department = self.env.user.current_department_id
