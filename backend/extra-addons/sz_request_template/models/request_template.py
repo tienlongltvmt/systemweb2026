@@ -24,6 +24,12 @@ class RequestTemplate(models.Model):
         'request_template_request_rel', 'related_to_id', 'related_id',
         string='Related to requests',
         help="Requests that have references to this request")
+    attribute_ids = fields.Many2many('bas.attribute', 'request_template_request_attribute_rel', 'request_id', 'attribute_id',
+                                     string="Attribute")
+    attribute_value_ids = fields.Many2many('bas.attribute.value', 'request_template_request_attribute_value_rel', 'request_id',
+                                           'value_id',
+                                           string='Attribute Value')
+    parent_stage_ids = fields.Many2many('request.stage', 'request_template_bas_request_stage_rel', 'request_id', 'stage_id')
 
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
