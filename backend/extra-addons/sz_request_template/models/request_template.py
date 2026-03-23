@@ -50,7 +50,12 @@ class RequestTemplate(models.Model):
                                           column1='rework_request_id', column2='returned_request_id')
     follower_ids = fields.Many2many(comodel_name='res.users', relation='request_template_follower',
                                     column1='request_id', column2='user_id', string=_('Followers'))
-
+    
+    @api.depends('parent_id', 'parent_id.root_request_id')
+    def _compute_root_request(self):
+        for r in self:
+            r.root_request_id = False
+    
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
         published_model_action.extend([
