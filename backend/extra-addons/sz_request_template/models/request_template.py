@@ -1,21 +1,19 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, tools
 from odoo.exceptions import ValidationError, MissingError, AccessError, UserError
+from datetime import datetime, timedelta, date
 import json
 
 
 class RequestTemplate(models.Model):
     _name = 'request.template'
+    _inherit = 'request.request'
     _description = _('Request Template')
 
     name = fields.Char(string='Tên mẫu')
-    request_id = fields.Many2one(comodel_name='request.request', string=_('Bản yêu cầu'), required=True)
-    type = fields.Selection([
-        ('cms', 'CMS'),
-        ('task', 'Task'),
-        ('service_desk', 'Service Desk'),
-        ('project ', 'Project')], string='Loại bản mẫu')
+    auto_delete = fields.Boolean(string='Tự động xóa', default=False)
+    request_id = fields.Many2one(comodel_name='request.request', string=_('Bản yêu cầu'))
 
     def _get_published_model_action(self):
         published_model_action = super(RequestTemplate, self)._get_published_model_action()
@@ -82,3 +80,169 @@ class RequestTemplate(models.Model):
             else:
                 raise MissingError(f'Không tìm thấy HS/giao viêc/dịch vụ với ID {record}')
         return True
+    
+    def create_draft_template(self, data):
+        error = self.env['request.request'].env_validate_vals_create_request_api(data)
+        if error:
+            raise ValidationError(error)
+        author_department = self.env.user.current_department_id
+        vals = self.env['request.request']._prepare_request_vals_from_api(data, author_department)
+        vals['name'] = data.get('name_template', '')
+        vals['auto_delete'] = True
+        template = self.with_context(not_push_notify=True).create(vals)
+        return {
+            "id": template.id,
+            "name": template.name,
+            "type": template.type,
+        }
+        
+    def update_draft_template(self, id, data):
+        template = self.env['request.template'].browse(id).exists()
+        if not template:
+            raise ValidationError('Không tồn tại template có id ' + str(id) + '!')
+        error = self.env['request.request'].env_validate_vals_create_request_api(data)
+        if error:
+            raise ValidationError(error)
+        author_department = self.env.user.current_department_id
+        vals = self.env['request.request']._prepare_request_vals_from_api(data, author_department)
+        template.write(vals)
+        return {
+            "id": template.id,
+            "name": template.name,
+            "type": template.type,
+        }
+    
+    def clone_request(self, source_id, user, **kwargs):
+        clone_request = self.sudo().search([('id', '=', source_id)])
+        if not clone_request:
+            return {
+                'RESULT': _('ERROR'),
+                'MESSAGE': _('Không tìm được thông tin bản nháp!'),
+            }
+
+        try:
+            attribute_ids = []
+            attribute_obj = clone_request.attribute_ids
+            for attr in attribute_obj:
+                attribute_value = []
+                for v in attr.line_ids.mapped('attribute_value_id'):
+                    select = False
+                    if v.id in clone_request.attribute_value_ids.ids:
+                        select = True
+                    vl = {
+                        'id': v.id,
+                        'name': v.name or '',
+                        'code': v.code or '',
+                        'select': select
+                    }
+                    attribute_value.append(vl)
+                val = {
+                    'id': attr.id,
+                    'name': attr.name or '',
+                    'code': attr.code or '',
+                    'attribute_value': attribute_value
+                }
+                attribute_ids.append(val)
+
+            budget = []
+            for b in clone_request.budget_lines:
+                val = {
+                    'department_id': b.department_id.id or '',
+                    'department_code': b.department_id.code or '',
+                    'department_name': b.department_id.name or '',
+                    'fund_center_id': b.fund_center_id.id or '',
+                    'fund_center_code': b.fund_center_id.code or '',
+                    'fund_center_name': b.fund_center_id.name or '',
+                    'cost_department_id': b.cost_department_id.id or '',
+                    'cost_department_code': b.cost_department_id.code or '',
+                    'cost_department_name': b.cost_department_id.name or '',
+                    'commitment_group_id': b.commitment_group_id.id or '',
+                    'commitment_group_code': b.commitment_group_id.code or '',
+                    'commitment_group_name': b.commitment_group_id.name or '',
+                    'budget_amount': b.budget_amount or 0,
+                    'advance_amount': b.advance_amount or 0,
+                }
+                budget.append(val)
+
+            res = {
+                "name_request": clone_request.name_request or '',
+                "service_id": clone_request.service_id.id or '',
+                "service_name": clone_request.service_id.name or '',
+                "service_code": clone_request.service_id.code or '',
+                "type_id": clone_request.type_id.id or '',
+                "type_name": clone_request.type_id.name or '',
+                "type_code": clone_request.type_id.code or '',
+                "document_type_id": clone_request.document_type_id.id or '',
+                "document_type_name": clone_request.document_type_id.name or '',
+                "category_id": clone_request.category_id.id or '',
+                "category_name": clone_request.category_id.name or '',
+                "category_code": clone_request.category_id.code or '',
+                "list_attribute_id": attribute_ids,
+                # "list_attribute_value_id": attr_value_ids,
+                "list_attribute_value_id": [],
+                "assign_department_id": clone_request.assign_department.id or '',
+                "assign_department_name": clone_request.assign_department.name or '',
+                "assign_department_code": clone_request.assign_department.code or '',
+                "user_id": clone_request.user_id.id or '',
+                "user_name": clone_request.user_id.name or '',
+                "default_impact": clone_request.default_impact or '',
+                "default_urgency": clone_request.default_urgency or '',
+                "reason_id": clone_request.reason_id.id or '',
+                "reason_name": clone_request.reason_id.name or '',
+                "note": clone_request.note or '',
+                "security_level": clone_request.security_level or '',
+                "author_department_id": clone_request.author_department_id.id or '',
+                "author_department_name": clone_request.author_department_id.name or '',
+                "author_department_code": clone_request.author_department_id.code or '',
+                "partner_department_id": clone_request.partner_department_id.id or '',
+                "partner_department_name": clone_request.partner_department_id.name or '',
+                "partner_department_code": clone_request.partner_department_id.code or '',
+                "request_text": tools.html2plaintext(clone_request.request_text) or '',
+                "request_text_html": clone_request.request_text or '',
+                # "worklist_line_ids": worklist,
+                # "deliverables_line": deliverables,
+                "chanel_ids": [],
+                # "allow_level_pass": clone_request.allow_level_pass or '',
+                "project_management_id": clone_request.project_management_id.id or '',
+                "project_management_name": clone_request.project_management_id.name or '',
+                "project_id": clone_request.project_id.id or '',
+                "project_name": clone_request.project_id.name or '',
+                "project_code": clone_request.project_id.code or '',
+                "project_name_sap": clone_request.project_id.name_sap or '',
+                "budget_lines": budget,
+                "short_name": clone_request.short_name or '',
+                "valid_date": clone_request.valid_date.strftime(
+                    '%Y-%m-%d %H:%M:%S') if clone_request.valid_date else '',
+                "fund_type": clone_request.fund_type or '',
+                "personal_responsible_id": clone_request.personal_responsible_id.id or '',
+                "personal_responsible_name": clone_request.personal_responsible_id.name or '',
+                "request_type": clone_request.type or '',
+                "unit_code_id": clone_request.unit_code_id.id or '',
+                "unit_code_name": clone_request.unit_code_id.name or '',
+                "urgency_reason": clone_request.urgency_reason or '',
+                "number_of_artifacts": clone_request.number_of_artifacts or 1
+            }
+
+            if clone_request.type != 'cms' or clone_request.type_id.undefined:
+                deadline_time = ''
+                if clone_request.deadline_date:
+                    default_calendar = self.env.user.company_id.resource_calendar_id
+                    deadline_time = (clone_request.calendar_id or default_calendar).compute_working_day(
+                        from_datetime=datetime.now(),
+                        delta=clone_request.bas_limit_time)
+                res.update(deadline_date=deadline_time)
+
+            return_data = {
+                'RESULT': _('SUCCESS'),
+                'MESSAGE': _('Nhân bản thành công!'),
+                'clone_request': res,
+            }
+        except ValueError as e:
+            res = {
+                'RESULT': 'ERROR',
+                'MESSAGE': 'Không thể nhân bản công việc!',
+                'reason': e
+            }
+            return res
+        return return_data
+    
