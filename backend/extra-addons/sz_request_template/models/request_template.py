@@ -122,6 +122,7 @@ class RequestTemplate(models.Model):
             'delete_template',
             'create_draft_template',
             'update_draft_template',
+            'get_data_for_detail_api'
         ])
         return published_model_action
 
@@ -349,4 +350,11 @@ class RequestTemplate(models.Model):
     
     def check_detail_request_security(self, raise_exception=True):
         return False
+    
+    def get_data_for_detail_api(self, org_level=4, view_type='web', request_password=None):
+        data = self.get_request_detail_data(get_children=False)
+        return {
+            'DATA': data,
+            'VIEW': self.get_views(view_type=view_type),
+        }
     
