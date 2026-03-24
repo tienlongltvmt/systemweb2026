@@ -347,3 +347,6 @@ class RequestTemplate(models.Model):
             return res
         return return_data
     
+    def check_detail_request_security(self, raise_exception=True):
+        return False
+    
