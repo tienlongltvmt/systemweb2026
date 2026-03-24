@@ -3593,7 +3593,7 @@ class RequestRequest(models.Model):
         input_attr_val_set = set(attribute_value_ids)
 
         # Chuẩn hóa department_id
-        input_dept_id = assign_department_id or False
+        input_dept_id = department_id or False
 
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
         for kind_line in request_type.kind_line_ids:
