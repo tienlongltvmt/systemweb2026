@@ -95,7 +95,7 @@ const DepartmentJob = (props) => {
         resolver: yupResolver({}),
     });
     const date = new Date();
-    const firstDayMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+    const firstDayMonth = new Date(date.getFullYear(), 0, 1);
     const lastDayMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0);
     const firstDay = new DateObject(firstDayMonth);
     const lastDay = new DateObject(lastDayMonth);
