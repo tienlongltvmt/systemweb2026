@@ -185,6 +185,7 @@ const ZoneLeft = forwardRef((props, ref) => {
         setValue,
         trigger,
         setError,
+        clearErrors,
         formState: { errors },
     } = useForm({
         resolver: yupResolver(createValidationSchema(objectivesData)),
@@ -350,8 +351,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                             isPeriodValid = false;
                             setError(fieldPath, {
                                 type: 'period_mismatch',
-                                message: 'Giá trị và tổng giá trị giao không giống nhau',
+                                message: 'Cần bổ sung giá trị cho từng kỳ báo cáo',
                             });
+                        } else {
+                            // Xóa lỗi mismatch cũ khi giá trị đã khớp lại sau khi chỉnh trong popup.
+                            clearErrors(fieldPath);
                         }
                     });
                 });
@@ -1170,6 +1174,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                         if (kpiId && monthItemId) {
                             props.onUpdateKpiPeriods(kpiId, monthItemId, updatedPeriods);
                         }
+
+                        // Popup chỉ cho confirm khi tổng tuần = giá trị tháng,
+                        // nên có thể xóa ngay lỗi mismatch đang hiển thị ở field ngoài.
+                        const fieldPath = `kpi_data.${selectedKPIForGiao.uniqueKey}.value`;
+                        clearErrors(fieldPath);
                     }
                     setOpenGiaoKPIThang(false);
                     setSelectedKPIForGiao(null);

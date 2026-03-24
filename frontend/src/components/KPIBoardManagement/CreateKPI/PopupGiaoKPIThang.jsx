@@ -31,6 +31,7 @@ export default function PopupGiaoKPIThang({
     // Mảng giá trị giao theo từng period_id (theo amount)
     const [weekValues, setWeekValues] = useState([]);
     const [showWarningDialog, setShowWarningDialog] = useState(false);
+    const [showInputError, setShowInputError] = useState(false);
 
     // Khi mở popup, đồng bộ lại giá trị tuần từ periods (period_ids.amount)
     useEffect(() => {
@@ -43,6 +44,7 @@ export default function PopupGiaoKPIThang({
             return p && p.amount !== undefined && p.amount !== null ? String(p.amount) : '';
         });
         setWeekValues(amounts);
+        setShowInputError(false);
     }, [open, periods, isQualitative, totalMonthlyValue]);
 
     const handleClose = () => {
@@ -87,8 +89,11 @@ export default function PopupGiaoKPIThang({
 
         if (sum !== total) {
             setShowWarningDialog(true);
+            setShowInputError(true);
             return;
         }
+
+        setShowInputError(false);
 
         // Ghép giá trị tuần vào period_ids theo đúng cấu trúc API
         const updatedPeriods = Array.isArray(periods)
@@ -185,7 +190,9 @@ export default function PopupGiaoKPIThang({
                                             style: { textAlign: 'center' },
                                         },
                                     }}
-                                    className="popup-giao-kpi-thang__input"
+                                    className={`popup-giao-kpi-thang__input ${
+                                        showInputError ? 'popup-giao-kpi-thang__input--error' : ''
+                                    }`}
                                 />
                             </Box>
                         );
@@ -244,7 +251,7 @@ export default function PopupGiaoKPIThang({
                     color: '#151515',
                     textAlign: 'center',
                 }}>
-                    Tổng giá trị các tuần phải bằng tổng giá trị tháng, nếu bạn đóng giá trị sẽ không được lưu.
+                    Tổng giá trị các kỳ báo cáo phải bằng giá trị kỳ kế hoạch, nếu bạn đóng giá trị sẽ không được lưu.
                 </Typography>
             </CommonDialog>
         </>

@@ -82,6 +82,12 @@
         }
     }
 
+    &__input--error {
+        .MuiOutlinedInput-root {
+            border: 1px solid #f44336;
+        }
+    }
+
     &__total-row {
         margin-top: 16px;
     }
