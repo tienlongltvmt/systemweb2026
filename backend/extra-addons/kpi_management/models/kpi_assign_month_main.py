@@ -345,6 +345,13 @@ class KPIAssignMonthMain(models.Model):
                 'amount': item.get('amount', 0),
                 'objective_month_item_id': item.get('objective_month_item_id', False),
             }
+            period_ids = item.get('period_ids', [])
+            period_vals = []
+            for period in period_ids:
+                if period.get('report_period_id', False):
+                    period_vals.append((0, 0, {'report_period_id': period.get('report_period_id', False), 'amount': period.get('amount', 0)}))
+            if period_vals:
+                item_val['period_report_ids'] = period_vals
             items_data.append((0, 0, item_val))
         assign_val['item_ids'] = items_data
         assign = self.create(assign_val)
