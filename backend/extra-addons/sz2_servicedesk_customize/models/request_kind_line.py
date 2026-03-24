@@ -303,7 +303,7 @@ class RequestKindLine(models.Model):
         input_dept_id = department and department.id or False
         
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
-        for kind_line in request_type.kind_line_ids:
+        for kind_line in request_type.kind_line_ids.sorted(key=lambda r: not r.department_id):
             if kind_line.active is False:
                 continue
             # 1. Kiểm tra Category (Loại công việc)
@@ -317,6 +317,8 @@ class RequestKindLine(models.Model):
 
             # 2. Kiểm tra Department (Phòng ban)
             workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
+            if not input_dept_id and kind_line.department_id:
+                continue
             if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
                 continue
 
@@ -380,7 +382,7 @@ class RequestKindLine(models.Model):
         """
         workflows = self._get_workflow(request_type=request.type_id,
                                   request_category=request.category_id,
-                                  department=request.author_department_id,
+                                  department=request.assign_department or request.author_department_id,
                                   attributes=request.attribute_ids,
                                   attribute_values=request.attribute_value_ids)
         # SUAP-1527
