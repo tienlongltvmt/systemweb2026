@@ -511,11 +511,8 @@ class KPIAssignMonthMain(models.Model):
 
     def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False, objective_month_items=[], show_all_objectives=False):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
-        if self.kpi_plan_id:
-            # objective_year_items = self.kpi_plan_id.item_ids.mapped('objective_year_item_id')
-            # objective_month_items = self.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
-            objective_year_items = self.item_ids.mapped('objective_year_item_id')
-            objective_month_items = self.item_ids.mapped('objective_month_item_id').ids
+        objective_year_items = self.item_ids.mapped('objective_year_item_id')
+        objective_month_items = self.item_ids.mapped('objective_month_item_id').ids
         if self.related_assign_ids:
             objective_year_items = self.related_assign_ids.item_ids.mapped('objective_year_item_id')
             objective_month_items = self.related_assign_ids.item_ids.mapped('objective_month_item_id').ids
