@@ -113,8 +113,8 @@ const CommentAndAttachComponent = (props) => {
             handleCheckFileMax(true)
             setErrorMessage("Vui Lòng Xóa File Lỗi")
             const item = errorFiles[0];
-            if (item.size > 10485760) {
-                setErrorMessage('Dung lượng vượt quá 10MB');
+            if (item.size > 104857600) {
+                setErrorMessage('Dung lượng vượt quá 100MB');
             }
             else {
                 setErrorMessage("Vui Lòng Xóa File Lỗi")
@@ -143,8 +143,8 @@ const CommentAndAttachComponent = (props) => {
     const handleClickComment = () => {
         if (stateComment?.errorFiles && stateComment?.errorFiles?.length > 0) {
             const item = stateComment?.errorFiles[0];
-            if (item.size > 10485760) {
-                setErrorMessage('Dung lượng vượt quá 10MB');
+            if (item.size > 104857600) {
+                setErrorMessage('Dung lượng vượt quá 100MB');
             }
             else {
                 setErrorMessage("Vui Lòng Xóa File Lỗi")

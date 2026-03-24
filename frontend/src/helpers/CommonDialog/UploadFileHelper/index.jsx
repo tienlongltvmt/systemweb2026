@@ -53,7 +53,7 @@ const UploadFileHelper = (props,ref) => {
             if (!_.isEmpty(acceptedFiles)) {
                 acceptedFiles.map(item => {
                   const extension = item?.path?.split('.')?.at(-1);
-                    if (item.size > 10485760 || !fileExtensions.includes(extension?.toLowerCase())) {
+                    if (item.size > 104857600 || !fileExtensions.includes(extension?.toLowerCase())) {
                       errorsFiles.push(item);
                     } else {
                         listAcceptFiles.push(item);
@@ -210,7 +210,7 @@ const UploadFileHelper = (props,ref) => {
                           className={classes.nameFileError}
                           style={customStyleName}
                         >
-                          {file?.name} &nbsp; {'=> file vuot qua 10MB'}
+                          {file?.name} &nbsp; {'=> file vuot qua 100MB'}
                         </Box>
                         {
                             timeline &&   <Box className={classes.groupInfo}>
