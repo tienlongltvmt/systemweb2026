@@ -513,9 +513,12 @@ class KPIAssignMonthMain(models.Model):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
         objective_year_items = self.item_ids.mapped('objective_year_item_id')
         objective_month_items = self.item_ids.mapped('objective_month_item_id').ids
+        if not objective_year_items and self.kpi_plan_id:
+            objective_year_items = self.kpi_plan_id.item_ids.mapped('objective_year_item_id')
+            objective_month_items = self.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
         if self.related_assign_ids:
-            objective_year_items = self.related_assign_ids.item_ids.mapped('objective_year_item_id')
-            objective_month_items = self.related_assign_ids.item_ids.mapped('objective_month_item_id').ids
+            objective_year_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_year_item_id')
+            objective_month_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
         if self.monthly_period_id:
             monthly_period_id = self.monthly_period_id.id
         if not objective_year_items and self.kpi_objective_month_main_id:
