@@ -126,7 +126,7 @@ const CommentAndAttachComponent = (props) => {
         if (key === 'files') {
             if (!_.isEmpty(value)) {
                 value.map((item) => {
-                    if (item.size > 10485760) {
+                    if (item.size > 104857600) {
                         listError = [...listError, item];
                         setTxtMaxFile(t('file_se_khong_duoc_gui_do_vuot_qua_10mb'));
                     } else {
