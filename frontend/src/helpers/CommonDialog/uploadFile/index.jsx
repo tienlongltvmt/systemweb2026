@@ -38,7 +38,7 @@ const UploadFile = (props) => {
             const listErrorType = [];
             if (!_.isEmpty(acceptedFiles)) {
                 acceptedFiles.map(item => {
-                    if (item.size > 10485760) {
+                    if (item.size > 104857600) {
                         listErrorFiles.push(item);
                     } else {
                         listAcceptFiles.push(item);
@@ -134,7 +134,7 @@ const UploadFile = (props) => {
                             {listErrorsFile.map((file, index) => (
                                 <Box className={classes.groupFile} key={index}>
                                     <Box className={classes.nameFileError} style={customStyleName}>
-                                        {file?.name} &nbsp; {'=> file vuot qua 10MB'}
+                                        {file?.name} &nbsp; {'=> file vuot qua 100MB'}
                                     </Box>
                                     <Box onClick={() => deleteFileEror(file)}>
                                         <img src={iconClose} alt='' className={classes.iconClose} />

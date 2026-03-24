@@ -1605,6 +1605,9 @@ const TableTargetAllocation = forwardRef(
                                                 const parentDisplayValue = item?.kpi_id?.kpi_type === 'qualitative'
                                                     ? (item?.kpi_id?.amount ?? item?.amount ?? '')
                                                     : periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0);
+                                                const parentTotalDisplay = item?.kpi_id?.kpi_type === 'qualitative'
+                                                    ? parentDisplayValue
+                                                    : totalFromEmployees;
 
                                                 // KPI có period_ids: render parent row + period rows khi expand
                                                 if (hasPeriods) {
@@ -1642,20 +1645,18 @@ const TableTargetAllocation = forwardRef(
                                                                     )}
                                                                 </TableCell>
                                                                 <TableCell className='ta-td-cell'>
-                                                                    {item?.kpi_id?.kpi_type !== 'qualitative' && (
-                                                                        <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
-                                                                            <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{totalFromEmployees}</TypographySystem>
-                                                                            {shouldShowWarning(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type) && (
-                                                                                <Box title={getWarningMessage(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type)} style={{ transform: 'translateY(3px)', cursor: 'pointer' }}>
-                                                                                    <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
-                                                                                        <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5'/>
-                                                                                        <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round'/>
-                                                                                        <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000'/>
-                                                                                    </svg>
-                                                                                </Box>
-                                                                            )}
-                                                                        </Box>
-                                                                    )}
+                                                                    <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
+                                                                        <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{parentTotalDisplay}</TypographySystem>
+                                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && shouldShowWarning(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type) && (
+                                                                            <Box title={getWarningMessage(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type)} style={{ transform: 'translateY(3px)', cursor: 'pointer' }}>
+                                                                                <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                                    <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5'/>
+                                                                                    <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round'/>
+                                                                                    <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000'/>
+                                                                                </svg>
+                                                                            </Box>
+                                                                        )}
+                                                                    </Box>
                                                                 </TableCell>
                                                             </TableRow>
                                                             {/* Period rows khi expand */}
@@ -1678,29 +1679,27 @@ const TableTargetAllocation = forwardRef(
                                                                             )}
                                                                         </TableCell>
                                                                         <TableCell className='ta-td-cell'>
-                                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
-                                                                                <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
-                                                                                    <TypographySystem
-                                                                                        variant='label'
-                                                                                        tag='p'
-                                                                                        style={{ textAlign: 'center' }}
+                                                                            <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
+                                                                                <TypographySystem
+                                                                                    variant='label'
+                                                                                    tag='p'
+                                                                                    style={{ textAlign: 'center' }}
+                                                                                >
+                                                                                    {item?.kpi_id?.kpi_type === 'qualitative' ? (period?.amount ?? '') : periodTotal}
+                                                                                </TypographySystem>
+                                                                                {item?.kpi_id?.kpi_type !== 'qualitative' && shouldShowWarning(period?.amount, periodTotal, item?.kpi_id?.kpi_type) && (
+                                                                                    <Box
+                                                                                        title={getWarningMessage(period?.amount, periodTotal, item?.kpi_id?.kpi_type)}
+                                                                                        style={{ transform: 'translateY(3px)', cursor: 'pointer' }}
                                                                                     >
-                                                                                        {periodTotal}
-                                                                                    </TypographySystem>
-                                                                                    {shouldShowWarning(period?.amount, periodTotal, item?.kpi_id?.kpi_type) && (
-                                                                                        <Box
-                                                                                            title={getWarningMessage(period?.amount, periodTotal, item?.kpi_id?.kpi_type)}
-                                                                                            style={{ transform: 'translateY(3px)', cursor: 'pointer' }}
-                                                                                        >
-                                                                                            <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
-                                                                                                <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5' />
-                                                                                                <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round' />
-                                                                                                <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000' />
-                                                                                            </svg>
-                                                                                        </Box>
-                                                                                    )}
-                                                                                </Box>
-                                                                            )}
+                                                                                        <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                                            <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5' />
+                                                                                            <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round' />
+                                                                                            <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000' />
+                                                                                        </svg>
+                                                                                    </Box>
+                                                                                )}
+                                                                            </Box>
                                                                         </TableCell>
                                                                     </TableRow>
                                                                 );
@@ -1815,7 +1814,15 @@ const TableTargetAllocation = forwardRef(
                                                                     </Box>
                                                                 )}
                                                             </Box>
-                                                            ) : null}
+                                                            ) : (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {warningValue ?? ''}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
                                                     </TableRow>
                                                 );

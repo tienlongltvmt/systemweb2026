@@ -1602,9 +1602,9 @@ const NewCreateProFileContainer = (props) => {
         if (key === 'files') {
             if (!_.isEmpty(value)) {
                 value.map((item) => {
-                    if (item.size > 10485760) {
+                    if (item.size > 104857600) {
                         listError = [...listError, item];
-                        setTxtMaxFile('File sẽ không được gửi do vượt quá 10MB');
+                        setTxtMaxFile('File sẽ không được gửi do vượt quá 100MB');
                     } else {
                         listAgree = [...listAgree, item];
                         listFiles = [...listFiles, item];
