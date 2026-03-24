@@ -54,6 +54,7 @@ import { listTimeDuration } from './constant';
 import Divider from '@newCommon/Divider';
 import SideBarSchedule from './SideBarSchedule';
 import { getDocumentTypeListAction } from '@services/actions/department';
+import TypographySystem from '@newCommon/Typography';
 
 function NewCreateProFile(props) {
     const {
@@ -147,6 +148,22 @@ function NewCreateProFile(props) {
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [isTrueWL, setIsTrueWL] = useState(true);
     const DRAFT_PREFIX = '[Bản nháp] ';
+    /** Tên gửi API khi tick "Lưu làm biểu mẫu" + Lưu nháp: không dùng tiền tố nháp. */
+    const stripDraftTemplateNamePrefix = (raw) => {
+        let s = String(raw ?? '').trim();
+        if (!s) return '';
+        const prefixes = [
+            DRAFT_PREFIX,
+            '[Bản nháp]',
+        ];
+        for (const p of prefixes) {
+            if (s.startsWith(p)) {
+                s = s.slice(p.length).trim();
+                break;
+            }
+        }
+        return s.trim();
+    };
     const [openDraftDialog, setOpenDraftDialog] = useState(false);
     const [draftTemplateName, setDraftTemplateName] = useState(DRAFT_PREFIX);
     const [draftNameError, setDraftNameError] = useState(null);
@@ -834,16 +851,18 @@ function NewCreateProFile(props) {
     const handleSaveDraftDirect = () => {
         const nameClone = getValues('name_clone');
         if (!nameClone || !String(nameClone).trim()) {
-            setDraftTemplateName((prev) => {
-                const next = prev && String(prev).trim() !== '' ? String(prev) : DRAFT_PREFIX;
-                return next.startsWith(DRAFT_PREFIX) ? next : `${DRAFT_PREFIX}${next}`;
-            });
-            setOpenDraftDialog(true);
+            toastFail('Chưa nhập tên biểu mẫu');
+            return;
+        }
+        const name_template = stripDraftTemplateNamePrefix(String(nameClone).trim());
+        if (!name_template) {
+            toastFail('Chưa nhập tên biểu mẫu');
             return;
         }
         const params = {
             ...getValues(),
             isSaveTemplate: false,
+            name_template,
         };
         delete params.start;
         if (typeof saveDraftTemplate === 'function') {
@@ -1812,7 +1831,7 @@ function NewCreateProFile(props) {
                             onClick: handleSaveDraftTemplate,
                         }}
                     >
-                        <Box>
+                        <Box mb={2}>
                             <TextFieldDefault
                                 title='Tên biểu mẫu'
                                 placeholder='Nhập tên biểu mẫu'
@@ -1826,6 +1845,16 @@ function NewCreateProFile(props) {
                                 maxLength={100}
                             />
                         </Box>
+
+                        {fileUpload && fileUpload.length > 0 && (
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                style={{ color: '#EE0000' }}
+                            >
+                                Các tài liệu đính kèm sẽ không được lưu lại, hãy đính kèm tài liệu khi bạn quyết định gửi tờ trình.
+                            </TypographySystem>
+                        )}
                     </CommonDialog>
                 </>
             ) : (

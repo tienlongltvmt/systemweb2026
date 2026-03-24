@@ -2,7 +2,7 @@ import * as React from 'react';
 import { bindActionCreators, compose } from 'redux';
 import { connect, useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams, withRouter } from 'react-router';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import * as _ from 'lodash';
 import * as getThemeAction from '@actions/theme';
 import * as getReasonAction from '@actions/reason';
@@ -280,6 +280,25 @@ const NewCreateProFileContainer = (props) => {
     // };
     const workStatus = useSelector((state) => state.work.status);
     const dataCloneWork = useSelector((s) => s.work.dataCloneWork);
+    const workErrors = useSelector((state) => state.work.errors);
+    const prevIsLoadingCloneRef = useRef(false);
+    /** Sau clone thành công: đang chờ get_data_for_detail_api; tắt loading khi có processWork hoặc lỗi detail. */
+    const awaitingDetailAfterCloneRef = useRef(false);
+    const errorsSnapshotBeforeDetailRef = useRef(null);
+
+    /**
+     * Chỉ tắt loading khi clone_request thất bại.
+     * Khi clone thành công: giữ loading cho đến khi get_data_for_detail_api xong (ProfileInfomation set false khi có processWork).
+     */
+    useEffect(() => {
+        const loading = workStatus?.isLoadingClone;
+        if (prevIsLoadingCloneRef.current === true && loading === false) {
+            if (!workStatus.isCloneWork) {
+                setIsLoadingBindingClone(false);
+            }
+        }
+        prevIsLoadingCloneRef.current = loading;
+    }, [workStatus?.isLoadingClone, workStatus?.isCloneWork]);
 
     useEffect(() => {
         // get data clone TODO
@@ -290,10 +309,34 @@ const NewCreateProFileContainer = (props) => {
                 setSavedDataCloneWork(dataCloneWork);
             }
             setBiddingRequest(dataCloneWork?.bid_forwarding_request_id);
+            errorsSnapshotBeforeDetailRef.current = workErrors;
+            awaitingDetailAfterCloneRef.current = true;
             getWorkDetail(state && state?.id ? state?.id : idClone ? +idClone : null);
             workActionCreators.resetWork();
         }
     }, [workStatus]);
+
+    /** Clone thành công + get_data_for_detail_api lỗi: tắt loading (không có processWork). */
+    useEffect(() => {
+        if (!awaitingDetailAfterCloneRef.current || !isLoadingBindingClone) {
+            return;
+        }
+        if (workErrors && workErrors !== errorsSnapshotBeforeDetailRef.current) {
+            setIsLoadingBindingClone(false);
+            awaitingDetailAfterCloneRef.current = false;
+        }
+    }, [workErrors, isLoadingBindingClone]);
+
+    /** Đồng bộ ref khi đã có chi tiết (ProfileInfomation cũng gọi setIsLoadingBindingClone(false)). */
+    useEffect(() => {
+        if (!idClone || !processWork) {
+            return;
+        }
+        const pid = processWork?.id ?? processWork?.request_id;
+        if (pid != null && +pid === +idClone) {
+            awaitingDetailAfterCloneRef.current = false;
+        }
+    }, [processWork, idClone]);
 
     useEffect(() => {
         if (id && processWork) {
@@ -1912,7 +1955,12 @@ const NewCreateProFileContainer = (props) => {
     }, [convertDepartmentList]);
 
     const handleCloneWork = async (event) => {
-        const request_id = +event?.id;
+        const rawId = event?.id ?? event?.request_id ?? event?.value;
+        const request_id = Number(rawId);
+        if (!Number.isFinite(request_id) || request_id <= 0) {
+            toastFail('Không xác định được mã biểu mẫu (request_id).');
+            return false;
+        }
         const { cloneWork } = workActionCreators;
         history.push({ pathname: PATH_ROUTE.newCreateProfile, state: { id } });
         setIdClone(request_id);
@@ -1922,7 +1970,12 @@ const NewCreateProFileContainer = (props) => {
     };
 
     const handleCloneWorkWithTaskId = async (event) => {
-        const request_id = +event?.id;
+        const rawId = event?.id ?? event?.request_id ?? event?.value;
+        const request_id = Number(rawId);
+        if (!Number.isFinite(request_id) || request_id <= 0) {
+            toastFail('Không xác định được mã biểu mẫu (request_id).');
+            return false;
+        }
         const { cloneWork } = workActionCreators;
         history.push({
             pathname: PATH_ROUTE.newCreateProfile,
