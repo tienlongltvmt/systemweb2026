@@ -311,7 +311,7 @@ export const ItemFileErrorPopup = (props) => {
                             </Box>
                             <Box className={classes.groupNameErrorText}>
                                 <Typography className={classes.textErr}>
-                                    Dung lượng file vượt quá 10 Mb hoặc không đúng định dạng file
+                                    Dung lượng file vượt quá 100 Mb hoặc không đúng định dạng file
                                 </Typography>
                             </Box>
                         </Box>
