@@ -120,6 +120,8 @@ class RequestRequest(models.Model):
             return False
 
         request_sla = self.bas_limit_time
+        if not request_sla:
+            return False
         config = self.env['request.config.warning'].search([
             ('sla_from', '<=', request_sla)
         ], order='sla_from desc', limit=1)
