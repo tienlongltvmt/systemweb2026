@@ -16,7 +16,6 @@ class HomeScreen(http.Controller):
         json_value = request.jsonrequest.copy()
         header_token = request.httprequest.headers.get('authorization')
         request_id = json_value.get('request_id', False)
-        template_id = json_value.get('template_id', False)
         for_bidding_request = json_value.get('for_bidding_request', False)
         try:
             token = header_token.replace('Bearer ', '')

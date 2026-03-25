@@ -418,11 +418,6 @@ class RequestRequest(models.Model):
         vals = self._prepare_request_vals_from_api(api_vals, author_department)
 
         request = self.with_context(not_push_notify=True).create(vals)
-        #Xóa draft template
-        template_id = api_vals.get('template_id', False)
-        template = self.env['request.template'].browse(template_id).exists()
-        if template and template.auto_delete:
-            template.unlink()
 
         _logger.info("[LOG PERFORMANCE] Time for create() in create_request(): %s" % (datetime.now() - t))
 

@@ -7,7 +7,7 @@
     'summary': 'Storage Data Template HS/GV/DVHT',
     'description': """ Storage Data Template HS/GV/DVHT """,
     'depends': [
-        'generic_request', 'sz2_mobile_app_api', 'sz2_servicedesk_customize', 'ai_request_api', 'sz_request_action_reason','generic_request_field','sz_request_followers','ai_request_fund','ai_request_rating','generic_request_related_doc','sz_request_history','generic_request_sla','generic_request_route_auto'
+        'generic_request'
 
     ],
     'data': [
