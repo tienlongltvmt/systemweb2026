@@ -3610,8 +3610,11 @@ class RequestRequest(models.Model):
 
             # 2. Kiểm tra Department (Phòng ban)
             workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
-            if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
+            if not input_dept_id and kind_line.department_id:
                 continue
+            if input_dept_id and kind_line.department_id:
+                if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
+                    continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
             config_attr_set = set(kind_line.attribute_ids.ids)

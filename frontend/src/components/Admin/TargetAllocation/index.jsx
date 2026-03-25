@@ -107,17 +107,21 @@ export default function TargetAllocation() {
     // Call API để lấy danh sách KPI khi có kpi_assign_id từ URL (trường hợp tạo mới - case 3)
     useEffect(() => {
         if (!id && finalQueryParams.kpi_assign_id) {
+            const filterConditions = {
+                kpi_assign_id: Number(finalQueryParams.kpi_assign_id),
+                keyword: '',
+            };
+            if (finalQueryParams.monthly_period_id) {
+                filterConditions.monthly_period_id = Number(finalQueryParams.monthly_period_id);
+            }
             dispatch(getKpiListAction({
                 login: userInfo?.login,
                 params: {
-                    filter_conditions: {
-                        kpi_assign_id: Number(finalQueryParams.kpi_assign_id),
-                        keyword: '',
-                    },
+                    filter_conditions: filterConditions,
                 },
             }));
         }
-    }, [id, finalQueryParams.kpi_assign_id, dispatch, userInfo?.login]);
+    }, [id, finalQueryParams.kpi_assign_id, finalQueryParams.monthly_period_id, dispatch, userInfo?.login]);
 
     // Call API check_create khi có department_id + monthly_period_id (case 3: tạo mới; isUpgrade=1: tạo phiên bản mới)
     const [upgradeData, setUpgradeData] = useState(null);
@@ -213,6 +217,7 @@ export default function TargetAllocation() {
             const items = employeeAssignDetail.items;
             
             // Group items theo objective_month_item_id và kpi_id
+            // Khi items có report_period_id: build period_ids cho kpi_assign_data
             const groupedByObjective = {};
             items.forEach((item) => {
                 const objectiveId = item.objective_month_item_id?.id;
@@ -234,21 +239,101 @@ export default function TargetAllocation() {
                 );
 
                 if (!existingKpi) {
-                    // Tính tổng assign_amount cho KPI này từ tất cả employees
-                    const totalAmount = items
-                        .filter((i) => 
-                            i.objective_month_item_id?.id === objectiveId && 
-                            i.kpi_id?.id === kpiId
-                        )
-                        .reduce((sum, i) => sum + (i.assign_amount || 0), 0);
+                    const hasNestedPeriods = Array.isArray(item?.period_ids) && item.period_ids.length > 0;
+                    const periodIdFromItems = item.report_period_id?.id ?? item.report_period_id;
+                    const hasReportPeriod = periodIdFromItems != null;
 
-                    // Thêm KPI mới vào group
-                    groupedByObjective[objectiveId].kpi_assign_data.push({
-                        kpi_id: item.kpi_id || {},
-                        assign_ratio: item.kpi_id?.ratio || 0,
-                        assign_amount: item.kpi_id?.ratio || 0,
-                        amount: totalAmount, // Tổng assign_amount từ tất cả employees
-                    });
+                    if (hasNestedPeriods) {
+                        const sameKpiItems = items.filter(
+                            (i) =>
+                                i.objective_month_item_id?.id === objectiveId &&
+                                i.kpi_id?.id === kpiId
+                        );
+                        const periodIds = (item.period_ids || []).map((period) => ({
+                            ...period,
+                        }));
+                        const totalAmount = periodIds.reduce((sum, period) => sum + (Number(period?.amount) || 0), 0);
+                        const employeePeriodIdsByEmployee = {};
+
+                        sameKpiItems.forEach((kpiItem) => {
+                            const empId = kpiItem.employee_id?.id ?? kpiItem.employee_id;
+                            if (empId == null) return;
+
+                            employeePeriodIdsByEmployee[empId] = Array.isArray(kpiItem?.employee_period_ids)
+                                ? kpiItem.employee_period_ids.map((employeePeriod) => ({ ...employeePeriod }))
+                                : [];
+                        });
+
+                        groupedByObjective[objectiveId].kpi_assign_data.push({
+                            kpi_id: item.kpi_id || {},
+                            assign_ratio: item.kpi_id?.ratio || 0,
+                            assign_amount: item.kpi_id?.ratio || 0,
+                            amount: totalAmount,
+                            period_ids: periodIds,
+                            employee_period_ids_by_employee: employeePeriodIdsByEmployee,
+                        });
+                    } else if (hasReportPeriod) {
+                        // Items có report_period_id: build period_ids, group theo (objective, kpi, report_period_id)
+                        const periodMap = new Map(); // periodId -> { id, description, amount }
+                        items
+                            .filter((i) =>
+                                i.objective_month_item_id?.id === objectiveId &&
+                                i.kpi_id?.id === kpiId &&
+                                (i.report_period_id?.id ?? i.report_period_id) != null
+                            )
+                            .forEach((i) => {
+                                const pid = i.report_period_id?.id ?? i.report_period_id;
+                                const assignForPeriod = items
+                                    .filter((x) =>
+                                        x.objective_month_item_id?.id === objectiveId &&
+                                        x.kpi_id?.id === kpiId &&
+                                        (x.report_period_id?.id ?? x.report_period_id) === pid
+                                    )
+                                    .reduce((sum, x) => sum + (x.assign_amount || 0), 0);
+                                const periodDesc = i.report_period_id?.description ?? i.report_period_id?.name ?? '';
+                                const periodAmountFromApi = i.report_period_id?.amount ?? i.report_period_id?.target;
+                                const periodAmount = periodAmountFromApi != null && periodAmountFromApi !== ''
+                                    ? Number(periodAmountFromApi)
+                                    : assignForPeriod;
+                                if (!periodMap.has(pid)) {
+                                    periodMap.set(pid, {
+                                        id: pid,
+                                        description: periodDesc,
+                                        amount: periodAmount,
+                                    });
+                                } else {
+                                    const existing = periodMap.get(pid);
+                                    if (existing.amount === 0 || existing.amount == null) {
+                                        existing.amount = periodAmount;
+                                    }
+                                }
+                            });
+                        const periodIds = Array.from(periodMap.values());
+                        const totalAmount = periodIds.reduce((sum, p) => sum + (Number(p?.amount) || 0), 0);
+
+                        groupedByObjective[objectiveId].kpi_assign_data.push({
+                            kpi_id: item.kpi_id || {},
+                            assign_ratio: item.kpi_id?.ratio || 0,
+                            assign_amount: item.kpi_id?.ratio || 0,
+                            amount: totalAmount,
+                            period_ids: periodIds,
+                        });
+                    } else {
+                        // Không có report_period_id: giữ logic cũ
+                        const totalAmount = items
+                            .filter((i) =>
+                                i.objective_month_item_id?.id === objectiveId &&
+                                i.kpi_id?.id === kpiId
+                            )
+                            .reduce((sum, i) => sum + (i.assign_amount || 0), 0);
+
+                        groupedByObjective[objectiveId].kpi_assign_data.push({
+                            kpi_id: item.kpi_id || {},
+                            assign_ratio: item.kpi_id?.ratio || 0,
+                            assign_amount: item.kpi_id?.ratio || 0,
+                            amount: totalAmount,
+                        });
+                    }
                 }
             });
 
@@ -258,16 +343,32 @@ export default function TargetAllocation() {
             // Lấy unique employees từ items
             const employeeMap = new Map();
             items.forEach((item) => {
-                if (item.employee_id && !employeeMap.has(item.employee_id.id)) {
-                    employeeMap.set(item.employee_id.id, {
-                        id: item.employee_id.id,
-                        name: item.employee_id.name || '',
-                        code: item.employee_id.code || '',
-                        work_email: item.employee_id.work_email || '',
-                        is_manager: item.is_manager_kpi || false,
-                        is_manager_role: item.employee_id.is_manager || false,
-                        position: item.employee_id.position || {},
+                const employeeId = item?.employee_id?.id ?? item?.employee_id;
+                if (employeeId == null) return;
+
+                const rawEmp = item?.employee_id;
+                if (!employeeMap.has(employeeId)) {
+                    employeeMap.set(employeeId, {
+                        id: employeeId,
+                        name: rawEmp?.name || '',
+                        code: rawEmp?.code || '',
+                        work_email: rawEmp?.work_email || '',
+                        is_manager: Boolean(item?.is_manager_kpi) || false,
+                        is_manager_role: Boolean(rawEmp?.is_manager) || false,
+                        position: rawEmp?.position || {},
                     });
+                } else {
+                    const existing = employeeMap.get(employeeId);
+                    // OR qua tất cả items để đảm bảo flag manager đúng
+                    existing.is_manager = existing.is_manager || Boolean(item?.is_manager_kpi);
+                    existing.is_manager_role =
+                        existing.is_manager_role || Boolean(rawEmp?.is_manager);
+
+                    // Update lại thông tin nếu lần gặp trước thiếu
+                    existing.name = existing.name || rawEmp?.name || '';
+                    existing.code = existing.code || rawEmp?.code || '';
+                    existing.work_email = existing.work_email || rawEmp?.work_email || '';
+                    existing.position = existing.position || rawEmp?.position || {};
                 }
             });
             const employees = Array.from(employeeMap.values());
@@ -277,8 +378,38 @@ export default function TargetAllocation() {
 
         // Trường hợp không có id (tạo mới): lấy từ kpiListData và employeeListData
         if (!id) {
-            // Lấy listKPI từ kpiListData (response đã đúng format)
-            const listKPI = (kpiListData && Array.isArray(kpiListData)) ? kpiListData : [];
+            // Lấy listKPI từ kpiListData - chuẩn hóa cấu trúc (API có thể trả DATA, DATA.records, hoặc mảng phẳng)
+            const raw = kpiListData?.records ?? kpiListData;
+            const rawArr = (raw && Array.isArray(raw)) ? raw : [];
+
+            // Nếu phần tử có kpi_assign_data thì format đã đúng theo objective.
+            // Ngược lại có thể là mảng KPI phẳng và cần nhóm lại.
+            const listKPI = rawArr.length > 0 && Array.isArray(rawArr[0]?.kpi_assign_data)
+                ? rawArr
+                : (() => {
+                    if (rawArr.length === 0) return [];
+                    const first = rawArr[0];
+                    if (first?.objective_month_item_id != null && first?.kpi_id != null) {
+                        const grouped = {};
+                        rawArr.forEach((it) => {
+                            const objId = it.objective_month_item_id?.id ?? it.objective_month_item_id;
+                            if (!objId) return;
+                            if (!grouped[objId]) {
+                                grouped[objId] = {
+                                    objective_month_item_id: typeof it.objective_month_item_id === 'object'
+                                        ? it.objective_month_item_id
+                                        : objId,
+                                    objective_month_item_name: it.objective_month_item_id?.name || '',
+                                    objective_month_item_code: it.objective_month_item_id?.code || '',
+                                    kpi_assign_data: [],
+                                };
+                            }
+                            grouped[objId].kpi_assign_data.push(it);
+                        });
+                        return Object.values(grouped);
+                    }
+                    return rawArr;
+                })();
 
             // Lấy employees từ employeeListData
             const employees = (employeeListData && Array.isArray(employeeListData))
@@ -341,11 +472,14 @@ export default function TargetAllocation() {
                 kpi_id: item.kpi_id,
                 objective_month_item_id: item.objective_month_item_id,
                 employee_id: item.employee_id,
+                report_period_id: item.report_period_id,
                 assign_amount: item.assign_amount,
                 is_kpi_assigned: item.is_kpi_assigned,
                 is_manager_kpi: item.is_manager_kpi,
                 is_employee_kpi: item.is_employee_kpi,
                 job_standard: item.job_standard,
+                period_ids: item.period_ids || [],
+                employee_period_ids: item.employee_period_ids || [],
             }));
             
             tableRef.current.populateFormData(upgradeItems);
@@ -492,8 +626,9 @@ export default function TargetAllocation() {
                               ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
                     }
                     departmentName={
-                        !id 
-                            ? (upgradeData?.current_version_data?.department_id?.name || finalQueryParams.department_name)
+                        !id
+                            ? (upgradeData?.current_version_data?.department_id?.name
+                                || finalQueryParams.department_name)
                             : (employeeAssignDetail?.department_id?.name || '')
                     }
                     copyVersion={
@@ -503,9 +638,11 @@ export default function TargetAllocation() {
                     }
                     versionCode= {getVersionCode()}
                     kpiAssignVersion={
-                        id 
-                            ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
-                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.version || '')
+                        id
+                            ? (employeeAssignDetail?.kpi_assign_data?.version || '')
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version
+                                || upgradeData?.kpi_assign_data?.version
+                                || upgradeData?.kpi_assign_data?.version || '')
                     }
                 />
 

@@ -12,6 +12,7 @@ import { icons } from '@assets/index';
 import TypographySystem from '@newCommon/Typography';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import NumberInputField from './NumberInputField';
+import PopupGiaoKPIThang from './PopupGiaoKPIThang';
 import { COMPONENT_TYPE } from '@constants/options';
 import { convertDirection } from '@constants/shared';
 import { toastFail } from '@commons/utils';
@@ -87,21 +88,18 @@ const createValidationSchema = (objectivesData) => {
                 const isQualitative = typeKpi === 'qualitative';
                 const uniqueKey = `${child.id}_${kpiId}`; // Unique key cho validation
 
-                const valueField = isQualitative
-                    ? optionalNumberField.test('value-non-negative', '', function (value) {
+                // KPI định tính: bắt buộc phải có giá trị (cho phép bằng 0), giống KPI Thuận/Nghịch
+                const valueField = (isQualitative ? requiredNumberField : requiredNumberField).test(
+                    'value-non-negative',
+                    '',
+                    function (value) {
                         if (value === null || value === undefined) return true;
                         if (value < 0) {
                             return this.createError({ message: '', type: 'min' });
                         }
                         return true;
-                    })
-                    : requiredNumberField.test('value-non-negative', '', function (value) {
-                        if (value === null || value === undefined) return true;
-                        if (value < 0) {
-                            return this.createError({ message: '', type: 'min' });
-                        }
-                        return true;
-                    });
+                    }
+                );
 
                 // Tạo schema cho kpi_data[uniqueKey] object
                 if (!requestsSchemaFields[uniqueKey]) {
@@ -122,15 +120,16 @@ const createValidationSchema = (objectivesData) => {
 const getCategoryId = (category) => category?.obj_year_item_id || category?.id;
 
 const ZoneLeft = forwardRef((props, ref) => {
-    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign, departmentInfo } = props;
+    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign, departmentInfo, planningPeriod, yearly } = props;
     const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
     const isDraftState = stateAssign === 'draft';
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
     const [searchKeyword, setSearchKeyword] = useState('');
+    const [openGiaoKPIThang, setOpenGiaoKPIThang] = useState(false);
+    const [selectedKPIForGiao, setSelectedKPIForGiao] = useState(null);
     const userInfo = getUserInfoAruze();
-    console.log(props, 'props');
 
     // Tạo defaultValues từ objectivesData
     const getDefaultValues = () => {
@@ -185,6 +184,8 @@ const ZoneLeft = forwardRef((props, ref) => {
         getValues,
         setValue,
         trigger,
+        setError,
+        clearErrors,
         formState: { errors },
     } = useForm({
         resolver: yupResolver(createValidationSchema(objectivesData)),
@@ -316,7 +317,51 @@ const ZoneLeft = forwardRef((props, ref) => {
                 }, 100);
             }
 
-            return isValid;
+            // Validate thêm: giá trị KPI phải bằng tổng giá trị giao các tuần (period_ids.amount)
+            let isPeriodValid = true;
+            const values = getValues();
+
+            objectivesData?.forEach((yearItem) => {
+                yearItem?.obj_month_items?.forEach((monthItem) => {
+                    monthItem?.kpi_data?.forEach((kpi) => {
+                        const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                        const uniqueKey = `${monthItem.id}_${kpiId}`;
+                        const fieldPath = `kpi_data.${uniqueKey}.value`;
+                        const rawValue = _.get(values, fieldPath);
+
+                        if (rawValue === '' || rawValue === null || rawValue === undefined) return;
+                        const numericValue = Number(rawValue);
+                        if (Number.isNaN(numericValue)) return;
+
+                        const periods = Array.isArray(kpi?.period_ids) ? kpi.period_ids : [];
+                        if (!periods.length) return;
+
+                        const isQualitative = (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative');
+
+                        // KPI định tính: không validate so sánh value với tổng giao các tuần.
+                        // Luồng "popup tuần" sẽ tự set period.amount = value để đảm bảo dữ liệu khi submit.
+                        if (isQualitative) return;
+
+                        const sumPeriods = periods.reduce((sum, p) => {
+                            const amt = p && p.amount !== undefined && p.amount !== null ? Number(p.amount) : 0;
+                            return sum + (Number.isNaN(amt) ? 0 : amt);
+                        }, 0);
+
+                        if (sumPeriods !== numericValue) {
+                            isPeriodValid = false;
+                            setError(fieldPath, {
+                                type: 'period_mismatch',
+                                message: 'Cần bổ sung giá trị cho từng kỳ báo cáo',
+                            });
+                        } else {
+                            // Xóa lỗi mismatch cũ khi giá trị đã khớp lại sau khi chỉnh trong popup.
+                            clearErrors(fieldPath);
+                        }
+                    });
+                });
+            });
+
+            return isValid && isPeriodValid;
         },
         getFormValues: () => {
             const values = getValues();
@@ -821,6 +866,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                     className='grand-child-item flex-title'
                                                                     key={uniqueKey}
                                                                     draggable={canDrag}
+                                                                    style={{ display: 'flex', flexDirection: 'column', gap: 0 }}
                                                                     onDragStart={canDrag ? (e) => {
                                                                         e.dataTransfer.effectAllowed = 'move';
                                                                         e.dataTransfer.setData(
@@ -973,25 +1019,77 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 style={{ paddingTop: 0, paddingBottom: 0 }}
                                                                                 className="qualitative"
                                                                             >
-                                                                                {
-                                                                                    (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative')
-                                                                                        ? ''
-                                                                                        : (
-                                                                                            <NumberInputField
-                                                                                                control={control}
-                                                                                                name={`kpi_data.${uniqueKey}.value`}
-                                                                                                type="number"
-                                                                                                center
-                                                                                                disabled={isViewDetail || !isDraftState}
-                                                                                                error={_.get(errors, `kpi_data.${uniqueKey}.value`) ? ' ' : ''}
-                                                                                                placeholder=""
-                                                                                            />
-                                                                                        )
-                                                                                }
+                                                                                <Box display="flex" alignItems="center" gap={1} style={{ width: '100%' }}>
+                                                                                    <NumberInputField
+                                                                                        control={control}
+                                                                                        name={`kpi_data.${uniqueKey}.value`}
+                                                                                        type="number"
+                                                                                        center
+                                                                                        disabled={isViewDetail || !isDraftState}
+                                                                                        error={_.get(errors, `kpi_data.${uniqueKey}.value`) ? ' ' : ''}
+                                                                                        placeholder=""
+                                                                                    />
+                                                                                    {!isViewDetail && isDraftState && (
+                                                                                        <img
+                                                                                            src={icons?.pen2}
+                                                                                            alt="Giao KPI tháng"
+                                                                                            role="button"
+                                                                                            tabIndex={0}
+                                                                                            style={{ cursor: 'pointer', width: 18, height: 18, flexShrink: 0 }}
+                                                                                            onClick={(e) => {
+                                                                                                e.stopPropagation();
+                                                                                                const isQualitative = (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative');
+                                                                                                setSelectedKPIForGiao({
+                                                                                                    uniqueKey,
+                                                                                                    child,
+                                                                                                    kpi,
+                                                                                                    periods: kpi?.period_ids || [],
+                                                                                                    isQualitative,
+                                                                                                });
+                                                                                                setOpenGiaoKPIThang(true);
+                                                                                            }}
+                                                                                            onKeyDown={(e) => {
+                                                                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                                                                    e.preventDefault();
+                                                                                                    const isQualitative = (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative');
+                                                                                                    setSelectedKPIForGiao({
+                                                                                                        uniqueKey,
+                                                                                                        child,
+                                                                                                        kpi,
+                                                                                                        periods: kpi?.period_ids || [],
+                                                                                                        isQualitative,
+                                                                                                    });
+                                                                                                    setOpenGiaoKPIThang(true);
+                                                                                                }
+                                                                                            }}
+                                                                                        />
+                                                                                    )}
+                                                                                </Box>
                                                                             </Grid>
 
                                                                         </Grid>
                                                                     </Grid>
+
+                                                                    {(() => {
+                                                                        const errMsg = _.get(errors, `kpi_data.${uniqueKey}.value.message`);
+                                                                        if (!errMsg) return null;
+                                                                        return (
+                                                                            <TypographySystem
+                                                                                variant="label"
+                                                                                tag="p"
+                                                                                style={{
+                                                                                    fontSize: 12,
+                                                                                    color: '#f44336',
+                                                                                    lineHeight: 1.4,
+                                                                                    margin: '4px 0 0 0',
+                                                                                    padding: 0,
+                                                                                    textAlign: 'left',
+                                                                                }}
+                                                                            >
+                                                                                {errMsg}
+                                                                            </TypographySystem>
+                                                                        );
+                                                                    })()}
                                                                 </Box>
                                                             );
                                                             })}
@@ -1062,6 +1160,36 @@ const ZoneLeft = forwardRef((props, ref) => {
                     </Grid>
                 </Grid>
             </Box>
+
+            <PopupGiaoKPIThang
+                open={openGiaoKPIThang}
+                onClose={() => {
+                    setOpenGiaoKPIThang(false);
+                    setSelectedKPIForGiao(null);
+                }}
+                onConfirm={(updatedPeriods) => {
+                    if (selectedKPIForGiao && Array.isArray(updatedPeriods) && updatedPeriods.length > 0 && typeof props.onUpdateKpiPeriods === 'function') {
+                        const kpiId = selectedKPIForGiao.kpi?.id ?? selectedKPIForGiao.kpi?.kpi_id?.id;
+                        const monthItemId = selectedKPIForGiao.child?.id;
+                        if (kpiId && monthItemId) {
+                            props.onUpdateKpiPeriods(kpiId, monthItemId, updatedPeriods);
+                        }
+
+                        // Popup chỉ cho confirm khi tổng tuần = giá trị tháng,
+                        // nên có thể xóa ngay lỗi mismatch đang hiển thị ở field ngoài.
+                        const fieldPath = `kpi_data.${selectedKPIForGiao.uniqueKey}.value`;
+                        clearErrors(fieldPath);
+                    }
+                    setOpenGiaoKPIThang(false);
+                    setSelectedKPIForGiao(null);
+                }}
+                totalMonthlyValue={selectedKPIForGiao ? getValues(`kpi_data.${selectedKPIForGiao.uniqueKey}.value`) : 0}
+                kpiName={selectedKPIForGiao?.kpi?.name || selectedKPIForGiao?.kpi?.kpi_id?.name}
+                monthLabel={planningPeriod || ''}
+                yearLabel={yearly || ''}
+                periods={selectedKPIForGiao?.periods || []}
+                isQualitative={!!selectedKPIForGiao?.isQualitative}
+            />
             </Box>
     );
 });

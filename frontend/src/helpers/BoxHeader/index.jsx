@@ -120,8 +120,18 @@ function BoxHeader(props) {
                         const dataOptions = _.isEmpty(DATA?.records)
                             ? []
                             : DATA?.records.map((temp) => {
+                                  const rid = temp?.request_id;
+                                  const ridNum = Number(rid);
+                                  const resolvedId =
+                                      rid != null &&
+                                      rid !== '' &&
+                                      !Number.isNaN(ridNum) &&
+                                      ridNum > 0
+                                          ? rid
+                                          : temp?.id ?? rid;
                                   const newTemp = {
-                                      id: temp.request_id,
+                                      id: resolvedId,
+                                      request_id: resolvedId,
                                       text: temp.name,
                                       icon: folderBoldIcon,
                                   };
