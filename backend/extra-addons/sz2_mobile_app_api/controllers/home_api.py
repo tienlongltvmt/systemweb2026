@@ -39,12 +39,9 @@ class HomeScreen(http.Controller):
                 'STATUS_CODE': '04'
             }
         try:
-            if request_id:
-                request_request = request.env['request.request'].search([('id', '=', request_id)])
-                request_request.check_detail_request_security()
-                return_data = request.env['request.request'].clone_request(request_id, user, for_bidding_request=for_bidding_request)
-            else:
-                return_data = request.env['request.template'].clone_request(template_id, user, for_bidding_request=for_bidding_request)
+            request_request = request.env['request.request'].search([('id', '=', request_id)])
+            request_request.check_detail_request_security()
+            return_data = request.env['request.request'].clone_request(request_id, user, for_bidding_request=for_bidding_request)
             return return_data
         except Exception as e:
             request.env.cr.rollback()
