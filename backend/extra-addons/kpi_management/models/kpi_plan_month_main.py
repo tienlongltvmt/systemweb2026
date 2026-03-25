@@ -1220,7 +1220,59 @@ class KpiPlanMonthMain(models.Model):
         request = self.env['request.request'].action_create(request_vals)
         request.action_start()
         return request.id
-
+    
+    def get_request_query(self, filter_conditions=None, limit=None, page=None):
+        department_id = filter_conditions and filter_conditions.get('department_id', False) or False
+        keyword = filter_conditions and filter_conditions.get('keyword', False) or False
+        exist_ids = filter_conditions and filter_conditions.get('exist_ids', []) or False
+        query = """SELECT r.id
+            FROM request_request r
+            LEFT JOIN request_request p ON p.id = r.parent_id
+            WHERE
+                r.status NOT IN ('flag_cancel', 'flag_reject')"""
+        if exist_ids:
+            query += """ AND r.id NOT IN (%s)""" % ','.join([str(exist_id) for exist_id in exist_ids])
+        if keyword:
+            query += f""" AND (r.name ILIKE '%{keyword}%' OR r.name_request ILIKE '%{keyword}%')"""
+        if department_id:
+            query += """ AND (
+                            (r.create_uid = %s AND r.assign_department IS NULL)
+                            OR r.assign_department = %s
+                        )
+            """ % (str(self.env.user.id), department_id)
+        else:
+            query += """ AND (
+                            (r.create_uid = %s AND r.assign_department IS NULL)
+                            OR r.assign_department IS NULL
+                        )
+            """ % str(self.env.user.id)
+        query += """ AND r.kpi_objective_year_main_id IS NULL
+                AND r.kpi_plan_id IS NULL
+                AND r.kpi_assign_id IS NULL
+                AND (
+                    r.parent_id IS NULL
+                    OR (
+                        p.kpi_objective_year_main_id IS NULL
+                        AND p.kpi_plan_id IS NULL
+                        AND p.kpi_assign_id IS NULL
+                    )
+                )
+                AND (
+                    r.status != 'started'
+                    OR r.type != 'cms'
+                    OR r.parent_id IS NOT NULL
+                )
+                AND (
+                    r.status != 'closed'
+                    OR r.flag_closed_change_status != 'refuse_request_request'
+                )"""
+        if limit:
+            query += f""" LIMIT {str(limit)}"""
+        if page and page > 0:
+            offset = limit * (page - 1)
+            query += f""" OFFSET {str(offset)}"""
+        return query
+        
     def get_request_domain(self, filter_conditions=None):
         # Lọc: ((Là người tạo và chưa có đơn vị thực hiện) hoặc đơn vị thực hiện là đơn vị làm kế hoạch) và (Loại là task hoặc dịch vụ hỗ trợ) và (trạng thái khác Hủy/ Từ chối) và chưa đc gán cho kế hoạch (khác hủy/ từ chối) nào
         #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu (FE), nhóm theo công việc cha
@@ -1277,20 +1329,27 @@ class KpiPlanMonthMain(models.Model):
         return domain
 
     def get_request_for_plan(self, filter_conditions=None, limit=None, page=None):
-        domain = self.get_request_domain(filter_conditions)
-        if limit is None:
-            request_records = self.env['request.request'].search(domain)
-            total_record = len(request_records)
-        else:
-            # Xử lý pagination với page
-            if page and page > 0:
-                offset = limit * (page - 1)
-                request_records = self.env['request.request'].search(domain, offset=offset, limit=limit)
-            else:
-                request_records = self.env['request.request'].search(domain, limit=limit)
-            # total_record = self.env['request.request'].search_count(domain)
-            total_record = 1000
-
+        # domain = self.get_request_domain(filter_conditions)
+        # if limit is None:
+        #     request_records = self.env['request.request'].search(domain)
+        #     total_record = len(request_records)
+        # else:
+        #     # Xử lý pagination với page
+        #     if page and page > 0:
+        #         offset = limit * (page - 1)
+        #         request_records = self.env['request.request'].search(domain, offset=offset, limit=limit)
+        #     else:
+        #         request_records = self.env['request.request'].search(domain, limit=limit)
+        #     total_record = self.env['request.request'].search_count(domain)
+        total_query = self.get_request_query(filter_conditions)
+        self.env.cr.execute(total_query)
+        all_list = self.env.cr.dictfetchall()
+        total_record = len(all_list)
+        query = self.get_request_query(filter_conditions, limit, page)
+        self.env.cr.execute(query)
+        list_ids = self.env.cr.dictfetchall()
+        ids = [int(item.get('id', False)) for item in list_ids]
+        request_records = self.env['request.request'].browse(ids).exists()
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
