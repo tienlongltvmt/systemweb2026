@@ -718,6 +718,7 @@ class KPIReportMonthMain(models.Model):
                 domain = [('user_id', '=', department.manager_id.user_id.id),
                           '|', '|', ('id', 'in', plan_request_ids),
                           ('parent_id', 'in', plan_request_ids),
+                          ('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']),
                           ('report_period_id', '=', current_period.id)]
 
                 # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
@@ -737,6 +738,8 @@ class KPIReportMonthMain(models.Model):
                 request_records = self.env['request.request'].search(domain)
                 request_records.mapped('user_id')
                 for request in request_records:
+                    if request.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                        continue
                     request_data = self._get_request_general_data(request)
                     unplanned = False
                     if request.id not in plan_request_ids:
