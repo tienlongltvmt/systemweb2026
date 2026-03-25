@@ -830,8 +830,7 @@ function NewCreateProFile(props) {
                 <ButtonAccept
                     title={t('luu_nhap')}
                     styleCustom={styleCustomStartRequest}
-                    type='button'
-                    onClick={handleSubmit(handleOpenDraftDialog, () => {})}
+                    type='submit'
                 />
                 <ButtonAccept
                     title={t('luu_va_gui')}
