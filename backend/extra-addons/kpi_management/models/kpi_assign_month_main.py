@@ -234,7 +234,7 @@ class KPIAssignMonthMain(models.Model):
                     # not just those that exist in child department assigns
                     departments = child_departments.ids
                     departments = departments.append(department_id)
-                    objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
+                    # objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
                     objectives_data = self.group_by_assign_items(
                         child_department_assign_items, 
                         objective_year_item_list, 
