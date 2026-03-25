@@ -26,6 +26,7 @@ const NumberField = ({
     defaultValue = '',
     max,
     hideIfViewModeAndZero = false,
+    inputStyle = {},
 }) => {
     const classes = useStyles();
 
@@ -94,6 +95,7 @@ const NumberField = ({
                         textAlign: center ? 'center' : 'left',
                         cursor: disabled ? 'auto' : 'text',
                         color: disabled ? 'black' : '',
+                        ...inputStyle,
                     },
                 }}
                 style={{

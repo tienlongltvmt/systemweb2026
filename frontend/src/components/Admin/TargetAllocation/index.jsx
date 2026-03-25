@@ -478,6 +478,8 @@ export default function TargetAllocation() {
                 is_manager_kpi: item.is_manager_kpi,
                 is_employee_kpi: item.is_employee_kpi,
                 job_standard: item.job_standard,
+                period_ids: item.period_ids || [],
+                employee_period_ids: item.employee_period_ids || [],
             }));
             
             tableRef.current.populateFormData(upgradeItems);
