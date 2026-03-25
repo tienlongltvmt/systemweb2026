@@ -123,7 +123,7 @@ class RequestKindLine(models.Model):
         set_col += 1
         sheet.merge_range(set_row, set_col, set_row, set_col + len(attrs) - 1, 'Thuộc tính', header3)
         for i in range(0, len(attrs)):
-            sheet.write(set_row + 1, set_col + i, '[' + attrs[i]['code'] and attrs[i]['code'] or '' + ']-' + attrs[i]['name'] and attrs[i]['name'] or '', title)
+            sheet.write(set_row + 1, set_col + i, '[' + attrs[i]['code'] + ']-' + attrs[i]['name'], title)
         set_col += len(attrs)
         sheet.merge_range(set_row, set_col, set_row + 1, set_col, 'Đơn vị xử lý', header3)
         set_col += 1
