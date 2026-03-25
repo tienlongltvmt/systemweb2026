@@ -219,9 +219,9 @@ class KPIAssignMonthMain(models.Model):
                 # Pass empty items recordset since no assigns exist yet
                 objectives_data = self.group_by_assign_items(
                     items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
-                    objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
+                    objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
                     monthly_period_id=monthly_period_id,
-                    objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
+                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
                 )
             else:  # 3.1
                 # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
@@ -232,6 +232,8 @@ class KPIAssignMonthMain(models.Model):
                 else:  # 3.1.2
                     # Don't pass objective_month_main_ids to get ALL month items from objective main
                     # not just those that exist in child department assigns
+                    departments = child_departments.ids.append(department_id)
+                    objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
                     objectives_data = self.group_by_assign_items(
                         child_department_assign_items, 
                         objective_year_item_list, 
@@ -654,7 +656,26 @@ class KPIAssignMonthMain(models.Model):
                 },
             })
         return data
-
+    
+    def get_month_year_objective_for_kpi(self, departments, monthly_period_id):
+        objective_year_item_list = []
+        objective_month_main_ids = []
+        for department in departments:
+            department_plan = self.env['kpi.plan.month.main'].search(
+                    [('state', 'in', ['active', 'wait']),
+                     ('monthly_period_id', '=', monthly_period_id),
+                     ('department_id', '=', department)], limit=1)
+            if department_plan:
+                objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id').ids
+                objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
+                for objective_year_item in objective_year_items:
+                    if objective_year_item not in objective_year_item_list:
+                        objective_year_item_list.append(objective_year_item)
+                for objective_month_item in objective_month_items:
+                    if objective_month_item not in objective_month_main_ids:
+                        objective_month_main_ids.append(objective_month_item)
+        return objective_year_item_list, objective_month_main_ids
+    
     def get_lastest_child_assigns(self, departments, monthly_period_id):
         active_assign_count = 0
         child_department_assign_items = []
