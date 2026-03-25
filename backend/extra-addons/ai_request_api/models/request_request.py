@@ -3575,7 +3575,7 @@ class RequestRequest(models.Model):
         else:
             return False
 
-    def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None, assign_department_id=None):
+    def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None):
         """
         Check workflow existence based on Type, Category, Department and Attribute Definitions.
         Modified: Now includes Attribute Values matching.
@@ -3609,7 +3609,6 @@ class RequestRequest(models.Model):
                     continue
 
             # 2. Kiểm tra Department (Phòng ban)
-            #TODO: Check priority để lấy workflow
             workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
             if not input_dept_id and kind_line.department_id:
                 continue
