@@ -293,7 +293,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         for period_update in period_update_vals:
             period = self.env['kpi.assign.employee.month.item.period.report'].browse(period_update.get('id', False)).exists()
             if period:
-                period.write({'assign_amount': period_update.get('assign_amount', 0)})
+                period.write({'assign_amount': period_update.get('assign_amount', 0), 'is_kpi_assigned': period_update.get('is_kpi_assigned', False)})
         
         # Delete items not in the updated list (batch operation)
         items_to_delete = self.env['kpi.assign.employee.month.item'].search(
