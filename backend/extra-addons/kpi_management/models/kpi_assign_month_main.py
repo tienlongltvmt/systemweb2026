@@ -221,7 +221,7 @@ class KPIAssignMonthMain(models.Model):
                     items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
                     objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
                     monthly_period_id=monthly_period_id,
-                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
+                    # objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
                 )
             else:  # 3.1
                 # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
