@@ -54,6 +54,115 @@ const TableTargetAllocation = forwardRef(
     // State để lưu giá trị job_norm của từng employee khi chuyển đổi role
     const [savedJobNormValues, setSavedJobNormValues] = useState({});
 
+    // State expand/collapse cho từng KPI có period_ids
+    const [expandedKpiRows, setExpandedKpiRows] = useState({});
+
+    // Helper: KPI có period_ids hay không
+    const hasPeriodIds = (item) =>
+        Array.isArray(item?.period_ids) && item.period_ids.length > 0;
+
+    // Helper: Chuẩn hóa groupKey (objective_month_item_id có thể là id hoặc object {id, name, ...})
+    const normGroupKey = (group, fallback) => {
+        const ob = group?.objective_month_item_id;
+        if (ob != null) return (typeof ob === 'object' && ob !== null && ob.id != null) ? ob.id : ob;
+        return fallback;
+    };
+
+    // Helper: Tên field amount - với period: amount_grp_item_p{periodId}_emp; không period: amount_grp_item_emp
+    const getAmountFieldName = (groupKey, itemKey, periodId, empId) => {
+        if (periodId != null) {
+            return `amount_${groupKey}_${itemKey}_p${periodId}_${empId}`;
+        }
+        return `amount_${groupKey}_${itemKey}_${empId}`;
+    };
+
+    const getIsKpiAssignedFieldName = (groupKey, itemKey, periodId, empId) => {
+        if (periodId != null) {
+            return `is_kpi_assigned_${groupKey}_${itemKey}_p${periodId}_${empId}`;
+        }
+        return `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+    };
+
+    const normalizeText = (value) => String(value || '').trim().toLowerCase();
+
+    const getEmployeePeriodEntries = (item, empId) => {
+        const employeePeriodIdsByEmployee = item?.employee_period_ids_by_employee;
+        if (empId != null && employeePeriodIdsByEmployee?.[empId]) {
+            return employeePeriodIdsByEmployee[empId];
+        }
+
+        return Array.isArray(item?.employee_period_ids) ? item.employee_period_ids : [];
+    };
+
+    const getMappedReportPeriodId = (item, period, empId) => {
+        const fallbackPeriodId = period?.id;
+        const employeePeriodIds = getEmployeePeriodEntries(item, empId);
+
+        if (employeePeriodIds.length === 0) {
+            return fallbackPeriodId;
+        }
+
+        const matchedByDescription = employeePeriodIds.find(
+            (employeePeriod) =>
+                normalizeText(employeePeriod?.description) === normalizeText(period?.description)
+        );
+
+        return matchedByDescription?.report_period_id
+            ?? matchedByDescription?.id
+            ?? fallbackPeriodId;
+    };
+
+    const getManagerTargetValue = (item, periodId = null) => {
+        if (periodId != null) {
+            const matchedPeriod = (item?.period_ids || []).find((period) => period?.id === periodId);
+            return Number(matchedPeriod?.amount || 0);
+        }
+
+        if (item?.kpi_id?.kpi_type === 'qualitative') {
+            return Number(item?.kpi_id?.amount ?? item?.amount ?? 0);
+        }
+
+        const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+        if (periods.length > 0) {
+            return periods.reduce((sum, period) => sum + (Number(period?.amount) || 0), 0);
+        }
+
+        return Number(item?.kpi_id?.amount ?? item?.amount ?? 0);
+    };
+
+    const renderRightReadonlyValue = (value) => (
+        <Box
+            style={{
+                minHeight: 30,
+                height: 30,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '100%',
+            }}
+        >
+            <TypographySystem
+                variant='label'
+                tag='p'
+                style={{ textAlign: 'center', color: '#677383', margin: 0, lineHeight: '30px' }}
+            >
+                {value}
+            </TypographySystem>
+        </Box>
+    );
+
+    // Helper: Chuẩn hóa groupKey (objective_month_item_id có thể là object {id, name} hoặc primitive)
+    const getGroupKey = (group, fallbackIndex) => {
+        const obj = group?.objective_month_item_id;
+        if (obj != null && typeof obj === 'object' && obj?.id != null) return obj.id;
+        if (obj != null) return obj;
+        return `group-${fallbackIndex}`;
+    };
+
+    const handleToggleKpiRow = (rowKey) => {
+        setExpandedKpiRows((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }));
+    };
+
     // Đồng bộ lại expandedGroups khi listKPI thay đổi
     useEffect(() => {
         if (!Array.isArray(listKPI)) return;
@@ -156,7 +265,7 @@ const TableTargetAllocation = forwardRef(
             employees.forEach((emp) => {
                 const empId = emp?.id ?? emp?.code;
                 const roleFieldName = `employee_role_${empId}`;
-                const isManager = Boolean(emp?.is_manager);
+                const isManager = Boolean(emp?.is_manager_role);
 
                 // Chỉ set default value nếu chưa có giá trị
                 if (currentValues[roleFieldName] === undefined) {
@@ -188,12 +297,31 @@ const TableTargetAllocation = forwardRef(
                 const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
                 kpiAssignData.forEach((item) => {
                     const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
-                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                    const value = item?.amount;
-                    setValue(fieldName, value != null && value !== '' ? Number(value) : 0);
-                    // Tích "Giao chỉ tiêu" cho tất cả KPI (đặc biệt định tính) để tab Xem tổng quan hiển thị đúng
-                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-                    setValue(isKpiAssignedFieldName, true);
+                    const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                    if (periods.length > 0) {
+                        periods.forEach((p) => {
+                            const fname = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                            setValue(fname, p?.amount != null && p?.amount !== '' ? Number(p.amount) : 0);
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                p?.id,
+                                empId
+                            );
+                            setValue(isKpiAssignedFieldName, true);
+                        });
+                    } else {
+                        const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                        const value = item?.amount;
+                        setValue(fieldName, value != null && value !== '' ? Number(value) : 0);
+                        const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                            groupKey,
+                            itemKey,
+                            null,
+                            empId
+                        );
+                        setValue(isKpiAssignedFieldName, true);
+                    }
                 });
             });
             hasInitializedSingleEmployeeFromKpiList.current = true;
@@ -212,25 +340,86 @@ const TableTargetAllocation = forwardRef(
         
         if (Array.isArray(existingItems)) {
             existingItems.forEach((existingItem) => {
-                if (existingItem.id && existingItem.kpi_id?.id && existingItem.objective_month_item_id?.id) {
-                    const kpiId = existingItem.kpi_id.id;
-                    const objectiveId = existingItem.objective_month_item_id.id;
-                    const empId = existingItem.employee_id?.id || existingItem.employee_id;
-                    const key = `${kpiId}_${objectiveId}_${empId}`;
-                    existingItemsMap.set(key, existingItem.id);
-                    
-                    // Lưu toàn bộ item để có thể truyền lại nếu không thay đổi
-                    allExistingItemsMap.set(key, {
-                        item_id: existingItem.id,
-                        kpi_id: kpiId,
-                        objective_month_item_id: objectiveId,
-                        employee_id: empId,
-                        assign_amount: existingItem.assign_amount,
-                        is_kpi_assigned: existingItem.is_kpi_assigned || false,
-                        job_standard: existingItem.job_standard,
-                        is_manager_kpi: existingItem.is_manager_kpi || false,
-                        is_employee_kpi: existingItem.is_employee_kpi || false,
+                const rowId = existingItem.id ?? existingItem.item_id;
+                const kpiId = existingItem.kpi_id?.id ?? existingItem.kpi_id;
+                const objectiveId = existingItem.objective_month_item_id?.id
+                    ?? existingItem.objective_month_item_id;
+                const empId = existingItem.employee_id?.id ?? existingItem.employee_id;
+                const nestedPeriods = Array.isArray(existingItem.period_ids)
+                    ? existingItem.period_ids
+                    : [];
+                const periodIdTop = existingItem.report_period_id?.id
+                    ?? existingItem.report_period_id;
+
+                if (!rowId || kpiId == null || objectiveId == null || empId == null) return;
+
+                const registerAssignmentKeysForPeriod = (periodEntity) => {
+                    const candidates = new Set();
+                    const rp = periodEntity?.report_period_id?.id ?? periodEntity?.report_period_id;
+                    const directId = periodEntity?.id;
+                    if (rp != null) candidates.add(rp);
+                    if (directId != null) candidates.add(directId);
+                    candidates.forEach((pkey) => {
+                        existingItemsMap.set(`${kpiId}_${objectiveId}_${pkey}_${empId}`, rowId);
                     });
+                };
+
+                const buildRoleBase = () => ({
+                    item_id: rowId,
+                    kpi_id: kpiId,
+                    objective_month_item_id: objectiveId,
+                    employee_id: empId,
+                    assign_amount: existingItem.assign_amount,
+                    is_kpi_assigned: existingItem.is_kpi_assigned || false,
+                    job_standard: existingItem.job_standard,
+                    is_manager_kpi: existingItem.is_manager_kpi || false,
+                    is_employee_kpi: existingItem.is_employee_kpi || false,
+                });
+
+                if (nestedPeriods.length > 0) {
+                    const empPeriods = Array.isArray(existingItem.employee_period_ids)
+                        ? existingItem.employee_period_ids
+                        : [];
+                    nestedPeriods.forEach((p) => {
+                        registerAssignmentKeysForPeriod(p);
+                        const rid = p?.report_period_id?.id ?? p?.report_period_id ?? p?.id;
+
+                        // Match employee period theo description (giống getMappedReportPeriodId)
+                        const matchedEmpPeriod = empPeriods.find(
+                            (ep) => normalizeText(ep?.description) === normalizeText(p?.description)
+                        );
+                        const empPeriodAssignAmount = matchedEmpPeriod?.assign_amount;
+                        const empPeriodIsKpiAssigned = matchedEmpPeriod?.is_kpi_assigned;
+
+                        const baseItem = {
+                            ...buildRoleBase(),
+                            assign_amount: empPeriodAssignAmount ?? p.assign_amount ?? existingItem.assign_amount,
+                            is_kpi_assigned: empPeriodIsKpiAssigned ?? p.is_kpi_assigned ?? existingItem.is_kpi_assigned,
+                            report_period_id: rid,
+                        };
+
+                        // Key dùng employee period ID nếu có (khớp với getMappedReportPeriodId)
+                        const primaryKey = matchedEmpPeriod?.id ?? rid ?? p?.id;
+                        if (primaryKey != null) {
+                            allExistingItemsMap.set(
+                                `${kpiId}_${objectiveId}_${primaryKey}_${empId}`,
+                                { ...baseItem, report_period_id: primaryKey },
+                            );
+                        }
+                    });
+                } else if (periodIdTop != null) {
+                    registerAssignmentKeysForPeriod({
+                        report_period_id: periodIdTop,
+                        id: periodIdTop,
+                    });
+                    const key = `${kpiId}_${objectiveId}_${periodIdTop}_${empId}`;
+                    const baseItem = buildRoleBase();
+                    baseItem.report_period_id = periodIdTop;
+                    allExistingItemsMap.set(key, baseItem);
+                } else {
+                    const key = `${kpiId}_${objectiveId}_${empId}`;
+                    existingItemsMap.set(key, rowId);
+                    allExistingItemsMap.set(key, buildRoleBase());
                 }
             });
         }
@@ -259,79 +448,111 @@ const TableTargetAllocation = forwardRef(
         });
 
         // Sử dụng listKPI gốc để collect data (không filter)
-        listKPI?.forEach((group) => {
-            const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
+        listKPI?.forEach((group, groupIdx) => {
+            const groupKey = group?.objective_month_item_id ?? `group-${groupIdx}`;
             const objectiveMonthItemId = group?.objective_month_item_id;
             const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
 
-            kpiAssignData.forEach((item) => {
-                const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
+            kpiAssignData.forEach((item, itemIdx) => {
+                const itemKey = item?.kpi_id?.id ?? `item-${itemIdx}`;
                 const kpiId = item?.kpi_id?.id;
+                const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                const hasPeriods = periods.length > 0;
 
                 // Sử dụng employees gốc để collect data (không filter)
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-                    const isManager = Boolean(emp?.is_manager_role);
-                    const isManagerFromStart = Boolean(emp?.is_manager); // Manager từ đầu (từ API)
 
-                    const assignAmount = allFormValues[fieldName];
-                    const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+                    if (hasPeriods) {
+                        // KPI có period_ids: một item mỗi period
+                        periods.forEach((period) => {
+                            const periodId = period?.id;
+                            const reportPeriodId = getMappedReportPeriodId(item, period, empId);
+                            const fieldName = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                            const assignAmount = allFormValues[fieldName];
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                periodId,
+                                empId
+                            );
+                            const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
 
-                    // Luôn tạo item cho tất cả combinations
-                    const itemData = {
-                        kpi_id: kpiId,
-                        objective_month_item_id: objectiveMonthItemId,
-                        employee_id: empId,
-                    };
+                            const itemData = {
+                                kpi_id: kpiId,
+                                objective_month_item_id: objectiveMonthItemId,
+                                employee_id: empId,
+                                report_period_id: reportPeriodId,
+                            };
 
-                    // Tìm item_id từ existingItems nếu có
-                    const mapKey = `${kpiId}_${objectiveMonthItemId}_${empId}`;
-                    const existingItemId = existingItemsMap.get(mapKey);
-                    if (existingItemId) {
-                        itemData.item_id = existingItemId;
-                    }
+                            const mapKey = `${kpiId}_${objectiveMonthItemId}_${periodId}_${empId}`;
+                            const existingItemId = existingItemsMap.get(mapKey);
+                            if (existingItemId) {
+                                itemData.item_id = existingItemId;
+                            }
 
-                    // Set assign_amount - dùng logic giống như hiển thị
-                    if (isManager) {
-                        // Logic giống với hiển thị: hasValue ? currentValue : targetValue
-                        const hasValue = assignAmount != null && assignAmount !== '' && assignAmount !== undefined && Number(assignAmount) !== 0;
-                        const targetValue = item?.kpi_id?.amount ?? item?.amount;
-                        itemData.assign_amount = hasValue ? Number(assignAmount) : Number(targetValue || 0);
+                            itemData.assign_amount = (
+                                assignAmount != null &&
+                                assignAmount !== '' &&
+                                !Number.isNaN(Number(assignAmount))
+                            )
+                                ? Number(assignAmount)
+                                : 0;
+
+                            const employeeRole = employeeRoleMap.get(empId);
+                            if (employeeRole) {
+                                itemData.job_standard = employeeRole.job_standard;
+                                itemData.is_manager_kpi = employeeRole.is_manager_kpi;
+                                itemData.is_employee_kpi = employeeRole.is_employee_kpi;
+                                itemData.is_kpi_assigned = isKpiAssigned;
+                            } else {
+                                itemData.is_kpi_assigned = isKpiAssigned;
+                            }
+                            items.push(itemData);
+                        });
                     } else {
-                        // Nhân viên thường: nếu có giá trị thì dùng, không thì = 0
-                        if (assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))) {
-                            itemData.assign_amount = Number(assignAmount);
-                        } else {
-                            itemData.assign_amount = 0;
-                        }
-                    }
+                        // KPI không có period_ids: logic cũ
+                        const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                        const assignAmount = allFormValues[fieldName];
+                        const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                            groupKey,
+                            itemKey,
+                            null,
+                            empId
+                        );
+                        const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
 
-                    // Thêm thông tin role của employee (job_standard, is_manager_kpi, is_employee_kpi)
-                    const employeeRole = employeeRoleMap.get(empId);
-                    if (employeeRole) {
-                        itemData.job_standard = employeeRole.job_standard;
-                        itemData.is_manager_kpi = employeeRole.is_manager_kpi;
-                        itemData.is_employee_kpi = employeeRole.is_employee_kpi;
-                        
-                        // Logic truyền is_kpi_assigned:
-                        // - Nếu là manager từ đầu (emp?.is_manager = true) → luôn truyền is_kpi_assigned = true
-                        // - Nếu đổi từ "Nhân viên" sang "Quản lý" → chỉ truyền true nếu checkbox được check
-                        // - Nếu là nhân viên → truyền theo checkbox "Giao chỉ tiêu"
-                        if (isManagerFromStart) {
-                            // Manager từ đầu: luôn truyền true
-                            itemData.is_kpi_assigned = true;
+                        const itemData = {
+                            kpi_id: kpiId,
+                            objective_month_item_id: objectiveMonthItemId,
+                            employee_id: empId,
+                        };
+
+                        const mapKey = `${kpiId}_${objectiveMonthItemId}_${empId}`;
+                        const existingItemId = existingItemsMap.get(mapKey);
+                        if (existingItemId) {
+                            itemData.item_id = existingItemId;
+                        }
+
+                        itemData.assign_amount = (
+                            assignAmount != null &&
+                            assignAmount !== '' &&
+                            !Number.isNaN(Number(assignAmount))
+                        )
+                            ? Number(assignAmount)
+                            : 0;
+
+                        const employeeRole = employeeRoleMap.get(empId);
+                        if (employeeRole) {
+                            itemData.job_standard = employeeRole.job_standard;
+                            itemData.is_manager_kpi = employeeRole.is_manager_kpi;
+                            itemData.is_employee_kpi = employeeRole.is_employee_kpi;
+                            itemData.is_kpi_assigned = isKpiAssigned;
                         } else {
-                            // Nhân viên hoặc đổi từ nhân viên lên quản lý: truyền theo checkbox
                             itemData.is_kpi_assigned = isKpiAssigned;
                         }
-                    } else {
-                        // Fallback: nếu không có role info, dùng logic cũ
-                        itemData.is_kpi_assigned = isKpiAssigned;
+                        items.push(itemData);
                     }
-
-                    items.push(itemData);
                 });
             });
         });
@@ -342,7 +563,9 @@ const TableTargetAllocation = forwardRef(
             const formItemsKeys = new Set();
             items.forEach((item) => {
                 if (item.kpi_id && item.objective_month_item_id && item.employee_id) {
-                    const key = `${item.kpi_id}_${item.objective_month_item_id}_${item.employee_id}`;
+                    const key = item.report_period_id != null
+                        ? `${item.kpi_id}_${item.objective_month_item_id}_${item.report_period_id}_${item.employee_id}`
+                        : `${item.kpi_id}_${item.objective_month_item_id}_${item.employee_id}`;
                     formItemsKeys.add(key);
                 }
             });
@@ -362,6 +585,9 @@ const TableTargetAllocation = forwardRef(
                         is_manager_kpi: existingItem.is_manager_kpi,
                         is_employee_kpi: existingItem.is_employee_kpi,
                     };
+                    if (existingItem.report_period_id != null) {
+                        unchangedItem.report_period_id = existingItem.report_period_id;
+                    }
 
                     // Cập nhật thông tin role từ form nếu có (có thể role đã thay đổi)
                     const employeeRole = employeeRoleMap.get(existingItem.employee_id);
@@ -370,17 +596,7 @@ const TableTargetAllocation = forwardRef(
                         unchangedItem.is_manager_kpi = employeeRole.is_manager_kpi;
                         unchangedItem.is_employee_kpi = employeeRole.is_employee_kpi;
                         
-                        // Tìm employee để kiểm tra is_manager từ đầu
-                        const emp = employees?.find(e => (e?.id ?? e?.code) === existingItem.employee_id);
-                        const isManagerFromStart = Boolean(emp?.is_manager);
-                        
-                        // Logic truyền is_kpi_assigned:
-                        // - Nếu là manager từ đầu (emp?.is_manager = true) → luôn truyền is_kpi_assigned = true
-                        // - Nếu không → giữ nguyên giá trị hiện tại từ existingItem
-                        if (isManagerFromStart) {
-                            unchangedItem.is_kpi_assigned = true;
-                        }
-                        // Nếu không phải manager từ đầu, giữ nguyên giá trị từ existingItem
+                        // Giữ nguyên is_kpi_assigned từ existingItem, không thay đổi theo radio
                     }
 
                     items.push(unchangedItem);
@@ -403,7 +619,12 @@ const TableTargetAllocation = forwardRef(
 
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
-                const warningValue = item?.amount; // Giá trị từ API
+                const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                const hasPeriods = periods.length > 0;
+                // Khi có period_ids: warningValue = sum(period.amount)
+                const warningValue = hasPeriods
+                    ? periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0)
+                    : (item?.amount ?? 0);
                 const kpiType = item?.kpi_id?.kpi_type; // positive/negative
 
                 // Parse giá trị từ API
@@ -420,8 +641,24 @@ const TableTargetAllocation = forwardRef(
                 if (targetValueNum === 0) {
                     const hasKpiAssigned = employees?.some((emp) => {
                         const empId = emp?.id ?? emp?.code;
-                        const isKpiAssignedFieldName = 
-                            `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                        if (hasPeriods) {
+                            return periods.some((period) => {
+                                const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                    groupKey,
+                                    itemKey,
+                                    period?.id,
+                                    empId
+                                );
+                                return allFormValues[isKpiAssignedFieldName] === true;
+                            });
+                        }
+
+                        const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                            groupKey,
+                            itemKey,
+                            null,
+                            empId
+                        );
                         return allFormValues[isKpiAssignedFieldName] === true;
                     });
 
@@ -435,24 +672,28 @@ const TableTargetAllocation = forwardRef(
                 }
 
                 // Validate positive/negative: chưa giao đủ chỉ tiêu
-                // Tính tổng giá trị đã giao (không bao gồm những trường disabled - manager)
+                // Tính tổng giá trị đã giao - dùng getAmountFieldName khi có period_ids
                 let totalValue = 0;
-                let targetValueForEmployees = targetValueNum; // Giá trị mục tiêu cho employees
+                let targetValueForEmployees = targetValueNum;
                 
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const roleFieldName = `employee_role_${empId}`;
-                    const roleValue = allFormValues[roleFieldName];
-                    const isManager = roleValue === 'manager';
-                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                    const value = allFormValues[fieldName];
-                    const parsedValue = parseValue(value);
+                    const isManager = Boolean(emp?.is_manager_role);
+                    
+                    let parsedValue = 0;
+                    if (hasPeriods) {
+                        periods.forEach((p) => {
+                            const fname = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                            parsedValue += parseValue(allFormValues[fname]);
+                        });
+                    } else {
+                        const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                        parsedValue = parseValue(allFormValues[fieldName]);
+                    }
                     
                     if (isManager) {
-                        // Trừ giá trị của manager khỏi target
                         targetValueForEmployees -= parsedValue;
                     } else {
-                        // Cộng giá trị của employee vào total
                         totalValue += parsedValue;
                     }
                 });
@@ -503,15 +744,44 @@ const TableTargetAllocation = forwardRef(
             if (objectiveId && kpiId && kpiId > 0) {
                 const groupKey = objectiveId;
                 const itemKey = kpiId;
-                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                const itemPeriods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                const employeePeriodEntries = getEmployeePeriodEntries(item, empId);
 
-                if (item.assign_amount != null) {
-                    setValue(fieldName, item.assign_amount);
-                }
+                if (itemPeriods.length > 0 && employeePeriodEntries.length > 0) {
+                    itemPeriods.forEach((period) => {
+                        const matchedEmployeePeriod = employeePeriodEntries.find(
+                            (employeePeriod) =>
+                                normalizeText(employeePeriod?.description) === normalizeText(period?.description)
+                        );
+                        const fieldName = getAmountFieldName(groupKey, itemKey, period?.id, empId);
+                        const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                            groupKey,
+                            itemKey,
+                            period?.id,
+                            empId
+                        );
 
-                if (item.is_kpi_assigned) {
-                    setValue(isKpiAssignedFieldName, true);
+                        if (matchedEmployeePeriod?.assign_amount != null) {
+                            setValue(fieldName, matchedEmployeePeriod.assign_amount);
+                        }
+
+                        setValue(isKpiAssignedFieldName, !!matchedEmployeePeriod?.is_kpi_assigned);
+                    });
+                } else {
+                    const periodId = item.report_period_id?.id ?? item.report_period_id;
+                    const fieldName = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                    const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                        groupKey,
+                        itemKey,
+                        periodId,
+                        empId
+                    );
+
+                    if (item.assign_amount != null) {
+                        setValue(fieldName, item.assign_amount);
+                    }
+
+                    setValue(isKpiAssignedFieldName, !!item.is_kpi_assigned);
                 }
             }
 
@@ -566,7 +836,12 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const kpiName = item?.kpi_id?.kpi_name || '';
-                const targetValue = item?.amount || 0; // Giá trị từ API
+                const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                const hasPeriods = periods.length > 0;
+                // Khi có period_ids: targetValue = sum(period.amount)
+                const targetValue = hasPeriods
+                    ? periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0)
+                    : (item?.amount || 0);
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -591,28 +866,45 @@ const TableTargetAllocation = forwardRef(
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
                     const isDisabledField = Boolean(emp?.is_manager_role);
-                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-
-                    const assignAmount = allFormValues[fieldName];
-                    const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+                    let assignAmount = 0;
+                    if (hasPeriods) {
+                        periods.forEach((p) => {
+                            const fname = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                            assignAmount += parseValue(allFormValues[fname]);
+                        });
+                    } else {
+                        const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                        assignAmount = parseValue(allFormValues[fieldName]);
+                    }
+                    const isKpiAssigned = hasPeriods
+                        ? periods.some((period) => {
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                period?.id,
+                                empId
+                            );
+                            return allFormValues[isKpiAssignedFieldName] || false;
+                        })
+                        : (() => {
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                null,
+                                empId
+                            );
+                            return allFormValues[isKpiAssignedFieldName] || false;
+                        })();
 
                     // Nếu giá trị = 0 hoặc là qualitative KPI, hiển thị checkbox (true/false)
                     if (isZeroValue || isQualitative) {
-                        // Nếu giá trị = 0 hoặc qualitative, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
-                        // Tính tổng số checkbox được checked (không bao gồm disabled fields)
                         if (isKpiAssigned && !isDisabledField) {
                             totalAssigned += 1;
                         }
                     } else {
-                        // Nếu giá trị > 0 và không phải qualitative, hiển thị số lượng giao
-                        const numericAmount = 
-                        assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))
-                            ? Number(assignAmount)
-                            : 0;
+                        const numericAmount = Number.isFinite(assignAmount) ? assignAmount : 0;
                         rowData[`emp_${empId}`] = numericAmount;
-                        // Chỉ cộng vào total nếu không phải disabled field
                         if (!isDisabledField) {
                             totalAssigned += numericAmount;
                         }
@@ -633,6 +925,68 @@ const TableTargetAllocation = forwardRef(
                 rowData.amount = item?.kpi_id?.amount;
 
                 rows.push(rowData);
+
+                // Nếu KPI có period_ids, thêm các dòng "tuần" vào PopupOverview
+                if (hasPeriods) {
+                    periods.forEach((period) => {
+                        const periodId = period?.id;
+                        const periodTarget = period?.amount ?? 0;
+                        const periodTargetValueNum = parseValue(periodTarget);
+                        const isZeroValuePeriod = periodTargetValueNum === 0;
+
+                        let totalAssignedForPeriod = 0;
+                        const periodRowData = {
+                            id: `kpi_${itemKey}_p${periodId}`,
+                            kpiName: period?.description ?? '',
+                        };
+
+                        employees?.forEach((emp) => {
+                            const empId = emp?.id ?? emp?.code;
+                            const isDisabledField = Boolean(emp?.is_manager_role);
+
+                            const fieldName = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                            const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                groupKey,
+                                itemKey,
+                                periodId,
+                                empId
+                            );
+
+                            const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+
+                            // Với manager ở chế độ read-only, formValues có thể không có giá trị.
+                            // Vì vậy, lấy trực tiếp theo hàm getManagerTargetValue để hiển thị đúng.
+                            const numericAmount = isDisabledField
+                                ? getManagerTargetValue(item, periodId)
+                                : parseValue(allFormValues?.[fieldName]);
+
+                            if (isZeroValuePeriod || isQualitative) {
+                                periodRowData[`emp_${empId}`] = isKpiAssigned;
+                                if (isKpiAssigned && !isDisabledField) {
+                                    totalAssignedForPeriod += 1;
+                                }
+                            } else {
+                                const v = Number.isFinite(numericAmount) ? numericAmount : 0;
+                                periodRowData[`emp_${empId}`] = v;
+                                if (!isDisabledField) {
+                                    totalAssignedForPeriod += v;
+                                }
+                            }
+                        });
+
+                        if ((isZeroValuePeriod || isQualitative) && totalAssignedForPeriod === 0) {
+                            periodRowData.total = '';
+                        } else {
+                            periodRowData.total = totalAssignedForPeriod;
+                        }
+
+                        periodRowData.targetValue = periodTarget;
+                        periodRowData.kpiType = item?.kpi_id?.kpi_type;
+                        periodRowData.amount = period?.amount ?? item?.kpi_id?.amount ?? item?.amount;
+
+                        rows.push(periodRowData);
+                    });
+                }
             });
         });
 
@@ -700,26 +1054,33 @@ const TableTargetAllocation = forwardRef(
 
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
-                const warningValue = item?.amount;
+                const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                const hasPeriods = periods.length > 0;
+                const warningValue = hasPeriods
+                    ? periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0)
+                    : (item?.amount ?? 0);
                 const kpiType = item?.kpi_id?.kpi_type;
 
-                // Tính tổng giá trị từ form (không bao gồm những trường disabled)
+                // Tính tổng giá trị từ form - dùng getAmountFieldName, loại trừ is_manager
                 const totalFromEmployees =
                     employees?.reduce((sum, emp, empIndex) => {
                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                        const isDisabledField = Boolean(emp?.is_manager_role);
-                        // Skip disabled fields in total calculation
-                        if (isDisabledField) return sum;
-                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                        const raw = formValues?.[fieldName] ?? 0;
-                        const numeric =
-                            raw === '' || raw === null || raw === undefined
-                                ? 0
-                                : Number(raw);
+                        if (emp?.is_manager_role) return sum;
+                        let numeric = 0;
+                        if (hasPeriods) {
+                            periods.forEach((p) => {
+                                const fname = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                                const raw = formValues?.[fname] ?? 0;
+                                numeric += raw === '' || raw === null || raw === undefined ? 0 : (Number(raw) || 0);
+                            });
+                        } else {
+                            const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                            const raw = formValues?.[fieldName] ?? 0;
+                            numeric = raw === '' || raw === null || raw === undefined ? 0 : (Number(raw) || 0);
+                        }
                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                     }, 0) ?? 0;
 
-                // Kiểm tra warning
                 if (shouldShowWarning(warningValue, totalFromEmployees, kpiType)) {
                     warnings.push({
                         kpiName: item?.kpi_id?.kpi_name || '',
@@ -1181,137 +1542,184 @@ const TableTargetAllocation = forwardRef(
                                         {isExpanded &&
                                             items?.map((item, itemIndex) => {
                                                 const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                
-                                                // Tính tổng từ nhân viên thường (không phải trưởng phòng)
-                                                const totalFromNonManagers =
-                                                    employees?.reduce((sum, emp, empIndex) => {
+                                                const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                                                const hasPeriods = periods.length > 0;
+                                                const kpiRowKey = `${groupKey}_${itemKey}`;
+                                                const isKpiExpanded = expandedKpiRows[kpiRowKey] !== false;
+
+                                                // Hàm tính tổng từ nhân viên thường (không phải manager - is_manager=true)
+                                                const calcTotalFromNonManagers = (periodId) => {
+                                                    return employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        const isManager = Boolean(emp?.is_manager_role);
-                                                        if (isManager) return sum;
-                                                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                        const raw = formValues?.[fieldName] ?? 0;
-                                                        const numeric =
-                                                            raw === '' || raw === null || raw === undefined
-                                                                ? 0
-                                                                : Number(raw);
-                                                        return sum + (Number.isFinite(numeric) ? numeric : 0);
+                                                        if (emp?.is_manager_role) return sum;
+                                                        const fname = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                                                        const raw = formValues?.[fname] ?? 0;
+                                                        const num = raw === '' || raw === null || raw === undefined ? 0 : Number(raw);
+                                                        return sum + (Number.isFinite(num) ? num : 0);
                                                     }, 0) ?? 0;
-                                                
-                                                // Kiểm tra có nhân viên thường không
-                                                const hasNonManagers = employees?.some(emp => !Boolean(emp?.is_manager_role));
-                                                
-                                                // Tính tổng từ trưởng phòng
-                                                const totalFromManagers = employees?.reduce((sum, emp, empIndex) => {
-                                                    const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                    const isManager = Boolean(emp?.is_manager_role);
-                                                    if (!isManager) return sum;
-                                                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                    const raw = formValues?.[fieldName] ?? 0;
-                                                    const numeric =
-                                                        raw === '' || raw === null || raw === undefined
-                                                            ? 0
-                                                            : Number(raw);
-                                                    return sum + (Number.isFinite(numeric) ? numeric : 0);
-                                                }, 0) ?? 0;
-                                                
-                                                // Kiểm tra xem tất cả nhân viên thường có assign_amount đều bằng 0 không
+                                                };
+
+                                                const totalFromNonManagers = hasPeriods
+                                                    ? periods.reduce((s, p) => s + calcTotalFromNonManagers(p?.id), 0)
+                                                    : calcTotalFromNonManagers(null);
+
+                                                const hasNonManagers = employees?.some(emp => !emp?.is_manager_role);
                                                 const allNonManagersHaveZeroAmount = hasNonManagers && totalFromNonManagers === 0;
-                                                
-                                                // Tổng giá trị hiển thị: 
-                                                // - Nếu không có nhân viên thường, dùng từ trưởng phòng
-                                                // - Nếu có nhân viên thường nhưng tất cả đều có assign_amount = 0, dùng từ trưởng phòng
-                                                // - Ngược lại, dùng từ nhân viên thường
+                                                const totalFromManagers = employees?.reduce((sum, emp) => {
+                                                    const empId = emp?.id ?? emp?.code;
+                                                    if (!emp?.is_manager_role) return sum;
+                                                    const addForPeriods = (pid) => {
+                                                        const fname = getAmountFieldName(groupKey, itemKey, pid, empId);
+                                                        const raw = formValues?.[fname] ?? 0;
+                                                        return raw === '' || raw === null || raw === undefined ? 0 : (Number(raw) || 0);
+                                                    };
+                                                    return sum + (hasPeriods ? periods.reduce((a, p) => a + addForPeriods(p?.id), 0) : addForPeriods(null));
+                                                }, 0) ?? 0;
+
                                                 const shouldUseManagerValue = !hasNonManagers || allNonManagersHaveZeroAmount;
-                                                const totalFromEmployees = shouldUseManagerValue ? totalFromManagers : totalFromNonManagers;
-                                                
-                                                // Giá trị cảnh báo: dùng tổng tương ứng với logic trên
-                                                const totalForWarning = shouldUseManagerValue ? totalFromManagers : totalFromNonManagers;
+                                                // KPI có period_ids: Tổng = tổng từ nhân viên thường (is_manager loại trừ)
+                                                // KPI không có period_ids: giữ logic cũ (shouldUseManagerValue)
+                                                const totalFromEmployees = hasPeriods
+                                                    ? totalFromNonManagers
+                                                    : (shouldUseManagerValue ? totalFromManagers : totalFromNonManagers);
+                                                const totalForWarning = hasPeriods
+                                                    ? totalFromNonManagers
+                                                    : (shouldUseManagerValue ? totalFromManagers : totalFromNonManagers);
+                                                const parentWarningValue = hasPeriods
+                                                    ? (periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0))
+                                                    : (item?.kpi_id?.amount ?? item?.amount);
+                                                const parentDisplayValue = item?.kpi_id?.kpi_type === 'qualitative'
+                                                    ? (item?.kpi_id?.amount ?? item?.amount ?? '')
+                                                    : periods.reduce((a, p) => a + (Number(p?.amount) || 0), 0);
+                                                const parentTotalDisplay = item?.kpi_id?.kpi_type === 'qualitative'
+                                                    ? parentDisplayValue
+                                                    : totalFromEmployees;
+
+                                                // KPI có period_ids: render parent row + period rows khi expand
+                                                if (hasPeriods) {
+                                                    return (
+                                                        <React.Fragment key={itemKey}>
+                                                            {/* Row KPI cha */}
+                                                            <TableRow style={{ borderBottom: '1px dashed #e3e3e3' }}>
+                                                                <TableCell className='ta-td-cell' style={{ paddingLeft: 36 }}>
+                                                                    <Box display='flex' alignItems='center' style={{ gap: 4 }}>
+                                                                        <IconButton size='small' onClick={() => handleToggleKpiRow(kpiRowKey)}>
+                                                                            {isKpiExpanded ? (
+                                                                                <ExpandMoreIcon fontSize='small' />
+                                                                            ) : (
+                                                                                <ChevronRightIcon fontSize='small' />
+                                                                            )}
+                                                                        </IconButton>
+                                                                        <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }} title={item?.kpi_id?.kpi_name}>
+                                                                            <TypographySystem variant='label' tag='p' style={{ margin: 0 }}>{item?.kpi_id?.kpi_name}</TypographySystem>
+                                                                        </Box>
+                                                                    </Box>
+                                                                </TableCell>
+                                                                <TableCell className='ta-td-cell'>
+                                                                    <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>
+                                                                        {item?.assign_ratio != null ? `${item.assign_ratio}%` : ''}
+                                                                    </TypographySystem>
+                                                                </TableCell>
+                                                                <TableCell className='ta-td-cell'>
+                                                                    <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>
+                                                                        {parentDisplayValue}
+                                                                    </TypographySystem>
+                                                                </TableCell>
+                                                                <TableCell className='ta-td-cell'>
+                                                                    {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                        <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{item?.kpi_id?.kpi_unit?.name}</TypographySystem>
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className='ta-td-cell'>
+                                                                    <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
+                                                                        <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{parentTotalDisplay}</TypographySystem>
+                                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && shouldShowWarning(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type) && (
+                                                                            <Box title={getWarningMessage(parentWarningValue, totalForWarning, item?.kpi_id?.kpi_type)} style={{ transform: 'translateY(3px)', cursor: 'pointer' }}>
+                                                                                <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                                    <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5'/>
+                                                                                    <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round'/>
+                                                                                    <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000'/>
+                                                                                </svg>
+                                                                            </Box>
+                                                                        )}
+                                                                    </Box>
+                                                                </TableCell>
+                                                            </TableRow>
+                                                            {/* Period rows khi expand */}
+                                                            {isKpiExpanded && periods.map((period) => {
+                                                                const periodTotal = calcTotalFromNonManagers(period?.id);
+                                                                return (
+                                                                    <TableRow key={`${itemKey}-p${period?.id}`} style={{ borderBottom: '1px dashed #e3e3e3' }}>
+                                                                        <TableCell className='ta-td-cell' style={{ paddingLeft: 56 }}>
+                                                                            <TypographySystem variant='label' tag='p'>{period?.description ?? ''}</TypographySystem>
+                                                                        </TableCell>
+                                                                        <TableCell className='ta-td-cell'><TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}></TypographySystem></TableCell>
+                                                                        <TableCell className='ta-td-cell'>
+                                                                            <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>
+                                                                                {period?.amount ?? ''}
+                                                                            </TypographySystem>
+                                                                        </TableCell>
+                                                                        <TableCell className='ta-td-cell'>
+                                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                                <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{item?.kpi_id?.kpi_unit?.name}</TypographySystem>
+                                                                            )}
+                                                                        </TableCell>
+                                                                        <TableCell className='ta-td-cell'>
+                                                                            <Box display='flex' alignItems='center' justifyContent='center' style={{ gap: 6 }}>
+                                                                                <TypographySystem
+                                                                                    variant='label'
+                                                                                    tag='p'
+                                                                                    style={{ textAlign: 'center' }}
+                                                                                >
+                                                                                    {item?.kpi_id?.kpi_type === 'qualitative' ? (period?.amount ?? '') : periodTotal}
+                                                                                </TypographySystem>
+                                                                                {item?.kpi_id?.kpi_type !== 'qualitative' && shouldShowWarning(period?.amount, periodTotal, item?.kpi_id?.kpi_type) && (
+                                                                                    <Box
+                                                                                        title={getWarningMessage(period?.amount, periodTotal, item?.kpi_id?.kpi_type)}
+                                                                                        style={{ transform: 'translateY(3px)', cursor: 'pointer' }}
+                                                                                    >
+                                                                                        <svg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                                            <path d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z' stroke='#EE0000' strokeWidth='1.5' />
+                                                                                            <path d='M9 6.6001V9.6001' stroke='#EE0000' strokeWidth='1.5' strokeLinecap='round' />
+                                                                                            <ellipse cx='9.00039' cy='11.4' rx='0.6' ry='0.6' fill='#EE0000' />
+                                                                                        </svg>
+                                                                                    </Box>
+                                                                                )}
+                                                                            </Box>
+                                                                        </TableCell>
+                                                                    </TableRow>
+                                                                );
+                                                            })}
+                                                        </React.Fragment>
+                                                    );
+                                                }
+
+                                                // KPI không có period_ids: giữ behavior cũ
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
-                                                        {/* Tên KPI */}
-                                                        <TableCell
-                                                            className='ta-td-cell'
-                                                            style={{ paddingLeft: 36 }}
-                                                        >
-                                                            <Box
-                                                                style={{
-                                                                    overflow: 'hidden',
-                                                                    textOverflow: 'ellipsis',
-                                                                    whiteSpace: 'nowrap',
-                                                                    width: '100%',
-                                                                }}
-                                                                title={item?.kpi_id?.kpi_name}
-                                                            >
-                                                                <TypographySystem
-                                                                    variant='label'
-                                                                    tag='p'
-                                                                    style={{
-                                                                        margin: 0,
-                                                                        overflow: 'hidden',
-                                                                        textOverflow: 'ellipsis',
-                                                                        whiteSpace: 'nowrap',
-                                                                        width: '100%',
-                                                                    }}
-                                                                >
+                                                        <TableCell className='ta-td-cell' style={{ paddingLeft: 36 }}>
+                                                            <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '100%' }} title={item?.kpi_id?.kpi_name}>
+                                                                <TypographySystem variant='label' tag='p' style={{ margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '100%' }}>
                                                                     {item?.kpi_id?.kpi_name}
                                                                 </TypographySystem>
                                                             </Box>
                                                         </TableCell>
-
-                                                        {/* Trọng số */}
                                                         <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                    {item?.assign_ratio != null
-                                                                        ? `${item.assign_ratio}%`
-                                                                        : ''}
+                                                            <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>
+                                                                {item?.assign_ratio != null ? `${item.assign_ratio}%` : ''}
                                                             </TypographySystem>
                                                         </TableCell>
-
-                                                        {/* Chỉ tiêu */}
-                                                        {/* <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                {item?.assign_amount != null
-                                                                    ? `${item.assign_amount}%`
-                                                                    : ''}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>
+                                                                {item?.kpi_id?.amount ?? item?.amount}
                                                             </TypographySystem>
-                                                        </TableCell> */}
-
-                                                        {/* Giá trị */}
+                                                        </TableCell>
                                                         <TableCell className='ta-td-cell'>
                                                             {item?.kpi_id?.kpi_type !== 'qualitative' && (
-                                                                <TypographySystem
-                                                                    variant='label'
-                                                                    tag='p'
-                                                                    style={{ textAlign: 'center' }}
-                                                                >
-                                                                    {item?.kpi_id?.amount ?? item?.amount}
-                                                                </TypographySystem>
+                                                                <TypographySystem variant='label' tag='p' style={{ textAlign: 'center' }}>{item?.kpi_id?.kpi_unit?.name}</TypographySystem>
                                                             )}
                                                         </TableCell>
-
-                                                        {/* ĐVT */}
-                                                        <TableCell className='ta-td-cell'>
-                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
-                                                                <TypographySystem
-                                                                    variant='label'
-                                                                    tag='p'
-                                                                    style={{ textAlign: 'center' }}
-                                                                >
-                                                                    {item?.kpi_id?.kpi_unit?.name}
-                                                                </TypographySystem>
-                                                            )}
-                                                        </TableCell>
-
-                                                        {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
                                                             {item?.kpi_id?.kpi_type !== 'qualitative' ? (
                                                             <Box
@@ -1392,7 +1800,15 @@ const TableTargetAllocation = forwardRef(
                                                                     </Box>
                                                                 )}
                                                             </Box>
-                                                            ) : null}
+                                                            ) : (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {warningValue ?? ''}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
                                                     </TableRow>
                                                 );
@@ -1568,40 +1984,163 @@ const TableTargetAllocation = forwardRef(
                                             {isExpanded &&
                                                 items?.map((item, itemIndex) => {
                                                     const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
+                                                    const periods = Array.isArray(item?.period_ids) ? item.period_ids : [];
+                                                    const hasPeriods = periods.length > 0;
+                                                    const kpiRowKey = `${groupKey}_${itemKey}`;
+                                                    const isKpiExpanded = expandedKpiRows[kpiRowKey] !== false;
                                                     const rawValue = item?.kpi_id?.amount ?? '';
                                                     const isZeroValue =
                                                         rawValue !== null &&
                                                         rawValue !== undefined &&
                                                         rawValue !== '' &&
                                                         Number(rawValue) === 0;
+
+                                                    // KPI có period_ids: return theo expanded/collapsed
+                                                    if (hasPeriods && isKpiExpanded) {
+                                                        return (
+                                                            <React.Fragment key={`r-${groupKey}-${itemKey}`}>
+                                                                {/* Row KPI cha - tổng theo từng nhân viên (align với row KPI cha bên trái) */}
+                                                                <TableRow key={`r-${groupKey}-${itemKey}-parent`}>
+                                                                    {filteredEmployees?.map((emp, empIdx) => {
+                                                                        const empId = emp?.id ?? emp?.code ?? empIdx;
+                                                                        const isManager = Boolean(emp?.is_manager_role);
+                                                                        const totalForEmp = isManager
+                                                                            ? getManagerTargetValue(item)
+                                                                            : periods.reduce((s, p) => {
+                                                                                const fn = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                                                                                const v = formValues?.[fn] ?? 0;
+                                                                                return s + (Number(v) || 0);
+                                                                            }, 0);
+                                                                        const displayTotalForEmp = (
+                                                                            item?.kpi_id?.kpi_type === 'qualitative' && !isManager
+                                                                        )
+                                                                            ? ''
+                                                                            : totalForEmp;
+                                                                        return (
+                                                                            <TableCell key={`${groupKey}-${itemKey}-${empId}`} className='ta-td-cell ta-right-kpi-cell' style={{ textAlign: 'center' }}>
+                                                                                {renderRightReadonlyValue(displayTotalForEmp)}
+                                                                            </TableCell>
+                                                                        );
+                                                                    })}
+                                                                </TableRow>
+                                                                {periods.map((period) => (
+                                                                    <TableRow key={`r-${groupKey}-${itemKey}-p${period?.id}`}>
+                                                                        {(() => {
+                                                                            const renderCell = (periodId, isReadonlyTotal = false) => {
+                                                                                return filteredEmployees?.map((emp, empIdx) => {
+                                                                                    const empId = emp?.id ?? emp?.code ?? empIdx;
+                                                                                    const fieldName = getAmountFieldName(groupKey, itemKey, periodId, empId);
+                                                                                    const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                                                                        groupKey,
+                                                                                        itemKey,
+                                                                                        periodId,
+                                                                                        empId
+                                                                                    );
+                                                                                    const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
+                                                                                    const isManager = Boolean(emp?.is_manager_role);
+                                                                                    const isManagerFromStart = Boolean(emp?.is_manager_role);
+                                                                                    const isKpiInputDisabled = isDisabled || isManager;
+                                                                                    const currentValue = formValues[fieldName];
+                                                                                    const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
+                                                                                    const targetValue = periodId != null
+                                                                                        ? (periods.find(p => p?.id === periodId)?.amount ?? item?.kpi_id?.amount ?? item?.amount)
+                                                                                        : (item?.kpi_id?.amount ?? item?.amount);
+                                                                                    const isZeroValueForCell = (targetValue === 0 || targetValue === '' || targetValue == null) || Number(targetValue) === 0;
+                                                                                    if (isReadonlyTotal) {
+                                                                                        const totalForEmp = isManager
+                                                                                            ? getManagerTargetValue(item)
+                                                                                            : (
+                                                                                                hasPeriods
+                                                                                                    ? periods.reduce((s, p) => {
+                                                                                                        const fn = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                                                                                                        const v = formValues?.[fn] ?? 0;
+                                                                                                        return s + (Number(v) || 0);
+                                                                                                    }, 0)
+                                                                                                    : (formValues?.[fieldName] ?? 0)
+                                                                                            );
+                                                                                        return (
+                                                                                            <TableCell key={`${groupKey}-${itemKey}-${empId}`} className='ta-td-cell' style={{ textAlign: 'center' }}>
+                                                                                                {renderRightReadonlyValue(totalForEmp)}
+                                                                                            </TableCell>
+                                                                                        );
+                                                                                    }
+                                                                                    const effectiveIsZero = periodId != null ? isZeroValueForCell : isZeroValue;
+                                                                                    return (
+                                                                                        <TableCell key={`${groupKey}-${itemKey}-${periodId ?? 'nop'}-${empId}`} className='ta-td-cell' style={{ textAlign: 'center' }}>
+                                                                                            {effectiveIsZero ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : item?.kpi_id?.kpi_type === 'qualitative' ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : (isManager ? renderRightReadonlyValue(getManagerTargetValue(item, periodId)) : <NumberField control={control} name={fieldName} center placeholder='Nhập giá trị giao' disabled={isKpiInputDisabled} hideIfViewModeAndZero={isViewMode} inputStyle={{ paddingLeft: 16 }} />)}
+                                                                                        </TableCell>
+                                                                                    );
+                                                                                });
+                                                                            };
+                                                                            return renderCell(period?.id, false);
+                                                                        })()}
+                                                                    </TableRow>
+                                                                ))}
+                                                            </React.Fragment>
+                                                        );
+                                                    }
+                                                    if (hasPeriods && !isKpiExpanded) {
+                                                        return (
+                                                            <TableRow key={`r-${groupKey}-${itemKey}`}>
+                                                                {(() => {
+                                                                    const renderCell = (periodId, isReadonlyTotal) => {
+                                                                        return filteredEmployees?.map((emp, empIdx) => {
+                                                                            const empId = emp?.id ?? emp?.code ?? empIdx;
+                                                                            const isManager = Boolean(emp?.is_manager_role);
+                                                                            const totalForEmp = isManager
+                                                                                ? getManagerTargetValue(item)
+                                                                                : periods.reduce((s, p) => {
+                                                                                    const fn = getAmountFieldName(groupKey, itemKey, p?.id, empId);
+                                                                                    const v = formValues?.[fn] ?? 0;
+                                                                                    return s + (Number(v) || 0);
+                                                                                }, 0);
+                                                                            const displayTotalForEmp = (
+                                                                                item?.kpi_id?.kpi_type === 'qualitative' && !isManager
+                                                                            )
+                                                                                ? ''
+                                                                                : totalForEmp;
+                                                                            return (
+                                                                                <TableCell key={`${groupKey}-${itemKey}-${empId}`} className='ta-td-cell ta-right-kpi-cell' style={{ textAlign: 'center' }}>
+                                                                                    {renderRightReadonlyValue(displayTotalForEmp)}
+                                                                                </TableCell>
+                                                                            );
+                                                                        });
+                                                                    };
+                                                                    return renderCell(null, true);
+                                                                })()}
+                                                            </TableRow>
+                                                        );
+                                                    }
+
+                                                    // KPI không có period_ids: render một row
                                                     return (
                                                         <TableRow key={`r-${groupKey}-${itemKey}`}>
-                                                            {filteredEmployees?.map((emp, empIndex) => {
-                                                                const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                                const isKpiAssignedFieldName = 
-                                                                    `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-                                                                const isKpiAssignedValue = 
-                                                                    formValues[isKpiAssignedFieldName] || false;
+                                                            {filteredEmployees?.map((emp, empIdx) => {
+                                                                const empId = emp?.id ?? emp?.code ?? empIdx;
+                                                                const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
+                                                                const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
+                                                                    groupKey,
+                                                                    itemKey,
+                                                                    null,
+                                                                    empId
+                                                                );
+                                                                const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
                                                                 const isManager = Boolean(emp?.is_manager_role);
-                                                                const isManagerFromStart = Boolean(emp?.is_manager); // Manager từ đầu (từ API)
+                                                                const isManagerFromStart = isManager;
                                                                 const isKpiInputDisabled = isDisabled || isManager;
-                                                                
-                                                                // Lấy giá trị đã nhập
+
                                                                 const currentValue = formValues[fieldName];
                                                                 const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
-                                                                
-                                                                // Lấy giá trị mục tiêu từ cột "Giá trị"
                                                                 const targetValue = item?.kpi_id?.amount ?? item?.amount;
-                                                                
+
                                                                 return (
                                                                     <TableCell
                                                                         key={`${groupKey}-${itemKey}-${empId}`}
-                                                                        className='ta-td-cell'
+                                                                        className='ta-td-cell ta-right-kpi-cell'
                                                                         style={{ textAlign: 'center' }}
                                                                     >
                                                                         {isZeroValue ? (
-                                                                            // View mode: hiển thị icon nếu true
+                                                                        // View mode: hiển thị icon nếu true
                                                                             isViewMode ? (
                                                                                 // Chỉ hiển thị icon nếu là manager từ đầu HOẶC checkbox được check
                                                                                 (isManagerFromStart || isKpiAssignedValue) ? (
@@ -1699,19 +2238,7 @@ const TableTargetAllocation = forwardRef(
                                                                         ) : (
                                                                             // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
                                                                             isManager ? (
-                                                                                <TypographySystem
-                                                                                    variant='label'
-                                                                                    tag='p'
-                                                                                    style={{ 
-                                                                                        textAlign: 'center',
-                                                                                        color: '#677383',
-                                                                                    }}
-                                                                                >
-                                                                                    {(() => {
-                                                                                        const displayValue = hasValue ? currentValue : (targetValue || 0);
-                                                                                        return displayValue === 0 ? '' : displayValue;
-                                                                                    })()}
-                                                                                </TypographySystem>
+                                                                                renderRightReadonlyValue(getManagerTargetValue(item))
                                                                             ) : (
                                                                                 <NumberField
                                                                                     control={control}
@@ -1729,6 +2256,7 @@ const TableTargetAllocation = forwardRef(
                                                         </TableRow>
                                                     );
                                                 })}
+
                                         </React.Fragment>
                                     );
                                 })}
@@ -1737,7 +2265,7 @@ const TableTargetAllocation = forwardRef(
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager_role);
+                                    const isManager = Boolean(emp?.is_manager_role_role);
                                     const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     
@@ -1817,7 +2345,7 @@ const TableTargetAllocation = forwardRef(
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager);
+                                    const isManager = Boolean(emp?.is_manager_role_role);
                                     const defaultValue = isManager ? 0 : 100;
                                     return (
                                         <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>

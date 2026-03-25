@@ -4,46 +4,38 @@ import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import validate from './validate';
 import { LoadingHelper, PageComponent, TextFieldDefault } from '@helpers/index';
 import { useForm } from 'react-hook-form';
-import Additional from './Additional';
 import ProfileInfomation from './ProfileInfomation';
 import ListInfo from './ListInfo';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, Button, Checkbox, FormControlLabel, Typography, Grid } from '@material-ui/core';
-import ButtonCommon from '@newCommon/Button';
-
+import {
+    Box,
+    Button,
+    Typography,
+    Grid,
+} from '@material-ui/core';
+import CommonDialog from '@newCommon/Dialog';
 import useStyles from './styles';
 import Submit from './Submit';
 import GroupButton from '@helpers/GroupButton';
 import { useHistory, useLocation, useParams } from 'react-router';
-import iconChecked from '@assets/icon/iconChecked.svg';
-import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import * as searchActions from '@actions/search';
 import { getTemplate, getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
-import * as uploadFileAction from '@actions/uploadFile';
-import { setTemplate } from '@commons/storage';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     actionSaveTemplate,
     convertDateStringLocalToISOUTC,
-    convertTimeStampLocalToUTC,
-    formatDateTimeToUTCCustomFormat,
     getModelName,
 } from '@constants/shared';
 import * as workActions from '@actions/work';
 import * as workFlowActions from '@actions/workflow';
 import DiaLogHandle from './DialogHandle';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
-import { renderButtonApproved, showStatusWork } from '@commons/utils';
-import { colors } from '@constants/colors';
+import { showStatusWork } from '@commons/utils';
 import { BoxHeader } from '@helpers/index';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
-import { renderButton } from '@commons/utils';
 import ResultDoneComponent from './ResultDoneComponent';
-import ExportPdfComponent from '@components/Admin/DetailBusiness/ExportPdf';
 import * as commonActions from '@actions/common';
-import DialogActionComponent from '@helpers/DialogActionComponent';
-import WorkRepeat from '../CreateNewWork/workRepeat';
 import ItemRichText from './ResultDoneComponent/ItemRichText';
 import * as themeActions from '@actions/theme';
 import * as getCategoryAction from '@actions/category';
@@ -60,15 +52,15 @@ import * as settingCommonAction from '@actions/settingCommon';
 import TypographyCustom from './TypographyCustom';
 import { listTimeDuration } from './constant';
 import Divider from '@newCommon/Divider';
-import icons from '@assets/icon';
 import SideBarSchedule from './SideBarSchedule';
 import { getDocumentTypeListAction } from '@services/actions/department';
-import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import TypographySystem from '@newCommon/Typography';
 
 function NewCreateProFile(props) {
     const {
         typePage,
         onClickSave,
+        saveDraftTemplate,
         handleCancelSchedule,
         handleChangeFilterProfile,
         dataCreateProfile,
@@ -100,7 +92,6 @@ function NewCreateProFile(props) {
         handleDoneWork,
         handleCloneWork,
         handleCancelWork,
-        handleReceiveWork,
         handleActionsWorkAprroved,
         handleCancelWorkAprroved,
         handleRefreshData,
@@ -156,6 +147,26 @@ function NewCreateProFile(props) {
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [isTrueWL, setIsTrueWL] = useState(true);
+    const DRAFT_PREFIX = '[Bản nháp] ';
+    /** Tên gửi API khi tick "Lưu làm biểu mẫu" + Lưu nháp: không dùng tiền tố nháp. */
+    const stripDraftTemplateNamePrefix = (raw) => {
+        let s = String(raw ?? '').trim();
+        if (!s) return '';
+        const prefixes = [
+            DRAFT_PREFIX,
+            '[Bản nháp]',
+        ];
+        for (const p of prefixes) {
+            if (s.startsWith(p)) {
+                s = s.slice(p.length).trim();
+                break;
+            }
+        }
+        return s.trim();
+    };
+    const [openDraftDialog, setOpenDraftDialog] = useState(false);
+    const [draftTemplateName, setDraftTemplateName] = useState(DRAFT_PREFIX);
+    const [draftNameError, setDraftNameError] = useState(null);
 
     const statusCommon = useSelector((state) => state.common.status);
     const statusTheme = useSelector((state) => state.theme.status);
@@ -819,7 +830,8 @@ function NewCreateProFile(props) {
                 <ButtonAccept
                     title={t('luu_nhap')}
                     styleCustom={styleCustomStartRequest}
-                    type='submit'
+                    type='button'
+                    onClick={handleSubmit(handleOpenDraftDialog, () => {})}
                 />
                 <ButtonAccept
                     title={t('luu_va_gui')}
@@ -834,6 +846,82 @@ function NewCreateProFile(props) {
     const handleSaveTemplate = (e) => {
         setIsSaveTemplate(!isSaveTemplate);
         setValue('isSaveTemplate', !isSaveTemplate);
+    };
+
+    const handleSaveDraftDirect = () => {
+        const nameClone = getValues('name_clone');
+        if (!nameClone || !String(nameClone).trim()) {
+            toastFail('Chưa nhập tên biểu mẫu');
+            return;
+        }
+        const name_template = stripDraftTemplateNamePrefix(String(nameClone).trim());
+        if (!name_template) {
+            toastFail('Chưa nhập tên biểu mẫu');
+            return;
+        }
+        const params = {
+            ...getValues(),
+            isSaveTemplate: false,
+            name_template,
+        };
+        delete params.start;
+        if (typeof saveDraftTemplate === 'function') {
+            saveDraftTemplate(params);
+        }
+    };
+
+    const handleOpenDraftDialog = () => {
+        if (isSaveTemplate) {
+            handleSaveDraftDirect();
+            return;
+        }
+        setDraftNameError(null);
+        setDraftTemplateName((prev) => {
+            const next = prev && String(prev).trim() !== '' ? String(prev) : DRAFT_PREFIX;
+            return next.startsWith(DRAFT_PREFIX) ? next : `${DRAFT_PREFIX}${next}`;
+        });
+        setOpenDraftDialog(true);
+    };
+
+    const handleCloseDraftDialog = () => {
+        setOpenDraftDialog(false);
+    };
+
+    const handleChangeDraftName = (name, nextVal) => {
+        const nextStr = String(nextVal ?? '');
+        if (nextStr.startsWith(DRAFT_PREFIX)) {
+            setDraftTemplateName(nextStr);
+            if (nextStr.replace(DRAFT_PREFIX, '').trim()) {
+                setDraftNameError(null);
+            }
+            return;
+        }
+        // Always keep prefix
+        const suffix = nextStr.replace(DRAFT_PREFIX, '');
+        setDraftTemplateName(`${DRAFT_PREFIX}${suffix}`);
+        if (suffix.trim()) {
+            setDraftNameError(null);
+        }
+    };
+
+    const handleSaveDraftTemplate = async () => {
+        const nameWithoutPrefix = String(draftTemplateName || '').replace(DRAFT_PREFIX, '').trim();
+        if (!nameWithoutPrefix) {
+            setDraftNameError({ message: 'Tên biểu mẫu không được để trống' });
+            return;
+        }
+        const params = {
+            ...getValues(),
+            isSaveTemplate: false,
+            name_template: String(draftTemplateName || '').trim(),
+        };
+        delete params.start;
+        if (typeof saveDraftTemplate === 'function') {
+            const ok = await saveDraftTemplate(params);
+            if (ok) {
+                setOpenDraftDialog(false);
+            }
+        }
     };
     const [requestId, setRequestId] = useState(null);
 
@@ -1722,6 +1810,52 @@ function NewCreateProFile(props) {
                         dataPayload={dataPayload}
                         closeDialogProcess={closeDialogProcess}
                     />
+
+                    <CommonDialog
+                        open={openDraftDialog}
+                        onClose={handleCloseDraftDialog}
+                        nameDialog='Lưu nháp biểu mẫu'
+                        title=''
+                        maxWidth='sm'
+                        showCloseButton
+                        secondaryButton={{
+                            text: 'Hủy',
+                            variant: 'outlined',
+                            width: '160px',
+                            onClick: handleCloseDraftDialog,
+                        }}
+                        primaryButton={{
+                            text: 'Lưu',
+                            variant: 'contained',
+                            width: '160px',
+                            onClick: handleSaveDraftTemplate,
+                        }}
+                    >
+                        <Box mb={2}>
+                            <TextFieldDefault
+                                title='Tên biểu mẫu'
+                                placeholder='Nhập tên biểu mẫu'
+                                require
+                                control={control}
+                                name='draft_template_name'
+                                value={draftTemplateName}
+                                error={draftNameError}
+                                setValue={(val) => setDraftTemplateName(val)}
+                                handleOnChange={handleChangeDraftName}
+                                maxLength={100}
+                            />
+                        </Box>
+
+                        {fileUpload && fileUpload.length > 0 && (
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                style={{ color: '#EE0000' }}
+                            >
+                                Các tài liệu đính kèm sẽ không được lưu lại, hãy đính kèm tài liệu khi bạn quyết định gửi tờ trình.
+                            </TypographySystem>
+                        )}
+                    </CommonDialog>
                 </>
             ) : (
                 <>
@@ -1738,6 +1872,7 @@ function NewCreateProFile(props) {
 
 NewCreateProFile.propTypes = {
     onClickSave: PropTypes.func,
+    saveDraftTemplate: PropTypes.func,
 };
 
 export default NewCreateProFile;
