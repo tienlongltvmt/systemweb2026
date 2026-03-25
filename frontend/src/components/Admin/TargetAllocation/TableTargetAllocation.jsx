@@ -2017,9 +2017,7 @@ const TableTargetAllocation = forwardRef(
                                                                 <TableRow key={`r-${groupKey}-${itemKey}-parent`}>
                                                                     {filteredEmployees?.map((emp, empIdx) => {
                                                                         const empId = emp?.id ?? emp?.code ?? empIdx;
-                                                                        const roleFieldName = `employee_role_${empId}`;
-                                                                        const roleValue = formValues?.[roleFieldName];
-                                                                        const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                        const isManager = Boolean(emp?.is_manager);
                                                                         const totalForEmp = isManager
                                                                             ? getManagerTargetValue(item)
                                                                             : periods.reduce((s, p) => {
@@ -2053,9 +2051,7 @@ const TableTargetAllocation = forwardRef(
                                                                                         empId
                                                                                     );
                                                                                     const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
-                                                                                    const roleFieldName = `employee_role_${empId}`;
-                                                                                    const roleValue = formValues?.[roleFieldName];
-                                                                                    const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                                    const isManager = Boolean(emp?.is_manager);
                                                                                     const isManagerFromStart = Boolean(emp?.is_manager);
                                                                                     const isKpiInputDisabled = isDisabled || isManager;
                                                                                     const currentValue = formValues[fieldName];
@@ -2085,7 +2081,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     const effectiveIsZero = periodId != null ? isZeroValueForCell : isZeroValue;
                                                                                     return (
                                                                                         <TableCell key={`${groupKey}-${itemKey}-${periodId ?? 'nop'}-${empId}`} className='ta-td-cell' style={{ textAlign: 'center' }}>
-                                                                                            {effectiveIsZero ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : item?.kpi_id?.kpi_type === 'qualitative' ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : (isManager ? renderRightReadonlyValue(getManagerTargetValue(item, periodId)) : <NumberField control={control} name={fieldName} center placeholder='Nhập giá trị giao' disabled={isKpiInputDisabled} hideIfViewModeAndZero={isViewMode} />)}
+                                                                                            {effectiveIsZero ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : item?.kpi_id?.kpi_type === 'qualitative' ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : (isManager ? renderRightReadonlyValue(getManagerTargetValue(item, periodId)) : <NumberField control={control} name={fieldName} center placeholder='Nhập giá trị giao' disabled={isKpiInputDisabled} hideIfViewModeAndZero={isViewMode} inputStyle={{ paddingLeft: 16 }} />)}
                                                                                         </TableCell>
                                                                                     );
                                                                                 });
@@ -2104,9 +2100,7 @@ const TableTargetAllocation = forwardRef(
                                                                     const renderCell = (periodId, isReadonlyTotal) => {
                                                                         return filteredEmployees?.map((emp, empIdx) => {
                                                                             const empId = emp?.id ?? emp?.code ?? empIdx;
-                                                                            const roleFieldName = `employee_role_${empId}`;
-                                                                            const roleValue = formValues?.[roleFieldName];
-                                                                            const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                            const isManager = Boolean(emp?.is_manager);
                                                                             const totalForEmp = isManager
                                                                                 ? getManagerTargetValue(item)
                                                                                 : periods.reduce((s, p) => {
@@ -2145,9 +2139,7 @@ const TableTargetAllocation = forwardRef(
                                                                     empId
                                                                 );
                                                                 const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
-                                                                const roleFieldName = `employee_role_${empId}`;
-                                                                const roleValue = formValues?.[roleFieldName];
-                                                                const isManager = roleValue === 'manager' ? true : Boolean(emp?.is_manager);
+                                                                const isManager = Boolean(emp?.is_manager);
                                                                 const isManagerFromStart = isManager;
                                                                 const isKpiInputDisabled = isDisabled || isManager;
 
