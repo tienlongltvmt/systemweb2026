@@ -1288,7 +1288,8 @@ class KpiPlanMonthMain(models.Model):
                 request_records = self.env['request.request'].search(domain, offset=offset, limit=limit)
             else:
                 request_records = self.env['request.request'].search(domain, limit=limit)
-            total_record = self.env['request.request'].search_count(domain)
+            # total_record = self.env['request.request'].search_count(domain)
+            total_record = 1000
 
         data_group = {}
         for rec in request_records:
