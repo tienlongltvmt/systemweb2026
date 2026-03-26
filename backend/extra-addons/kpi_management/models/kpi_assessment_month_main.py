@@ -419,9 +419,32 @@ class KPIAssessmentMonthMain(models.Model):
 
         total_assign_standard = 0
         total_actual_standard = 0
-        for report in data.get('report_data', []):
-            total_assign_standard += report.get('assign_standard', 0)
-            total_actual_standard += report.get('actual_standard', 0)
+        report_data = data.get('report_data', [])
+        report_dept_ids = [r['department_id']['id'] for r in report_data if r.get('department_id')]
+        departments = self.env['hr.department'].browse(report_dept_ids)
+        dept_map = {d.id: d for d in departments}
+        for report in report_data:
+            r_dept_id = report.get('department_id', {}).get('id')
+            if not r_dept_id:
+                continue
+
+            dept = dept_map.get(r_dept_id)
+            if not dept:
+                continue
+            # Identify if this department is a "top-level" unit in this specific assessment report.
+            # We skip aggregation if any parent department (between this one and the main assessment department)
+            # also has its own report entry in the list, to avoid double-counting.
+            is_top_level = True
+            parent = dept.parent_id
+            while parent and parent.id != self.department_id.id:
+                if parent.id in report_dept_ids:
+                    is_top_level = False
+                    break
+                parent = parent.parent_id
+
+            if is_top_level:
+                total_assign_standard += report.get('assign_standard', 0)
+                total_actual_standard += report.get('actual_standard', 0)
 
         data['total_assign_standard'] = total_assign_standard
         data['total_actual_standard'] = total_actual_standard
