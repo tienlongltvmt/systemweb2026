@@ -225,7 +225,7 @@ class KPIAssignMonthMain(models.Model):
                     items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
                     objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
                     monthly_period_id=monthly_period_id,
-                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
+                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.ids
                 )
             else:  # 3.1
                 # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
@@ -441,7 +441,7 @@ class KPIAssignMonthMain(models.Model):
             assign_val['kpi_objective_month_main_id'] = kpi_objective_month_main_id
             item_group_by_data = {}
             department_assign_items = self | child_department_assign_items
-            for item in child_department_assign_items:
+            for item in department_assign_items:
                 item_data = {
                     'kpi_id': item.kpi_id.id,
                     'assign_ratio': item.assign_ratio,
@@ -580,7 +580,7 @@ class KPIAssignMonthMain(models.Model):
                 # if not show_all_objectives and objective_month_items and objective_month_item.id not in objective_month_items:
                 if objective_month_items and objective_month_item.id not in objective_month_items:
                     continue
-                if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
+                if (additional_objective_ids is not None and objective_month_item.id in additional_objective_ids.ids) or objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
                     objective_month_item_val = {
                         'id': objective_month_item.id,
                         'name': objective_month_item.month_objective_name or '',
