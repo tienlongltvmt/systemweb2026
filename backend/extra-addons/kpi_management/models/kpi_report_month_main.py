@@ -13,9 +13,106 @@ from openpyxl.styles import (
     Font, PatternFill, Alignment, Border, Side
 )
 from openpyxl.utils import get_column_letter
+import io
+import os
+import base64
+from copy import copy
+from openpyxl import load_workbook, Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.drawing.image import Image as XLImage
+import shutil
+import tempfile
 
-from backend.odoo import http
-from backend.odoo.http import content_disposition
+
+# ===========================================================================
+#  HELPER – style & border dùng chung
+# ===========================================================================
+
+def _thin_border():
+    thin = Side(style='thin')
+    return Border(left=thin, right=thin, top=thin, bottom=thin)
+
+
+def _center_align(wrap=True):
+    return Alignment(horizontal='center', vertical='center', wrap_text=wrap)
+
+
+def _left_align(wrap=True):
+    return Alignment(horizontal='left', vertical='center', wrap_text=wrap)
+
+
+def _header_font(bold=True, size=10):
+    return Font(name='Times New Roman', bold=bold, size=size)
+
+
+def _cell_font(bold=False, size=10):
+    return Font(name='Times New Roman', bold=bold, size=size)
+
+
+def _green_fill():
+    return PatternFill('solid', start_color='92D050', end_color='92D050')
+
+
+def _light_green_fill():
+    return PatternFill('solid', start_color='E2EFDA', end_color='E2EFDA')
+
+
+def _gray_fill():
+    return PatternFill('solid', start_color='D9D9D9', end_color='D9D9D9')
+
+
+def _apply_style(cell, font=None, fill=None, alignment=None, border=None):
+    if font:      cell.font = font
+    if fill:      cell.fill = fill
+    if alignment: cell.alignment = alignment
+    if border:    cell.border = border
+
+
+def _write_and_merge(ws, row, col_start, col_end, value,
+                     font=None, fill=None, alignment=None, border=None):
+    """Ghi giá trị vào ô đầu rồi merge từ col_start đến col_end."""
+    cell = ws.cell(row=row, column=col_start, value=value)
+    _apply_style(cell, font=font, fill=fill, alignment=alignment)
+    if col_end > col_start:
+        ws.merge_cells(
+            start_row=row, start_column=col_start,
+            end_row=row, end_column=col_end
+        )
+        # Áp border cho toàn bộ ô được merge
+        if border:
+            for c in range(col_start, col_end + 1):
+                ws.cell(row=row, column=c).border = border
+    elif border:
+        cell.border = border
+    return cell
+
+
+def _fmt_hours(h):
+    if not h:
+        return ''
+    total_min = int(round(float(h) * 60))
+    return f'{total_min // 60} giờ {total_min % 60:02d} phút'
+
+
+def _fmt_date(d):
+    if not d:
+        return ''
+    if hasattr(d, 'strftime'):
+        return d.strftime('%d/%m/%Y')
+    try:
+        from datetime import datetime
+        return datetime.strptime(str(d)[:10], '%Y-%m-%d').strftime('%d/%m/%Y')
+    except Exception:
+        return str(d)[:10]
+
+
+def _dark_green_fill():
+    return PatternFill('solid', start_color='375623', end_color='375623')
+
+
+def _blue_fill():
+    return PatternFill('solid', start_color='D9E1F2', end_color='D9E1F2')
 
 
 class KPIReportMonthMain(models.Model):
@@ -379,7 +476,8 @@ class KPIReportMonthMain(models.Model):
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
             for assign_item in kpi_assign_record.item_ids:
                 if assign_item.kpi_id.id not in kpi_metrics_data:
-                    period_item = assign_item.period_report_ids.filtered(lambda p: p.report_period_id.id == current_period.id)
+                    period_item = assign_item.period_report_ids.filtered(
+                        lambda p: p.report_period_id.id == current_period.id)
                     kpi_metrics_data[assign_item.kpi_id.id] = {
                         'assign_ratio': assign_item.assign_ratio,
                         'assign_amount': period_item and period_item[0].amount or assign_item.assign_amount,
@@ -1116,7 +1214,8 @@ class KPIReportMonthMain(models.Model):
                 )
                 management_kpi += assign_ratio * completion_rate
 
-        total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 10000
+        total_kpi = (
+                                professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 10000
 
         return round(total_kpi, 2)
 
@@ -1169,7 +1268,8 @@ class KPIReportMonthMain(models.Model):
         current_period_requests = []
         next_period_requests = []
         for request_item in self.request_item_ids:
-            if self.state in ('draft', 'sent') and request_item.request_id and request_item.request_id.status in ('flag_cancel', 'flag_reject'):
+            if self.state in ('draft', 'sent') and request_item.request_id and request_item.request_id.status in (
+            'flag_cancel', 'flag_reject'):
                 request_item.unlink()
                 continue
             if request_item.objective_month_item_id.id not in objective_month_item_data:
@@ -2065,573 +2165,621 @@ class KPIReportMonthMain(models.Model):
             }
 
     # ===================== Xuất báo cáo ============================
-        # ------------------------------------------------------------------ #
-        #  PUBLIC ENTRY POINT                                                  #
-        # ------------------------------------------------------------------ #
-    def export_report_detail(self, record_id=False, **kwargs):
-        record = self.browse(int(record_id))
+    # ------------------------------------------------------------------ #
+    #  PUBLIC ENTRY POINT                                                  #
+    # ------------------------------------------------------------------ #
+    def export_report_detail(self, id=False, **kwargs):
+        record = self.browse(int(id))
         if not record.exists():
             raise ValidationError('Không tìm thấy bản ghi!')
         data = record.get_detail()
-        file_bytes = record._build_employee_daily_report(data)
-        file_name = 'BC_Ca_Nhan_{}.xlsx'.format(
-            record.employee_id.barcode or record_id
-        )
-        return file_bytes, file_name
 
-    # ------------------------------------------------------------------ #
-    #  EMPLOYEE DAILY REPORT BUILDER                                       #
-    # ------------------------------------------------------------------ #
-    def _build_employee_daily_report(self, data):
-        wb = Workbook()
-        ws = wb.active
-        ws.title = 'Báo cáo'
-
-        self._setup_column_widths(ws)
-        helper = _StyleHelper()
-
-        current_row = 1
-        current_row = self._write_header_meta(ws, helper, current_row)
-        current_row = self._write_section_info(ws, helper, data, current_row)
-        current_row = self._write_section_i(ws, helper, data, current_row)
-        current_row = self._write_section_ii(ws, helper, data, current_row)
-        current_row = self._write_section_iii(ws, helper, data, current_row)
-        current_row = self._write_section_iv(ws, helper, current_row)
-        self._write_footer(ws, helper, current_row)
-
-        output = io.BytesIO()
-        wb.save(output)
-        return output.getvalue()
-
-    # ------------------------------------------------------------------ #
-    #  COLUMN WIDTHS  (A..P)                                               #
-    # ------------------------------------------------------------------ #
-    def _setup_column_widths(self, ws):
-        widths = {
-            'A': 5,  # STT
-            'B': 32,  # Công việc / Chỉ tiêu
-            'C': 16,  # Định mức giao / Trọng số
-            'D': 13,  # Deadline / Giá trị
-            'E': 34,  # Kết quả cần đạt / Đơn vị tính
-            'F': 10,  # Hoàn thành % tự đánh giá / Tiến độ
-            'G': 10,  # Hoàn thành % cấp trên / Giá trị HT
-            'H': 14,  # Định mức thực tế / Giá trị TH
-            'I': 12,  # % Hoàn thành tự đánh giá
-            'J': 12,  # % Hoàn thành cấp trên
-            'K': 24,  # Ghi chú / Tham chiếu
-            'L': 4, 'M': 4, 'N': 4, 'O': 4, 'P': 4,
-        }
-        for col, w in widths.items():
-            ws.column_dimensions[col].width = w
-
-    # ------------------------------------------------------------------ #
-    #  ROW 1-2: mẫu biểu                                                  #
-    # ------------------------------------------------------------------ #
-    def _write_header_meta(self, ws, h, row):
-        # Dòng 1: tên mẫu biểu — góc phải
-        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=11)
-        cell = ws.cell(row=row, column=9, value='Mẫu BM05.QC11-EWH_BCN')
-        cell.font = Font(name='Arial', size=9, italic=True)
-        cell.alignment = Alignment(horizontal='right')
-        return row + 2  # skip row 2 (trống)
-
-    # ------------------------------------------------------------------ #
-    #  ROW 3: Tiêu đề chính                                               #
-    # ------------------------------------------------------------------ #
-    def _write_section_info(self, ws, h, data, row):
-        # Tiêu đề
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        title_cell = ws.cell(row=row, column=1, value='BÁO CÁO KẾT QUẢ CÔNG VIỆC NGÀY')
-        title_cell.font = Font(name='Arial', size=14, bold=True)
-        title_cell.alignment = Alignment(horizontal='center', vertical='center')
-        ws.row_dimensions[row].height = 22
-        row += 1
-
-        # Ngày
-        period = data.get('report_period_id') or {}
-        to_date = period.get('to_date', '') or ''
-        date_str = ''
-        if to_date:
-            try:
-                from datetime import datetime
-                d = datetime.strptime(str(to_date)[:10], '%Y-%m-%d')
-                date_str = 'Ngày: {:02d} / {:02d} / {}'.format(d.day, d.month, d.year)
-            except Exception:
-                date_str = 'Ngày: {}'.format(to_date)
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        date_cell = ws.cell(row=row, column=1, value=date_str)
-        date_cell.font = Font(name='Arial', size=11)
-        date_cell.alignment = Alignment(horizontal='center')
-        row += 1
-
-        # Header info (2 cột: trái + phải)
-        employee = data.get('employee_id') or {}
-        department = data.get('department_id') or {}
-        emp_name = employee.get('name', '')
-        emp_code = employee.get('code', '')
-        dept_name = department.get('name', '')
-        job_position = self.employee_id.job_id.name if self.employee_id and self.employee_id.job_id else ''
-        manager_name = self.employee_id.parent_id.name if self.employee_id and self.employee_id.parent_id else ''
-
-        header_rows = [
-            ('Người nhận báo cáo:', manager_name, 'Vị trí công việc:', job_position),
-            ('Người báo cáo:', emp_name, 'Vị trí công việc:', job_position),
-            ('Mã nhân viên:', emp_code, 'Đơn vị:', dept_name),
-        ]
-        for left_label, left_val, right_label, right_val in header_rows:
-            # Label trái
-            lbl = ws.cell(row=row, column=1, value=left_label)
-            lbl.font = Font(name='Arial', size=10, bold=True)
-            # Giá trị trái
-            ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=5)
-            val_l = ws.cell(row=row, column=2, value=left_val)
-            val_l.font = Font(name='Arial', size=10)
-            val_l.border = h.bottom_border
-            # Label phải
-            lbl_r = ws.cell(row=row, column=7, value=right_label)
-            lbl_r.font = Font(name='Arial', size=10, bold=True)
-            # Giá trị phải
-            ws.merge_cells(start_row=row, start_column=8, end_row=row, end_column=11)
-            val_r = ws.cell(row=row, column=8, value=right_val)
-            val_r.font = Font(name='Arial', size=10)
-            val_r.border = h.bottom_border
-            row += 1
-
-        return row + 1  # dòng trống
-
-    # ------------------------------------------------------------------ #
-    #  SECTION I — KẾ HOẠCH CÔNG VIỆC                                     #
-    # ------------------------------------------------------------------ #
-    def _write_section_i(self, ws, h, data, row):
-        # Tiêu đề section
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        sec = ws.cell(
-            row=row, column=1,
-            value='I. KẾ HOẠCH CÔNG VIỆC - BÁO CÁO CHI TIẾT KẾT QUẢ THỰC HIỆN CÔNG VIỆC THEO NGÀY'
-        )
-        sec.font = Font(name='Arial', size=10, bold=True)
-        sec.fill = h.section_fill
-        ws.row_dimensions[row].height = 16
-        row += 1
-
-        # Header bảng (2 dòng gộp)
-        row = self._write_section_i_table_header(ws, h, row)
-
-        # Dữ liệu
-        requests_data = data.get('requests_data', {})
-        groups = [
-            ('A. Công việc tồn trọng kỳ trước', requests_data.get('prev_period', [])),
-            ('B. Công việc kỳ này', requests_data.get('current_period', [])),
-            ('C. Công việc kỳ sau', requests_data.get('next_period', [])),
-        ]
-        for group_label, items in groups:
-            row = self._write_request_group(ws, h, row, group_label, items)
-
-        # Tỷ lệ định mức
-        row = self._write_standard_rows(ws, h, data, row)
-        return row + 1
-
-    def _write_section_i_table_header(self, ws, h, row):
-        """Header 2 dòng cho bảng công việc."""
-        # Dòng header 1 — merge các cột gộp
-        headers_row1 = [
-            (1, 1, 'STT'),
-            (2, 2, 'CÔNG VIỆC'),
-            (3, 3, 'ĐỊNH MỨC GIAO'),
-            (4, 4, 'DEADLINE'),
-            (5, 5, 'KẾT QUẢ CẦN ĐẠT ĐƯỢC'),
-            (6, 7, 'HOÀN THÀNH (%)'),  # merge F:G → split thành 2 sub
-            (8, 8, 'ĐỊNH MỨC\nTHỰC TẾ'),
-            (9, 11, 'GHI CHÚ/THAM CHIẾU'),
-        ]
-        # Dòng 1 — merge STT, CÔNG VIỆC, ĐỊNH MỨC, DEADLINE, KQ, ĐỊNH MỨC TT, GHI CHÚ (span 2 rows)
-        single_span = [1, 2, 3, 4, 5, 8]
-        col_labels = {
-            1: 'STT', 2: 'CÔNG VIỆC', 3: 'ĐỊNH MỨC GIAO',
-            4: 'DEADLINE', 5: 'KẾT QUẢ CẦN ĐẠT ĐƯỢC',
-            8: 'ĐỊNH MỨC\nTHỰC TẾ',
-        }
-        for c in single_span:
-            ws.merge_cells(start_row=row, start_column=c, end_row=row + 1, end_column=c)
-            cell = ws.cell(row=row, column=c, value=col_labels.get(c, ''))
-            h.apply_table_header(cell)
-
-        # HOÀN THÀNH % — merge F:G row1, rồi tách ra ở row2
-        ws.merge_cells(start_row=row, start_column=6, end_row=row, end_column=7)
-        ht_cell = ws.cell(row=row, column=6, value='HOÀN THÀNH (%)')
-        h.apply_table_header(ht_cell)
-
-        # GHI CHÚ — merge K:P
-        ws.merge_cells(start_row=row, start_column=9, end_row=row + 1, end_column=11)
-        gc_cell = ws.cell(row=row, column=9, value='GHI CHÚ/THAM CHIẾU')
-        h.apply_table_header(gc_cell)
-
-        ws.row_dimensions[row].height = 30
-        row += 1
-
-        # Dòng header 2 — sub-headers cho HOÀN THÀNH
-        sub_labels = {
-            6: '(Tự đánh\ngiá)',
-            7: '(Cấp trên\nđánh giá)',
-        }
-        for c, lbl in sub_labels.items():
-            cell = ws.cell(row=row, column=c, value=lbl)
-            h.apply_table_header(cell)
-
-        ws.row_dimensions[row].height = 30
-        return row + 1
-
-    def _write_request_group(self, ws, h, row, label, items):
-        """Ghi nhãn nhóm + danh sách công việc."""
-        # Nhãn nhóm
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        g = ws.cell(row=row, column=1, value=label)
-        g.font = Font(name='Arial', size=10, bold=True, italic=True)
-        g.fill = h.group_fill
-        row += 1
-
-        if not items:
-            return row
-
-        # Nhóm con theo objective_month_item_id
-        groups = {}
-        for item in items:
-            obj = item.get('objective_month_item_id') or {}
-            obj_name = obj.get('name', '')
-            if obj_name not in groups:
-                groups[obj_name] = []
-            groups[obj_name].append(item)
-
-        for obj_name, group_items in groups.items():
-            if obj_name:
-                ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=11)
-                mt = ws.cell(row=row, column=2, value='MT - {}'.format(obj_name))
-                mt.font = Font(name='Arial', size=10, bold=True)
-                mt.fill = h.objective_fill
-                row += 1
-
-            for idx, item in enumerate(group_items, 1):
-                req = item.get('request_id') or {}
-                row = self._write_request_row(ws, h, row, idx, req, item.get('note', ''))
-
-        return row
-
-    def _write_request_row(self, ws, h, row, idx, req, note):
-        values = [
-            (1, idx),
-            (2, req.get('name_request') or req.get('name', '')),
-            (3, self._format_standard(req.get('job_standard', 0))),
-            (4, self._format_date(req.get('deadline_date', ''))),
-            (5, req.get('expect_work_result', '')),
-            (6, self._fmt_pct(req.get('request_progress', 0))),
-            (7, ''),  # cấp trên đánh giá — để trống
-            (8, self._format_standard(req.get('actual_standard', 0))),
-            (9, note),
-        ]
-        for col, val in values:
-            cell = ws.cell(row=row, column=col, value=val)
-            h.apply_data_cell(cell)
-            if col == 2:
-                cell.alignment = Alignment(wrap_text=True, vertical='top')
-            if col in (6, 7):
-                cell.alignment = Alignment(horizontal='center', vertical='center')
-
-        # merge GHI CHÚ K:P
-        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=11)
-        ws.row_dimensions[row].height = 30
-        return row + 1
-
-    def _write_standard_rows(self, ws, h, data, row):
-        standard_rows = [
-            ('Tỷ lệ định mức chuyên môn giao',
-             self._fmt_pct(data.get('assigned_standard_percentage', 0))),
-            ('Tỷ lệ hoàn thành định mức thực tế',
-             self._fmt_pct(data.get('actual_efficiency_percentage', 0))),
-        ]
-        for label, val in standard_rows:
-            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-            lbl = ws.cell(row=row, column=1, value=label)
-            lbl.font = Font(name='Arial', size=10, bold=True)
-            lbl.border = h.thin_border
-            val_cell = ws.cell(row=row, column=8, value=val)
-            val_cell.font = Font(name='Arial', size=10, bold=True)
-            val_cell.alignment = Alignment(horizontal='center')
-            val_cell.border = h.thin_border
-            ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=11)
-            row += 1
-        return row
-
-    # ------------------------------------------------------------------ #
-    #  SECTION II — KPI                                                    #
-    # ------------------------------------------------------------------ #
-    def _write_section_ii(self, ws, h, data, row):
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        sec = ws.cell(row=row, column=1,
-                      value='II. BÁO CÁO CHI TIẾT KẾT QUẢ HOÀN THÀNH CHỈ TIÊU (KPI)')
-        sec.font = Font(name='Arial', size=10, bold=True)
-        sec.fill = h.section_fill
-        row += 1
-
-        row = self._write_section_ii_table_header(ws, h, row)
-
-        kpi_data = data.get('kpi_data', {})
-        kpi_groups = [
-            ('A. Chỉ tiêu chuyên môn', kpi_data.get('professional', []), 'professional'),
-            ('B. Chỉ tiêu cá nhân', kpi_data.get('personal', []), 'personal'),
-            ('C. Chỉ tiêu quản lý', kpi_data.get('management', []), 'management'),
-        ]
-        for grp_label, kpi_list, kpi_type in kpi_groups:
-            if kpi_list:
-                row = self._write_kpi_group(ws, h, row, grp_label, kpi_list, kpi_type)
-
-        return row + 1
-
-    def _write_section_ii_table_header(self, ws, h, row):
-        # Dòng header 1
-        single_span_ii = {
-            1: 'STT', 2: 'CHỈ TIÊU', 3: 'TRỌNG SỐ (%)',
-            4: 'GIÁ TRỊ', 5: 'ĐƠN VỊ TÍNH',
-        }
-        for c, lbl in single_span_ii.items():
-            ws.merge_cells(start_row=row, start_column=c, end_row=row + 1, end_column=c)
-            cell = ws.cell(row=row, column=c, value=lbl)
-            h.apply_table_header(cell)
-
-        ws.merge_cells(start_row=row, start_column=6, end_row=row + 1, end_column=6)
-        cell6 = ws.cell(row=row, column=6, value='TIẾN ĐỘ\nCÔNG VIỆC (%)')
-        h.apply_table_header(cell6)
-
-        ws.merge_cells(start_row=row, start_column=7, end_row=row + 1, end_column=7)
-        cell7 = ws.cell(row=row, column=7, value='GIÁ TRỊ\nHỆ THỐNG')
-        h.apply_table_header(cell7)
-
-        ws.merge_cells(start_row=row, start_column=8, end_row=row + 1, end_column=8)
-        cell8 = ws.cell(row=row, column=8, value='GIÁ TRỊ\nTHỰC HIỆN')
-        h.apply_table_header(cell8)
-
-        # % HOÀN THÀNH — merge 2 sub
-        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=10)
-        pct_cell = ws.cell(row=row, column=9, value='% HOÀN THÀNH')
-        h.apply_table_header(pct_cell)
-
-        ws.merge_cells(start_row=row, start_column=11, end_row=row + 1, end_column=11)
-        note_cell = ws.cell(row=row, column=11, value='GHI CHÚ/THAM CHIẾU')
-        h.apply_table_header(note_cell)
-
-        ws.row_dimensions[row].height = 30
-        row += 1
-
-        # Dòng header 2 — sub %HT
-        sub_kpi = {9: '(Tự đánh\ngiá)', 10: '(Cấp trên\nđánh giá)'}
-        for c, lbl in sub_kpi.items():
-            cell = ws.cell(row=row, column=c, value=lbl)
-            h.apply_table_header(cell)
-
-        ws.row_dimensions[row].height = 30
-        return row + 1
-
-    def _write_kpi_group(self, ws, h, row, label, kpi_list, kpi_type):
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        g = ws.cell(row=row, column=1, value=label)
-        g.font = Font(name='Arial', size=10, bold=True, italic=True)
-        g.fill = h.group_fill
-        row += 1
-
-        for idx, kpi in enumerate(kpi_list, 1):
-            row = self._write_kpi_row(ws, h, row, idx, kpi, kpi_type)
-
-        return row
-
-    def _write_kpi_row(self, ws, h, row, idx, kpi, kpi_type):
-        if kpi_type == 'professional':
-            ratio = kpi.get('assign_ratio', 0)
-            target = kpi.get('assign_amount', 0)
-            uom = (kpi.get('uom') or {}).get('name', '')
-            progress = kpi.get('progress', 0)
-            system_amount = kpi.get('system_amount', 0)
-            actual = kpi.get('actual_amount', 0)
-            completion = kpi.get('completion_rate', 0)
+        if record.report_type == 'employee':
+            file_bytes = record._build_employee_report(data)
+            file_name = 'BC_Ca_Nhan_{}.xlsx'.format(
+                record.employee_id.barcode or id)
         else:
-            ratio = kpi.get('ratio', 0)
-            target = 0
-            uom = (kpi.get('uom') or {}).get('name', '')
-            progress = 0
-            system_amount = 0
-            actual = kpi.get('actual_amount', 0)
-            completion = kpi.get('completion_rate', 0)
+            file_bytes = record._build_department_report(data)
+            file_name = 'BC_Don_Vi_{}.xlsx'.format(
+                record.department_id.code or id)
 
-        values = [
-            (1, idx),
-            (2, kpi.get('name', '')),
-            (3, self._fmt_pct(ratio)),
-            (4, target or 0),
-            (5, uom),
-            (6, self._fmt_pct(progress)),
-            (7, system_amount or 0),
-            (8, actual or 0),
-            (9, self._fmt_pct(completion)),
-            (10, ''),  # cấp trên đánh giá
-            (11, kpi.get('note', '')),
-        ]
-        for col, val in values:
-            cell = ws.cell(row=row, column=col, value=val)
-            h.apply_data_cell(cell)
-            if col in (3, 6, 7, 8, 9, 10):
-                cell.alignment = Alignment(horizontal='center', vertical='center')
+        if not file_bytes:
+            raise ValidationError('Không thể tạo file báo cáo!')
 
-        ws.row_dimensions[row].height = 28
-        return row + 1
+        # Trả base64 vì controller gọi base64.b64decode(file_data) để guess mime
+        # SAU KHI sửa controller decode rồi mới stream thì đây là đúng
+        return base64.b64encode(file_bytes), file_name
 
-    # ------------------------------------------------------------------ #
-    #  SECTION III — KẾT QUẢ ĐÁNH GIÁ                                    #
-    # ------------------------------------------------------------------ #
-    def _write_section_iii(self, ws, h, data, row):
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        sec = ws.cell(row=row, column=1,
-                      value='III. KẾT QUẢ ĐÁNH GIÁ HOÀN THÀNH CÔNG VIỆC/CHỈ TIÊU')
-        sec.font = Font(name='Arial', size=10, bold=True)
-        sec.fill = h.section_fill
-        row += 1
+    def _build_employee_report(self, data):
+        module_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        template_path = os.path.join(module_dir, 'templates', 'bao_cao_ca_nhan.xlsx')
 
-        total_pct = data.get('total_kpi_report_percent', 0)
+        if not os.path.isfile(template_path):
+            raise FileNotFoundError(
+                'Không tìm thấy file template báo cáo cá nhân.\n'
+                f'Đường dẫn cần đặt file: {template_path}'
+            )
 
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        lbl = ws.cell(row=row, column=1, value='Kết quả đánh giá (%) hoàn thành công việc')
-        lbl.font = Font(name='Arial', size=10)
-        lbl.border = h.thin_border
-        val = ws.cell(row=row, column=8, value=self._fmt_pct(total_pct))
-        val.font = Font(name='Arial', size=10, bold=True)
-        val.alignment = Alignment(horizontal='center')
-        val.border = h.thin_border
-        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=11)
-        row += 2
+        tmp = tempfile.NamedTemporaryFile(suffix='.xlsx', delete=False)
+        tmp.close()
+        shutil.copy2(template_path, tmp.name)
 
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        lbl2 = ws.cell(row=row, column=1, value='Kết luận đánh giá trực tiếp của cấp trên')
-        lbl2.font = Font(name='Arial', size=10)
-        lbl2.border = h.thin_border
-        xloai_lbl = ws.cell(row=row, column=8, value='Xếp loại')
-        xloai_lbl.font = Font(name='Arial', size=10, bold=True)
-        xloai_lbl.border = h.thin_border
-        ws.merge_cells(start_row=row, start_column=9, end_row=row, end_column=11)
-        xloai_val = ws.cell(row=row, column=9, value='')
-        xloai_val.border = h.thin_border
-        row += 2
+        # ===========================================================================
+        #  Config cột – A=1 … P=16
+        # ===========================================================================
+        COL_START = 1  # A
+        COL_END = 16  # P
+        C_STT = 1  # A
+        C_CONGVIEC = 2  # B
+        C_DINHMUC = 3  # C
+        C_DEADLINE = 4  # D
+        C_KETQUA = 5  # E
+        C_PCT_SELF = 6  # F
+        C_PCT_BOSS = 7  # G
+        C_DINHMUCT = 8  # H
+        C_GHICHU_S = 9  # I
+        C_GHICHU_E = 16  # P
 
-        return row + 1
+        # Row cố định trong template
+        ROW_SECTION1 = 11
+        ROW_HDR1 = 12
+        ROW_DATA = 13
 
-    # ------------------------------------------------------------------ #
-    #  SECTION IV — VƯỚNG MẮC                                             #
-    # ------------------------------------------------------------------ #
-    def _write_section_iv(self, ws, h, row):
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-        sec = ws.cell(row=row, column=1, value='IV. VƯỚNG MẮC, TỒN ĐỌNG - KIẾN NGHỊ, ĐỀ XUẤT')
-        sec.font = Font(name='Arial', size=10, bold=True)
-        sec.fill = h.section_fill
-        row += 1
+        title_size = 16
 
-        # 5 dòng trống để điền tay
-        for _ in range(5):
-            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=11)
-            cell = ws.cell(row=row, column=1, value='')
-            cell.border = h.thin_border
-            ws.row_dimensions[row].height = 16
-            row += 1
-
-        return row + 1
-
-    # ------------------------------------------------------------------ #
-    #  FOOTER — chữ ký                                                     #
-    # ------------------------------------------------------------------ #
-    def _write_footer(self, ws, h, row):
-        row += 1
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=5)
-        sig_left = ws.cell(row=row, column=1, value='NGƯỜI BÁO CÁO')
-        sig_left.font = Font(name='Arial', size=10, bold=True)
-        sig_left.alignment = Alignment(horizontal='center')
-
-        ws.merge_cells(start_row=row, start_column=7, end_row=row, end_column=11)
-        sig_right = ws.cell(row=row, column=7, value='QUẢN LÝ TRỰC TIẾP')
-        sig_right.font = Font(name='Arial', size=10, bold=True)
-        sig_right.alignment = Alignment(horizontal='center')
-
-        row += 1
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=5)
-        sub_left = ws.cell(row=row, column=1, value='(Ký tên)')
-        sub_left.font = Font(name='Arial', size=9, italic=True)
-        sub_left.alignment = Alignment(horizontal='center')
-
-        ws.merge_cells(start_row=row, start_column=7, end_row=row, end_column=11)
-        sub_right = ws.cell(row=row, column=7, value='(Ký tên)')
-        sub_right.font = Font(name='Arial', size=9, italic=True)
-        sub_right.alignment = Alignment(horizontal='center')
-
-    # ------------------------------------------------------------------ #
-    #  HELPERS                                                             #
-    # ------------------------------------------------------------------ #
-    @staticmethod
-    def _fmt_pct(value):
-        if not value:
-            return '0%'
         try:
-            return '{}%'.format(round(float(value), 2))
-        except Exception:
-            return str(value)
+            wb = load_workbook(tmp.name)
+            ws = wb.active
 
-    @staticmethod
-    def _format_date(date_val):
-        if not date_val:
-            return ''
+            # ── Dòng 11: title Section I ─────────────────────────────────────
+            _write_and_merge(
+                ws, ROW_SECTION1, COL_START, COL_END,
+                value='I. KẾ HOẠCH CÔNG VIỆC - BÁO CÁO CHI TIẾT KẾT QUẢ THỰC HIỆN CÔNG VIỆC THEO NGÀY',
+                font=Font(name='Times New Roman', bold=True, size=11),  # bỏ màu trắng
+                fill=_light_green_fill(),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            ws.row_dimensions[ROW_SECTION1].height = 20
+
+            # ── Dòng 12–13: header bảng 2 tầng ──────────────────────────────
+            HDR_FONT = Font(name='Times New Roman', bold=True, size=9)
+
+            # Cột merge đứng (row 12 & 13)
+            single_hdrs = [
+                (C_STT, C_STT, 'STT'),
+                (C_CONGVIEC, C_CONGVIEC, 'CÔNG VIỆC'),
+                (C_DINHMUC, C_DINHMUC, 'ĐỊNH MỨC GIAO'),
+                (C_DEADLINE, C_DEADLINE, 'DEADLINE'),
+                (C_KETQUA, C_KETQUA, 'KẾT QUẢ CẦN ĐẠT ĐƯỢC'),
+
+                (C_PCT_SELF, C_PCT_SELF, 'HOÀN THÀNH (%)\n(Tự đánh giá)'),
+                (C_PCT_BOSS, C_PCT_BOSS, 'HOÀN THÀNH (%)\n(Cấp trên đánh giá)'),
+
+                (C_DINHMUCT, C_DINHMUCT, 'ĐỊNH MỨC\nTHỰC TẾ'),
+                (C_GHICHU_S, C_GHICHU_E, 'GHI CHÚ/THAM CHIẾU'),
+            ]
+            for cs, ce, lbl in single_hdrs:
+                if ce > cs:
+                    ws.merge_cells(start_row=ROW_HDR1, start_column=cs,
+                                   end_row=ROW_HDR1, end_column=ce)
+
+                cell = ws.cell(row=ROW_HDR1, column=cs, value=lbl)
+
+                _apply_style(
+                    cell,
+                    font=HDR_FONT,
+                    fill=None,
+                    alignment=_center_align(),
+                    border=_thin_border()
+                )
+
+                for c in range(cs, ce + 1):
+                    ws.cell(row=ROW_HDR1, column=c).border = _thin_border()
+
+            ws.row_dimensions[ROW_HDR1].height = 30
+
+            # ── Loop dữ liệu công việc ────────────────────────────────────────
+            cur_row = ROW_DATA
+
+            requests_data = data.get('requests_data', {})
+            groups = [
+                ('A. Công việc tồn trọng kỳ trước', requests_data.get('prev_period', [])),
+                ('B. Công việc kỳ này', requests_data.get('current_period', [])),
+                ('C. Công việc kỳ sau', requests_data.get('next_period', [])),
+            ]
+
+            for group_label, items in groups:
+                if not items:
+                    continue
+
+                # Dòng nhãn nhóm A / B / C
+                _write_and_merge(
+                    ws, cur_row, COL_START, COL_END,
+                    value=group_label,
+                    font=_header_font(bold=True, size=10),
+                    fill=None,
+                    alignment=_left_align(),
+                    border=_thin_border(),
+                )
+                ws.row_dimensions[cur_row].height = 18
+                cur_row += 1
+
+                # Gom item theo objective_month_item, giữ thứ tự xuất hiện
+                obj_order = []
+                obj_groups = {}
+                for item in items:
+                    obj = item.get('objective_month_item_id', {})
+                    obj_id = obj.get('id', 0)
+                    obj_name = obj.get('name', '') or ''
+                    if obj_id not in obj_groups:
+                        obj_order.append(obj_id)
+                        obj_groups[obj_id] = {'name': obj_name, 'items': []}
+                    obj_groups[obj_id]['items'].append(item)
+
+                stt = 1
+                for obj_id in obj_order:
+                    grp = obj_groups[obj_id]
+
+                    # Dòng tên mục tiêu (nếu có)
+                    if grp['name']:
+                        # Cột A có border nhưng trống, B→P là tên mục tiêu
+                        ws.cell(row=cur_row, column=C_STT).border = _thin_border()
+                        _write_and_merge(
+                            ws, cur_row, C_CONGVIEC, COL_END,
+                            value=grp['name'],
+                            font=Font(name='Times New Roman', bold=True,
+                                      italic=True, size=10),
+                            fill=None,
+                            alignment=_left_align(),
+                            border=_thin_border(),
+                        )
+                        ws.row_dimensions[cur_row].height = 18
+                        cur_row += 1
+
+                    # Từng dòng công việc
+                    for item in grp['items']:
+                        req = item.get('request_id', {})
+                        name = req.get('name_request') or req.get('name', '')
+                        job_std = req.get('job_standard', 0) or 0
+                        actual_std = req.get('actual_standard', 0) or 0
+                        progress = req.get('request_progress', 0) or 0
+                        deadline = _fmt_date(req.get('deadline_date', ''))
+                        expect = req.get('expect_work_result', '') or ''
+                        note = item.get('note', '') or ''
+
+                        # Các cột đơn
+                        single_cells = [
+                            (C_STT, stt, _center_align()),
+                            (C_CONGVIEC, name, _left_align()),
+                            (C_DINHMUC, _fmt_hours(job_std), _center_align()),
+                            (C_DEADLINE, deadline, _center_align()),
+                            (C_KETQUA, expect, _left_align()),
+                            (C_PCT_SELF, f'{progress}%' if progress else '', _center_align()),
+                            (C_PCT_BOSS, '', _center_align()),
+                            (C_DINHMUCT, _fmt_hours(actual_std), _center_align()),
+                        ]
+                        for col, val, aln in single_cells:
+                            cell = ws.cell(row=cur_row, column=col, value=val)
+                            _apply_style(cell, font=_cell_font(size=10),
+                                         alignment=aln, border=_thin_border())
+
+                        # Ghi chú merge I→P
+                        _write_and_merge(
+                            ws, cur_row, C_GHICHU_S, C_GHICHU_E,
+                            value=note,
+                            font=_cell_font(size=10),
+                            alignment=_left_align(),
+                            border=_thin_border(),
+                        )
+
+                        ws.row_dimensions[cur_row].height = 40
+                        cur_row += 1
+                        stt += 1
+
+            # ── Tổng kết cuối Section I ─────────────────────────────
+
+            assigned_pct = data.get('assigned_standard_percentage', 0)
+            actual_pct = data.get('actual_efficiency_percentage', 0)
+
+            # --- Dòng 1 ---
+            _write_and_merge(
+                ws, cur_row, COL_START, C_PCT_BOSS,  # A → G
+                value='Tỷ lệ định mức chuyên môn giao',
+                font=Font(name='Times New Roman', bold=True, size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+
+            cell = ws.cell(row=cur_row, column=C_DINHMUCT, value=f'{assigned_pct}%')
+            _apply_style(
+                cell,
+                font=_cell_font(size=10),
+                alignment=_center_align(),
+                border=_thin_border()
+            )
+
+            _write_and_merge(
+                ws, cur_row, C_GHICHU_S, C_GHICHU_E,  # I → P
+                value='',
+                font=_cell_font(size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+
+            ws.row_dimensions[cur_row].height = 20
+            cur_row += 1
+
+            # --- Dòng 2 ---
+            _write_and_merge(
+                ws, cur_row, COL_START, C_PCT_BOSS,  # A → G
+                value='Tỷ lệ hoàn thành định mức thực tế',
+                font=Font(name='Times New Roman', bold=True, size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+
+            cell = ws.cell(row=cur_row, column=C_DINHMUCT, value=f'{actual_pct}%')
+            _apply_style(
+                cell,
+                font=_cell_font(size=10),
+                alignment=_center_align(),
+                border=_thin_border()
+            )
+
+            _write_and_merge(
+                ws, cur_row, C_GHICHU_S, C_GHICHU_E,
+                value='',
+                font=_cell_font(size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+
+            ws.row_dimensions[cur_row].height = 20
+            cur_row += 1
+
+            # =========================================================
+            # II. BÁO CÁO CHI TIẾT KẾT QUẢ HOÀN THÀNH CHỈ TIÊU (KPI)
+            # =========================================================
+            cur_row += 1  # dòng trống phân cách
+
+            kpi_data = data.get('kpi_data', {})
+            professional = kpi_data.get('professional', [])
+            personal = kpi_data.get('personal', [])
+            management = kpi_data.get('management', [])
+
+            kpi_prof_pct = data.get('kpi_professional_percent', 0)
+            kpi_pers_pct = data.get('kpi_personal_percent', 0)
+            kpi_mgmt_pct = data.get('kpi_management_percent', 0)
+
+            # Cột KPI (khác với cột section I)
+            KC_STT = 1  # A
+            KC_CHITIEU = 2  # B
+            KC_TRONGSO = 3  # C
+            KC_GIАТRI = 4  # D
+            KC_DVT = 5  # E
+            KC_TIENDO = 6  # F
+            KC_HETHONG = 7  # G
+            KC_THUCHIEN = 8  # H
+            KC_PCT_SELF = 9  # I
+            KC_PCT_BOSS = 10  # J
+            KC_GHICHU_S = 11  # K
+            KC_GHICHU_E = 16  # P
+
+            # ── Title Section II ────────────────────────────────────
+            _write_and_merge(
+                ws, cur_row, COL_START, COL_END,
+                value='II. BÁO CÁO CHI TIẾT KẾT QUẢ HOÀN THÀNH CHỈ TIÊU (KPI)',
+                font=Font(name='Times New Roman', bold=True, size=11),
+                fill=_light_green_fill(),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            ws.row_dimensions[cur_row].height = 20
+            cur_row += 1
+
+            # ── Header bảng KPI ─────────────────────────────────────
+            # Header 2 tầng:
+            # Row 1: STT | CHỈ TIÊU | TRỌNG SỐ | GIÁ TRỊ | ĐƠN VỊ TÍNH |
+            #        TIẾN ĐỘ CV | GIÁ TRỊ HT | GIÁ TRỊ TH |
+            #        % HOÀN THÀNH (merge I-J) | GHI CHÚ (merge K-P)
+            # Row 2: (merge đứng các cột đơn) | Tự đánh giá | Cấp trên đánh giá
+
+            KPI_HDR_ROW1 = cur_row
+            KPI_HDR_ROW2 = cur_row + 1
+
+            KPI_HDR_FONT = Font(name='Times New Roman', bold=True, size=9)
+
+            kpi_single_hdrs = [
+                (KC_STT, KC_STT, 'STT'),
+                (KC_CHITIEU, KC_CHITIEU, 'CHỈ TIÊU'),
+                (KC_TRONGSO, KC_TRONGSO, 'TRỌNG SỐ\n(%)'),
+                (KC_GIАТRI, KC_GIАТRI, 'GIÁ TRỊ'),
+                (KC_DVT, KC_DVT, 'ĐƠN VỊ\nTÍNH'),
+                (KC_TIENDO, KC_TIENDO, 'TIẾN ĐỘ\nCÔNG VIỆC\n(%)'),
+                (KC_HETHONG, KC_HETHONG, 'GIÁ TRỊ\nHỆ THỐNG'),
+                (KC_THUCHIEN, KC_THUCHIEN, 'GIÁ TRỊ\nTHỰC HIỆN'),
+                (KC_GHICHU_S, KC_GHICHU_E, 'GHI CHÚ/THAM CHIẾU'),
+            ]
+            for cs, ce, lbl in kpi_single_hdrs:
+                if ce > cs:
+                    ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=cs,
+                                   end_row=KPI_HDR_ROW1, end_column=ce)
+                # merge đứng row1→row2
+                ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=cs,
+                               end_row=KPI_HDR_ROW2, end_column=ce)
+                cell = ws.cell(row=KPI_HDR_ROW1, column=cs, value=lbl)
+                _apply_style(cell, font=KPI_HDR_FONT,
+                             alignment=_center_align(), border=_thin_border())
+                for r in (KPI_HDR_ROW1, KPI_HDR_ROW2):
+                    for c in range(cs, ce + 1):
+                        ws.cell(row=r, column=c).border = _thin_border()
+
+            # % HOÀN THÀNH – merge ngang row1, tách 2 sub row2
+            ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=KC_PCT_SELF,
+                           end_row=KPI_HDR_ROW1, end_column=KC_PCT_BOSS)
+            cell_pct = ws.cell(row=KPI_HDR_ROW1, column=KC_PCT_SELF,
+                               value='% HOÀN THÀNH')
+            _apply_style(cell_pct, font=KPI_HDR_FONT,
+                         alignment=_center_align(), border=_thin_border())
+            for c in (KC_PCT_SELF, KC_PCT_BOSS):
+                ws.cell(row=KPI_HDR_ROW1, column=c).border = _thin_border()
+
+            for col, lbl in [(KC_PCT_SELF, 'Tự đánh\ngiá'),
+                             (KC_PCT_BOSS, 'Cấp trên\nđánh giá')]:
+                cell = ws.cell(row=KPI_HDR_ROW2, column=col, value=lbl)
+                _apply_style(cell, font=KPI_HDR_FONT,
+                             alignment=_center_align(), border=_thin_border())
+
+            ws.row_dimensions[KPI_HDR_ROW1].height = 30
+            ws.row_dimensions[KPI_HDR_ROW2].height = 30
+            cur_row = KPI_HDR_ROW2 + 1
+
+            # ── Hàm ghi 1 dòng KPI ──────────────────────────────────
+            def write_kpi_row(stt, item, is_professional=True):
+                if is_professional:
+                    assign_ratio = item.get('assign_ratio', 0) or 0
+                    assign_amount = item.get('assign_amount', 0) or 0
+                    uom_name = item.get('uom', {}).get('name', '') or ''
+                    progress = item.get('progress', 0) or 0
+                    system_amount = item.get('system_amount', 0) or 0
+                    actual_amount = item.get('actual_amount', 0) or 0
+                    completion = item.get('completion_rate', 0) or 0
+                else:
+                    # personal / management dùng prepare_kpi_data – thiếu 1 số field
+                    assign_ratio = item.get('ratio', 0) or 0
+                    assign_amount = item.get('ratio', 0) or 0  # dùng ratio làm giá trị
+                    uom_name = item.get('uom', {}).get('name', '') or ''
+                    progress = 0
+                    system_amount = 0
+                    actual_amount = item.get('actual_amount', 0) or 0
+                    completion = item.get('completion_rate', 0) or 0
+
+                note = item.get('note', '') or ''
+
+                row_vals = [
+                    (KC_STT, stt, _center_align()),
+                    (KC_CHITIEU, item.get('name', ''), _left_align()),
+                    (KC_TRONGSO, f'{assign_ratio}%', _center_align()),
+                    (KC_GIАТRI, assign_amount, _center_align()),
+                    (KC_DVT, uom_name, _center_align()),
+                    (KC_TIENDO, f'{progress}%' if progress else '', _center_align()),
+                    (KC_HETHONG, system_amount, _center_align()),
+                    (KC_THUCHIEN, actual_amount, _center_align()),
+                    (KC_PCT_SELF, f'{completion}%', _center_align()),
+                    (KC_PCT_BOSS, '', _center_align()),
+                ]
+                for col, val, aln in row_vals:
+                    cell = ws.cell(row=cur_row, column=col, value=val)
+                    _apply_style(cell, font=_cell_font(size=10),
+                                 alignment=aln, border=_thin_border())
+
+                _write_and_merge(
+                    ws, cur_row, KC_GHICHU_S, KC_GHICHU_E,
+                    value=note,
+                    font=_cell_font(size=10),
+                    alignment=_left_align(),
+                    border=_thin_border(),
+                )
+                ws.row_dimensions[cur_row].height = 28
+
+            # ── Hàm ghi dòng nhóm KPI ───────────────────────────────
+            def write_kpi_group_label(label):
+                _write_and_merge(
+                    ws, cur_row, COL_START, COL_END,
+                    value=label,
+                    font=_header_font(bold=True, size=10),
+                    alignment=_left_align(),
+                    border=_thin_border(),
+                )
+                ws.row_dimensions[cur_row].height = 18
+
+            # ── A. Chỉ tiêu chuyên môn ──────────────────────────────
+            if professional:
+                write_kpi_group_label(
+                    f'A. Chỉ tiêu chuyên môn (Trọng số: {kpi_prof_pct}%)')
+                cur_row += 1
+                for idx, item in enumerate(professional, 1):
+                    write_kpi_row(idx, item, is_professional=True)
+                    cur_row += 1
+
+            # ── B. Chỉ tiêu cá nhân ─────────────────────────────────
+            if personal:
+                write_kpi_group_label(
+                    f'B. Chỉ tiêu cá nhân (Trọng số: {kpi_pers_pct}%)')
+                cur_row += 1
+                for idx, item in enumerate(personal, 1):
+                    write_kpi_row(idx, item, is_professional=False)
+                    cur_row += 1
+
+            # ── C. Chỉ tiêu quản lý ─────────────────────────────────
+            if management:
+                write_kpi_group_label(
+                    f'C. Chỉ tiêu quản lý (Trọng số: {kpi_mgmt_pct}%)')
+                cur_row += 1
+                for idx, item in enumerate(management, 1):
+                    write_kpi_row(idx, item, is_professional=False)
+                    cur_row += 1
+
+            # =========================================================
+            # III. KẾT QUẢ ĐÁNH GIÁ HOÀN THÀNH CÔNG VIỆC/CHỈ TIÊU
+            # =========================================================
+            cur_row += 1  # dòng trống
+
+            total_pct = data.get('total_kpi_report_percent', 0)
+
+            _write_and_merge(
+                ws, cur_row, COL_START, COL_END,
+                value='III. KẾT QUẢ ĐÁNH GIÁ HOÀN THÀNH CÔNG VIỆC/CHỈ TIÊU',
+                font=Font(name='Times New Roman', bold=True, size=11),
+                fill=_light_green_fill(),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            ws.row_dimensions[cur_row].height = 20
+            cur_row += 1
+
+            # Dòng % hoàn thành
+            _write_and_merge(
+                ws, cur_row, COL_START, KC_HETHONG,  # A → G
+                value='Kết quả đánh giá (%) hoàn thành công việc',
+                font=_cell_font(size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            cell = ws.cell(row=cur_row, column=KC_THUCHIEN,
+                           value=f'{total_pct}%')
+            _apply_style(cell, font=Font(name='Times New Roman', bold=True,
+                                         size=10, color='FF0000'),
+                         alignment=_center_align(), border=_thin_border())
+            _write_and_merge(
+                ws, cur_row, KC_PCT_SELF, COL_END,
+                value='', font=_cell_font(size=10),
+                alignment=_left_align(), border=_thin_border(),
+            )
+            ws.row_dimensions[cur_row].height = 22
+            cur_row += 1
+
+            # Dòng kết luận / xếp loại
+            _write_and_merge(
+                ws, cur_row, COL_START, KC_HETHONG,
+                value='Kết luận đánh giá trực tiếp của cấp trên',
+                font=_cell_font(size=10),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            cell_lbl = ws.cell(row=cur_row, column=KC_THUCHIEN, value='Xếp loại')
+            _apply_style(cell_lbl, font=_cell_font(size=10),
+                         alignment=_center_align(), border=_thin_border())
+            _write_and_merge(
+                ws, cur_row, KC_PCT_SELF, COL_END,
+                value='', font=_cell_font(size=10),
+                alignment=_left_align(), border=_thin_border(),
+            )
+            ws.row_dimensions[cur_row].height = 22
+            cur_row += 1
+
+            # =========================================================
+            # IV. VƯỚNG MẮC, TỒN ĐỌNG - KIẾN NGHỊ, ĐỀ XUẤT
+            # =========================================================
+            cur_row += 1
+
+            _write_and_merge(
+                ws, cur_row, COL_START, COL_END,
+                value='IV. VƯỚNG MẮC, TỒN ĐỌNG - KIẾN NGHỊ, ĐỀ XUẤT',
+                font=Font(name='Times New Roman', bold=True, size=11),
+                fill=_light_green_fill(),
+                alignment=_left_align(),
+                border=_thin_border(),
+            )
+            ws.row_dimensions[cur_row].height = 20
+            cur_row += 1
+
+            # 2 dòng trống để điền tay
+            for _ in range(2):
+                _write_and_merge(
+                    ws, cur_row, COL_START, COL_END,
+                    value='',
+                    font=_cell_font(size=10),
+                    alignment=_left_align(),
+                    border=_thin_border(),
+                )
+                ws.row_dimensions[cur_row].height = 30
+                cur_row += 1
+
+            # ── Lưu và trả bytes ─────────────────────────────────────────────
+            wb.save(tmp.name)
+
+            with open(tmp.name, 'rb') as f:
+                file_data = f.read()
+
+            wb.close()  # ✅ QUAN TRỌNG
+
+            return file_data
+
+        finally:
+            if os.path.exists(tmp.name):
+                os.unlink(tmp.name)
+
+    # ===========================================================================
+    #  _build_department_report  – Báo cáo đơn vị (STUB – chờ xử lý)
+    # ===========================================================================
+
+    def _build_department_report(self, data):
+        """
+        Stub báo cáo đơn vị – in nội dung data ra log, trả về file rỗng.
+        Sẽ được implement đầy đủ sau.
+        """
+        module_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        template_path = os.path.join(module_dir, 'templates', 'bao_cao_ca_nhan.xlsx')
+
+        if not os.path.isfile(template_path):
+            raise FileNotFoundError(
+                'Không tìm thấy file template báo cáo cá nhân.\n'
+                f'Đường dẫn cần đặt file: {template_path}'
+            )
+
+        tmp = tempfile.NamedTemporaryFile(suffix='.xlsx', delete=False)
+        tmp.close()
+        shutil.copy2(template_path, tmp.name)
+
+        # ===========================================================================
+        #  Config cột – A=1 … P=16
+        # ===========================================================================
+        COL_START = 1  # A
+        COL_END = 16  # P
+        C_STT = 1  # A
+        C_CONGVIEC = 2  # B
+        C_DINHMUC = 3  # C
+        C_DEADLINE = 4  # D
+        C_KETQUA = 5  # E
+        C_PCT_SELF = 6  # F
+        C_PCT_BOSS = 7  # G
+        C_DINHMUCT = 8  # H
+        C_GHICHU_S = 9  # I
+        C_GHICHU_E = 16  # P
+
+        # Row cố định trong template
+        ROW_SECTION1 = 11
+        ROW_HDR1 = 12
+        ROW_DATA = 13
+
+        title_size = 16
+
         try:
-            from datetime import datetime
-            d = datetime.strptime(str(date_val)[:10], '%Y-%m-%d')
-            return '{:02d}/{:02d}/{}'.format(d.day, d.month, d.year)
-        except Exception:
-            return str(date_val)[:10]
+            wb = load_workbook(tmp.name)
+            ws = wb.active
 
-    @staticmethod
-    def _format_standard(value):
-        """Chuyển số giờ (float) sang dạng 'X giờ YY phút'."""
-        if not value:
-            return '0 giờ 00 phút'
-        try:
-            v = float(value)
-            hours = int(v)
-            minutes = int(round((v - hours) * 60))
-            return '{} giờ {:02d} phút'.format(hours, minutes)
-        except Exception:
-            return str(value)
+            # ── Lưu và trả bytes ─────────────────────────────────────────────
+            wb.save(tmp.name)
 
+            with open(tmp.name, 'rb') as f:
+                file_data = f.read()
 
-# ------------------------------------------------------------------ #
-#  STYLE HELPER                                                        #
-# ------------------------------------------------------------------ #
-class _StyleHelper:
-    _HEADER_BG = 'D9E1F2'  # xanh nhạt — header bảng
-    _SECTION_BG = 'C6EFCE'  # xanh lá nhạt — tiêu đề section (giống ảnh)
-    _GROUP_BG = 'FFF2CC'  # vàng nhạt — nhóm công việc
-    _OBJ_BG = 'DEEAF1'  # xanh rất nhạt — mục tiêu
+            wb.close()  # ✅ QUAN TRỌNG
 
-    def __init__(self):
-        _thin = Side(style='thin', color='000000')
-        self.thin_border = Border(left=_thin, right=_thin, top=_thin, bottom=_thin)
-        self.bottom_border = Border(bottom=_thin)
-        self.section_fill = PatternFill('solid', start_color=self._SECTION_BG)
-        self.group_fill = PatternFill('solid', start_color=self._GROUP_BG)
-        self.objective_fill = PatternFill('solid', start_color=self._OBJ_BG)
-        self._header_fill = PatternFill('solid', start_color=self._HEADER_BG)
-        self._header_font = Font(name='Arial', size=9, bold=True)
-        self._data_font = Font(name='Arial', size=9)
+            return file_data
 
-    def apply_table_header(self, cell):
-        cell.font = self._header_font
-        cell.fill = self._header_fill
-        cell.border = self.thin_border
-        cell.alignment = Alignment(
-            horizontal='center', vertical='center', wrap_text=True
-        )
-
-    def apply_data_cell(self, cell):
-        cell.font = self._data_font
-        cell.border = self.thin_border
-        cell.alignment = Alignment(vertical='top', wrap_text=True)
+        finally:
+            if os.path.exists(tmp.name):
+                os.unlink(tmp.name)
