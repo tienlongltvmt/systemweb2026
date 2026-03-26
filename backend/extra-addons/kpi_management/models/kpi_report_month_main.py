@@ -695,7 +695,10 @@ class KPIReportMonthMain(models.Model):
                 plan_request_ids = []
                 plan.item_ids.mapped('objective_month_item_id')
                 for item in plan.item_ids:
-                    if item.request_id.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                    # if item.request_id.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                    #     continue
+
+                    if item.request_id.status in ['flag_cancel', 'flag_reject']:
                         continue
                     if item.objective_month_item_id.id not in objective_month_item_data:
                         objective_month_item_data[
@@ -715,10 +718,11 @@ class KPIReportMonthMain(models.Model):
                         item.request_id.id] = objective_month_item_data[
                         item.objective_month_item_id.id]
                 # danh sách công việc của đơn vị và nằm trong kế hoạch công việc của đơn vị
+                # SUAP-2822
                 domain = [('user_id', '=', department.manager_id.user_id.id),
                           '|', '|', ('id', 'in', plan_request_ids),
                           ('parent_id', 'in', plan_request_ids),
-                          ('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']),
+                          ('status', 'not in', ['flag_cancel', 'flag_reject']),
                           ('report_period_id', '=', current_period.id)]
 
                 # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
@@ -738,7 +742,7 @@ class KPIReportMonthMain(models.Model):
                 request_records = self.env['request.request'].search(domain)
                 request_records.mapped('user_id')
                 for request in request_records:
-                    if request.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                    if request.status in ['flag_cancel', 'flag_reject']:
                         continue
                     request_data = self._get_request_general_data(request)
                     unplanned = False
