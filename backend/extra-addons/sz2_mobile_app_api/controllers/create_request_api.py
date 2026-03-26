@@ -198,7 +198,8 @@ class CreateRequestScreen(http.Controller):
             return {
                 'RESULT': 'ERROR',
                 # 'MESSAGE': e.args,
-                'MESSAGE': 'Dữ liệu không hợp lệ!',
+                'MESSAGE': str(e),
+                # 'MESSAGE': 'Dữ liệu không hợp lệ!',
                 'STATUS_CODE': '05'
             }
         except (ValueError, TypeError) as e:
