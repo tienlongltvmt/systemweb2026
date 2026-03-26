@@ -1044,9 +1044,9 @@ class RequestType(models.Model):
                     if rec.code == '99.01' and 'service_ids' in data :
                         data.pop('service_ids')
                     rec.with_context(error_msg=error_msg).write(data)
-                except Exception:
+                except Exception as e:
                     self.env.cr.rollback()
-                    # error_msg.append(e.__repr__())
+                    error_msg.append(str(e))
         if error_msg:
             self.env.cr.rollback()
             return {
@@ -1157,6 +1157,18 @@ class RequestType(models.Model):
             else:
                 if not self.active:
                     vals.pop('to_active', None)
+                elif vals.get('to_active'):
+                    # Case: Inactivating an active record
+                    today_str = str(fields.Date.today())
+                    from_active_str = str(self.from_active) if self.from_active else today_str
+
+                    # Ensure to_active is at least from_active
+                    if vals['to_active'] < from_active_str:
+                        vals['to_active'] = from_active_str
+
+                    # Ensure to_active is at least today (to pass sz2 constraint)
+                    if vals['to_active'] < today_str:
+                        vals['to_active'] = today_str
 
     def write(self, vals):
         if self._context.get('from_api', False):
