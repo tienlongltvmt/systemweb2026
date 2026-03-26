@@ -440,6 +440,7 @@ class KPIAssignMonthMain(models.Model):
                 assign_val['additional_objective_ids'] = [(6, 0, additional_objective_ids.ids)]
             assign_val['kpi_objective_month_main_id'] = kpi_objective_month_main_id
             item_group_by_data = {}
+            department_assign_items = self | child_department_assign_items
             for item in child_department_assign_items:
                 item_data = {
                     'kpi_id': item.kpi_id.id,
@@ -579,7 +580,7 @@ class KPIAssignMonthMain(models.Model):
                 # if not show_all_objectives and objective_month_items and objective_month_item.id not in objective_month_items:
                 if objective_month_items and objective_month_item.id not in objective_month_items:
                     continue
-                if (additional_objective_ids is not None and objective_month_item.id in additional_objective_ids.ids) or objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
+                if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
                     objective_month_item_val = {
                         'id': objective_month_item.id,
                         'name': objective_month_item.month_objective_name or '',
