@@ -440,7 +440,7 @@ class KPIAssignMonthMain(models.Model):
                 assign_val['additional_objective_ids'] = [(6, 0, additional_objective_ids.ids)]
             assign_val['kpi_objective_month_main_id'] = kpi_objective_month_main_id
             item_group_by_data = {}
-            department_assign_items = self.item_ids | child_department_assign_items
+            department_assign_items = self.item_ids | self.browse(child_department_assign_items.ids)
             for item in department_assign_items:
                 item_data = {
                     'kpi_id': item.kpi_id.id,
