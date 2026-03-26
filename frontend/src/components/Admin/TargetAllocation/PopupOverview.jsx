@@ -290,8 +290,8 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     </svg>
                                                 </Box>
                                             </Box>
-                                        ) : col.key !== 'kpiName' && col.key !== 'total' && cellValue === true && !isQualitativeKpiParentRow ? (
-                                            // Hiển thị icon tích cho checkbox được tích
+                                        ) : col.key !== 'kpiName' && col.key !== 'total' && cellValue === true ? (
+                                            // Icon tích: cả dòng KPI cha & dòng kỳ (định tính trưởng phòng luôn true trên bảng)
                                             <Box
                                                 style={{
                                                     display: 'flex',

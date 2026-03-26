@@ -193,8 +193,8 @@ class KPIMasterDataYearlyPeriod(models.Model):
                 "name": employee.name or '',
                 "code": employee.barcode or '',
                 "avatar": employee.user_id.get_avatar_url() if employee.user_id else ''
-            } if employee else None
-        }
+            } if employee and employee.department_id.manager_id.id != employee.id else None
+        }  # SUAP-2810
 
     def get_detail(self):
         data = self.get_base_data()

@@ -828,9 +828,9 @@ const TableTargetAllocation = forwardRef(
             });
         });
 
-        // Duyệt qua tất cả KPI để tạo rows
-        listKPI?.forEach((group) => {
-            const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
+        // Duyệt qua tất cả KPI để tạo rows (groupKey phải khớp populateFormData / getAmountFieldName)
+        listKPI?.forEach((group, groupIdx) => {
+            const groupKey = getGroupKey(group, groupIdx);
             const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
 
             kpiAssignData.forEach((item) => {
@@ -884,7 +884,9 @@ const TableTargetAllocation = forwardRef(
                                 period?.id,
                                 empId
                             );
-                            return allFormValues[isKpiAssignedFieldName] || false;
+                            const raw = allFormValues[isKpiAssignedFieldName] || false;
+                            // Khớp UI bảng: trưởng phòng luôn hiển thị đã tích KPI định tính
+                            return isQualitative && isDisabledField ? true : raw;
                         })
                         : (() => {
                             const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
@@ -893,7 +895,8 @@ const TableTargetAllocation = forwardRef(
                                 null,
                                 empId
                             );
-                            return allFormValues[isKpiAssignedFieldName] || false;
+                            const raw = allFormValues[isKpiAssignedFieldName] || false;
+                            return isQualitative && isDisabledField ? true : raw;
                         })();
 
                     // Nếu giá trị = 0 hoặc là qualitative KPI, hiển thị checkbox (true/false)
@@ -952,7 +955,10 @@ const TableTargetAllocation = forwardRef(
                                 empId
                             );
 
-                            const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+                            const rawPeriodKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+                            // Khớp UI bảng: trưởng phòng luôn hiển thị đã tích KPI định tính (form có thể vẫn false)
+                            const isKpiAssigned =
+                                isQualitative && isDisabledField ? true : rawPeriodKpiAssigned;
 
                             // Với manager ở chế độ read-only, formValues có thể không có giá trị.
                             // Vì vậy, lấy trực tiếp theo hàm getManagerTargetValue để hiển thị đúng.
@@ -1988,12 +1994,6 @@ const TableTargetAllocation = forwardRef(
                                                     const hasPeriods = periods.length > 0;
                                                     const kpiRowKey = `${groupKey}_${itemKey}`;
                                                     const isKpiExpanded = expandedKpiRows[kpiRowKey] !== false;
-                                                    const rawValue = item?.kpi_id?.amount ?? '';
-                                                    const isZeroValue =
-                                                        rawValue !== null &&
-                                                        rawValue !== undefined &&
-                                                        rawValue !== '' &&
-                                                        Number(rawValue) === 0;
 
                                                     // KPI có period_ids: return theo expanded/collapsed
                                                     if (hasPeriods && isKpiExpanded) {
@@ -2040,12 +2040,6 @@ const TableTargetAllocation = forwardRef(
                                                                                     const isManager = Boolean(emp?.is_manager_role);
                                                                                     const isManagerFromStart = Boolean(emp?.is_manager_role);
                                                                                     const isKpiInputDisabled = isDisabled || isManager;
-                                                                                    const currentValue = formValues[fieldName];
-                                                                                    const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
-                                                                                    const targetValue = periodId != null
-                                                                                        ? (periods.find(p => p?.id === periodId)?.amount ?? item?.kpi_id?.amount ?? item?.amount)
-                                                                                        : (item?.kpi_id?.amount ?? item?.amount);
-                                                                                    const isZeroValueForCell = (targetValue === 0 || targetValue === '' || targetValue == null) || Number(targetValue) === 0;
                                                                                     if (isReadonlyTotal) {
                                                                                         const totalForEmp = isManager
                                                                                             ? getManagerTargetValue(item)
@@ -2064,10 +2058,49 @@ const TableTargetAllocation = forwardRef(
                                                                                             </TableCell>
                                                                                         );
                                                                                     }
-                                                                                    const effectiveIsZero = periodId != null ? isZeroValueForCell : isZeroValue;
+                                                                                    const isQualitativeKpi = item?.kpi_id?.kpi_type === 'qualitative';
                                                                                     return (
                                                                                         <TableCell key={`${groupKey}-${itemKey}-${periodId ?? 'nop'}-${empId}`} className='ta-td-cell' style={{ textAlign: 'center' }}>
-                                                                                            {effectiveIsZero ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : item?.kpi_id?.kpi_type === 'qualitative' ? (isViewMode ? ((isManagerFromStart || isKpiAssignedValue) ? <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}><img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} /></Box> : null) : <Controller name={isKpiAssignedFieldName} control={control} defaultValue={false} render={({ field }) => <Checkbox label='Giao chỉ tiêu' showLabel justifyContent='center' disabled={isKpiInputDisabled} restStyle={{padding: 0}} checked={isManagerFromStart ? true : (field.value || false)} onChange={(e) => field.onChange(e.target.checked)} />} />) : (isManager ? renderRightReadonlyValue(getManagerTargetValue(item, periodId)) : <NumberField control={control} name={fieldName} center placeholder='Nhập giá trị giao' disabled={isKpiInputDisabled} hideIfViewModeAndZero={isViewMode} inputStyle={{ paddingLeft: 16 }} />)}
+                                                                                            {isQualitativeKpi ? (
+                                                                                                isViewMode ? (
+                                                                                                    (isManagerFromStart || isKpiAssignedValue) ? (
+                                                                                                        <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                                                                            <img src={CheckedBangGiaoIcon} alt='Giao chỉ tiêu' style={{ width: 30, height: 30 }} />
+                                                                                                        </Box>
+                                                                                                    ) : null
+                                                                                                ) : (
+                                                                                                    <Controller
+                                                                                                        name={isKpiAssignedFieldName}
+                                                                                                        control={control}
+                                                                                                        defaultValue={false}
+                                                                                                        render={({ field }) => (
+                                                                                                            <Checkbox
+                                                                                                                label='Giao chỉ tiêu'
+                                                                                                                showLabel
+                                                                                                                justifyContent='center'
+                                                                                                                disabled={isKpiInputDisabled}
+                                                                                                                restStyle={{ padding: 0 }}
+                                                                                                                checked={isManagerFromStart ? true : (field.value || false)}
+                                                                                                                onChange={(e) => field.onChange(e.target.checked)}
+                                                                                                            />
+                                                                                                        )}
+                                                                                                    />
+                                                                                                )
+                                                                                            ) : (
+                                                                                                isManager ? (
+                                                                                                    renderRightReadonlyValue(getManagerTargetValue(item, periodId))
+                                                                                                ) : (
+                                                                                                    <NumberField
+                                                                                                        control={control}
+                                                                                                        name={fieldName}
+                                                                                                        center
+                                                                                                        placeholder='Nhập giá trị giao'
+                                                                                                        disabled={isKpiInputDisabled}
+                                                                                                        hideIfViewModeAndZero={isViewMode}
+                                                                                                        inputStyle={{ paddingLeft: 16 }}
+                                                                                                    />
+                                                                                                )
+                                                                                            )}
                                                                                         </TableCell>
                                                                                     );
                                                                                 });
@@ -2118,20 +2151,8 @@ const TableTargetAllocation = forwardRef(
                                                             {filteredEmployees?.map((emp, empIdx) => {
                                                                 const empId = emp?.id ?? emp?.code ?? empIdx;
                                                                 const fieldName = getAmountFieldName(groupKey, itemKey, null, empId);
-                                                                const isKpiAssignedFieldName = getIsKpiAssignedFieldName(
-                                                                    groupKey,
-                                                                    itemKey,
-                                                                    null,
-                                                                    empId
-                                                                );
-                                                                const isKpiAssignedValue = formValues[isKpiAssignedFieldName] || false;
                                                                 const isManager = Boolean(emp?.is_manager_role);
-                                                                const isManagerFromStart = isManager;
                                                                 const isKpiInputDisabled = isDisabled || isManager;
-
-                                                                const currentValue = formValues[fieldName];
-                                                                const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
-                                                                const targetValue = item?.kpi_id?.amount ?? item?.amount;
 
                                                                 return (
                                                                     <TableCell
@@ -2139,116 +2160,17 @@ const TableTargetAllocation = forwardRef(
                                                                         className='ta-td-cell ta-right-kpi-cell'
                                                                         style={{ textAlign: 'center' }}
                                                                     >
-                                                                        {isZeroValue ? (
-                                                                        // View mode: hiển thị icon nếu true
-                                                                            isViewMode ? (
-                                                                                // Chỉ hiển thị icon nếu là manager từ đầu HOẶC checkbox được check
-                                                                                (isManagerFromStart || isKpiAssignedValue) ? (
-                                                                                    <Box
-                                                                                        style={{
-                                                                                            display: 'flex',
-                                                                                            justifyContent: 'center',
-                                                                                            alignItems: 'center',
-                                                                                        }}
-                                                                                    >
-                                                                                        <img
-                                                                                            src={CheckedBangGiaoIcon}
-                                                                                            alt='Giao chỉ tiêu'
-                                                                                            style={{
-                                                                                                width: 30,
-                                                                                                height: 30,
-                                                                                            }}
-                                                                                        />
-                                                                                    </Box>
-                                                                                ) : null
-                                                                            ) : (
-                                                                                <Controller
-                                                                                    name={isKpiAssignedFieldName}
-                                                                                    control={control}
-                                                                                    defaultValue={false}
-                                                                                    render={({ field }) => {
-                                                                                        // Nếu là manager từ đầu, luôn checked và disabled
-                                                                                        const checkedValue = isManagerFromStart ? true : (field.value || false);
-                                                                                        return (
-                                                                                            <Checkbox
-                                                                                                label='Giao chỉ tiêu'
-                                                                                                showLabel
-                                                                                                justifyContent='center'
-                                                                                                disabled={isKpiInputDisabled}
-                                                                                                restStyle={{padding: 0}}
-                                                                                                checked={checkedValue}
-                                                                                                onChange={(e) => {
-                                                                                                    field.onChange(
-                                                                                                        e.target.checked
-                                                                                                    );
-                                                                                                }}
-                                                                                            />
-                                                                                        );
-                                                                                    }}
-                                                                                />
-                                                                            )
-                                                                        ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
-                                                                            // Qualitative: hiển thị checkbox giống như isZeroValue
-                                                                            isViewMode ? (
-                                                                                // Chỉ hiển thị icon nếu là manager từ đầu HOẶC checkbox được check
-                                                                                (isManagerFromStart || isKpiAssignedValue) ? (
-                                                                                    <Box
-                                                                                        style={{
-                                                                                            display: 'flex',
-                                                                                            justifyContent: 'center',
-                                                                                            alignItems: 'center',
-                                                                                        }}
-                                                                                    >
-                                                                                        <img
-                                                                                            src={CheckedBangGiaoIcon}
-                                                                                            alt='Giao chỉ tiêu'
-                                                                                            style={{
-                                                                                                width: 30,
-                                                                                                height: 30,
-                                                                                            }}
-                                                                                        />
-                                                                                    </Box>
-                                                                                ) : null
-                                                                            ) : (
-                                                                                <Controller
-                                                                                    name={isKpiAssignedFieldName}
-                                                                                    control={control}
-                                                                                    defaultValue={false}
-                                                                                    render={({ field }) => {
-                                                                                        // Nếu là manager từ đầu, luôn checked và disabled
-                                                                                        const checkedValue = isManagerFromStart ? true : (field.value || false);
-                                                                                        return (
-                                                                                            <Checkbox
-                                                                                                label='Giao chỉ tiêu'
-                                                                                                showLabel
-                                                                                                justifyContent='center'
-                                                                                                disabled={isKpiInputDisabled}
-                                                                                                restStyle={{padding: 0}}
-                                                                                                checked={checkedValue}
-                                                                                                onChange={(e) => {
-                                                                                                    field.onChange(
-                                                                                                        e.target.checked
-                                                                                                    );
-                                                                                                }}
-                                                                                            />
-                                                                                        );
-                                                                                    }}
-                                                                                />
-                                                                            )
+                                                                        {isManager ? (
+                                                                            renderRightReadonlyValue(getManagerTargetValue(item))
                                                                         ) : (
-                                                                            // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
-                                                                            isManager ? (
-                                                                                renderRightReadonlyValue(getManagerTargetValue(item))
-                                                                            ) : (
-                                                                                <NumberField
-                                                                                    control={control}
-                                                                                    name={fieldName}
-                                                                                    center
-                                                                                    placeholder='Nhập giá trị giao'
-                                                                                    disabled={isKpiInputDisabled}
-                                                                                    hideIfViewModeAndZero={isViewMode}
-                                                                                />
-                                                                            )
+                                                                            <NumberField
+                                                                                control={control}
+                                                                                name={fieldName}
+                                                                                center
+                                                                                placeholder='Nhập giá trị giao'
+                                                                                disabled={isKpiInputDisabled}
+                                                                                hideIfViewModeAndZero={isViewMode}
+                                                                            />
                                                                         )}
                                                                     </TableCell>
                                                                 );
@@ -2265,7 +2187,7 @@ const TableTargetAllocation = forwardRef(
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager_role_role);
+                                    const isManager = Boolean(emp?.is_manager_role);
                                     const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     
@@ -2345,7 +2267,7 @@ const TableTargetAllocation = forwardRef(
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager_role_role);
+                                    const isManager = Boolean(emp?.is_manager_role);
                                     const defaultValue = isManager ? 0 : 100;
                                     return (
                                         <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>

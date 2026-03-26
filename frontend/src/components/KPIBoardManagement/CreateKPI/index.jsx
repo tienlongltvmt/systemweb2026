@@ -12,7 +12,7 @@ import OverviewAssign from './OverviewAssign';
 import './index.scss';
 
 // api
-import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
+import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from '@services/apis/kpiListApi';
 import PopupPlanUpgrade from './PopupPlanUpgrade';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
@@ -33,6 +33,7 @@ export default function CreateKPI() {
     const dragContainerRef = useRef(null);
     const isResizingRef = useRef(false);
     const openOverviewFromStateRef = useRef(false);
+    const shouldReloadKpiListRef = useRef(false); // Flag reload KPI list sau khi xóa từ ZoneLeft
     const [objectivesData, setObjectivesData] = useState([]);
     const [kpiList, setKpiList] = useState([]);
     const [searchText, setSearchText] = useState('');
@@ -45,6 +46,7 @@ export default function CreateKPI() {
     const [objectiveMonthMainId, setObjectiveMonthMainId] = useState();
     const [kpiPlanId, setKpiPlanId] = useState();
     const [relatedAssignIds, setRelatedAssignIds] = useState([]);
+    const [additionalObjectiveIds, setAdditionalObjectiveIds] = useState([]);
     const [departmentId, setDepartmentId] = useState();
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
     const [departmentCode, setDepartmentCode] = useState(''); // Mã đơn vị dùng để sinh mã bảng giao
@@ -134,13 +136,23 @@ export default function CreateKPI() {
         };
     }, [componentType, dispatch]);
 
+    // Khi user kéo KPI từ ZoneLeft sang ZoneRight (bỏ KPI khỏi month item),
+    // phải đợi objectivesData cập nhật xong mới gọi loadKpiList.
+    // Nếu gọi ngay, API sẽ nhận selected_ids theo state cũ => KPI không xuất hiện đúng ngay.
+    useEffect(() => {
+        if (!shouldReloadKpiListRef.current) return;
+        if (!userInfo?.login) return;
+
+        shouldReloadKpiListRef.current = false;
+        loadKpiList(searchText);
+    }, [objectivesData, userInfo?.login, searchText]);
+
 
     // Load KPI list từ API khi đã có login và monthlyPeriodId
     useEffect(() => {
         if (userInfo?.login && monthlyPeriodId) {
             loadKpiList('');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userInfo?.login, monthlyPeriodId]);
 
     // Xử lý kéo giãn thu nhỏ giữa ZoneLeft và ZoneRight
@@ -262,7 +274,6 @@ export default function CreateKPI() {
             }
         };
         fetchDetail();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [assignId]);
 
     // Nhận data từ location.state
@@ -273,6 +284,7 @@ export default function CreateKPI() {
             related_assign_ids = [],
             objective_month_main_id,
             kpi_plan_id,
+            additional_objective_ids = [],
             planning_period = '',
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
@@ -307,6 +319,9 @@ export default function CreateKPI() {
         }
         if (Array.isArray(related_assign_ids)) {
             setRelatedAssignIds(related_assign_ids);
+        }
+        if (Array.isArray(additional_objective_ids)) {
+            setAdditionalObjectiveIds(additional_objective_ids);
         }
         if (stateDepartmentId) {
             setDepartmentId(stateDepartmentId);
@@ -628,7 +643,7 @@ export default function CreateKPI() {
                     });
                 });
             });
-        } catch (e) {}
+        } catch (e) { console.error(e); }
 
         const items = Array.isArray(formValues)
             ? formValues.map((kpiData) => {
@@ -844,7 +859,7 @@ export default function CreateKPI() {
                     });
                 });
             });
-        } catch (e) {}
+        } catch (e) { console.error(e); }
 
         const items = Array.isArray(formValues)
             ? formValues.map((kpiData) => {
@@ -914,6 +929,11 @@ export default function CreateKPI() {
                         objective_month_main_id: objectiveMonthMainId,
                         kpi_plan_id: kpiPlanId,
                         related_assign_ids: relatedAssignIds,
+                        additional_objective_ids: Array.isArray(additionalObjectiveIds)
+                            ? additionalObjectiveIds
+                                .map((x) => Number(x))
+                                .filter((x) => !Number.isNaN(x))
+                            : [],
                         department_id: departmentId,
                         version: versionCode,
                         items,
@@ -1150,10 +1170,8 @@ export default function CreateKPI() {
                     });
                     return newTreeData;
                 });
-                // Reload KPI list để cập nhật danh sách và trigger re-render
-                if (userInfo?.login) {
-                    loadKpiList(searchText);
-                }
+                // Reload KPI list sau khi objectivesData đã được cập nhật
+                shouldReloadKpiListRef.current = true;
             }
         } catch (error) {
             console.error('Error handling drop:', error);
