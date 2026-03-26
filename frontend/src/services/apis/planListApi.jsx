@@ -20,6 +20,7 @@ import {
     API_CHECK_CREATE_PLAN,
     API_GET_MONTHLY_PERIOD_LIST,
     API_GET_YEARLY_PERIOD_LIST,
+    API_GET_ALL_OBJECTIVE,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -66,6 +67,11 @@ export const createNewVersionPlanApi = (data) => {
 //search plan
 export const treeListPlanApi = (data) => {
     return axiosBodyToAPI('POST', API_TREE_LIST_PLAN, data);
+};
+
+// Lấy danh sách mục tiêu cho các kỳ kế hoạch khác
+export const getAllObjectivePlanMonthMainApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_ALL_OBJECTIVE, data);
 };
 
 //clone plan

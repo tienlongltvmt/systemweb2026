@@ -26,6 +26,7 @@ import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
 import { getUserInfoAruze } from '@commons/storage';
 import InputSearchOutline from '@commons/InputSearchOutline';
+import ButtonIconText from '@commons/Button/ButtomIconText';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
@@ -51,6 +52,7 @@ export default function Mainleft(props) {
         onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
         objectivesWithoutWorkIds = [], // Danh sách IDs mục tiêu chưa gắn công việc (để highlight)
         onMonthItemClick, // Callback khi click vào level 2 (monthItem) - truyền obj_month_items data
+        onOpenSelectObjectives, // Mở popup chọn mục tiêu (kỳ khác) — chỉ truyền khi có kpi_objective_main_id
     } = props;
     
     // Ở CREATE mode (không có id), cho phép kéo tất cả items
@@ -968,10 +970,13 @@ export default function Mainleft(props) {
                 <Box style={{ 
                     marginBottom: 12,
                     display: 'flex',
+                    flexWrap: 'wrap',
                     gap: '8px',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    rowGap: 8,
                 }}>
-                    <Box style={{ flex: 1 }}>
+                    {/* minWidth: 0 để ô search không chiếm hết width và đẩy nút ra ngoài viewport */}
+                    <Box style={{ flex: '1 1 120px', minWidth: 0 }}>
                         <InputSearchOutline
                             value={searchText || ''}
                             setValue={(val) => handleSearchChange && handleSearchChange(val)}
@@ -985,6 +990,38 @@ export default function Mainleft(props) {
                             isShowSearchIcon={true}
                         />
                     </Box>
+
+                    {!isReadOnly && onOpenSelectObjectives && (
+                        <Box style={{ flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+                            <ButtonIconText
+                                iconSvg={icons.iconPlusBlue}
+                                style={{
+                                    alignItems: 'center',
+                                    width: 'auto',
+                                    minWidth: '152px',
+                                    height: 'unset',
+                                    padding: '8px 16px',
+                                    background: 'transparent',
+                                    borderRadius: '50px',
+                                    border: '1px solid #005FAF',
+                                    whiteSpace: 'nowrap',
+                                }}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                    fontSize: '12px',
+                                    fontWeight: '500',
+                                    marginLeft: '8px',
+                                    whiteSpace: 'nowrap',
+                                }}
+                                iconStyle={{
+                                    width: 18,
+                                    height: 18,
+                                }}
+                                title='Chọn mục tiêu'
+                                onClick={onOpenSelectObjectives}
+                            />
+                        </Box>
+                    )}
                     
                     {/* Button Expand/Collapse All */}
                     <Box
@@ -1069,6 +1106,7 @@ export default function Mainleft(props) {
                                     const hasRequests = requests.length > 0;
                                     const isOpen = expandedMonthItems.includes(child.id);
                                     const monthItemDisplay = extractDisplayName(child.name);
+                                    const periodDesc = child?.monthly_period_id?.description || '';
                                     return (
                                         <Box
                                             key={child.id}
@@ -1131,9 +1169,14 @@ export default function Mainleft(props) {
                                                         wordBreak: 'break-word',
                                                         width: '100%',
                                                     }}
-                                                    title={monthItemDisplay.fullText}
+                                                    title={periodDesc ? `${monthItemDisplay.fullText} - ${periodDesc}` : monthItemDisplay.fullText}
                                                 >
                                                     {monthItemDisplay.displayName}
+                                                    {periodDesc && (
+                                                        <span style={{ color: selectedMonthItemId === child.id ? 'rgba(255,255,255,0.75)' : '#87909C' }}>
+                                                            {' - '}{periodDesc}
+                                                        </span>
+                                                    )}
                                                 </span>
                                             </Typography>
 
