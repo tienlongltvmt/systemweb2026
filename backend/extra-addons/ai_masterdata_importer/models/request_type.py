@@ -1043,7 +1043,7 @@ class RequestType(models.Model):
                     #nếu là chủ đề khác thì ko update thông tin service_ids
                     if rec.code == '99.01' and 'service_ids' in data :
                         data.pop('service_ids')
-                    rec.with_context(error_msg=error_msg).write(data)
+                    rec.with_context(error_msg=error_msg, from_api=True).write(data)
                 except Exception as e:
                     self.env.cr.rollback()
                     error_msg.append(str(e))
