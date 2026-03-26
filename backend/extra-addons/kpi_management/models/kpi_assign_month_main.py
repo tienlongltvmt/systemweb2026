@@ -232,6 +232,7 @@ class KPIAssignMonthMain(models.Model):
                 else:  # 3.1.2
                     # Don't pass objective_month_main_ids to get ALL month items from objective main
                     # not just those that exist in child department assigns
+                    kpi_plan_id = department_plan.id
                     departments = child_departments.ids.append(department_id)
                     objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
                     objectives_data = self.group_by_assign_items(
@@ -417,7 +418,7 @@ class KPIAssignMonthMain(models.Model):
 
             # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
             self.validate_objective_version_sync(self.department_id.id, self.monthly_period_id.id)
-
+            assign_val['kpi_plan_id'] = self.kpi_plan_id.id if self.kpi_plan_id else False
             assign_val['related_assign_ids'] = [(6, 0, related_assign_ids)]
             assign_val['kpi_objective_month_main_id'] = kpi_objective_month_main_id
             item_group_by_data = {}
@@ -529,8 +530,16 @@ class KPIAssignMonthMain(models.Model):
             objective_year_items = self.kpi_plan_id.item_ids.mapped('objective_year_item_id')
             objective_month_items = self.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
         if self.related_assign_ids:
-            objective_year_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_year_item_id')
-            objective_month_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
+            child_year_items = self.related_assign_ids.item_ids.mapped('objective_year_item_id')
+            child_month_items = self.related_assign_ids.item_ids.mapped('objective_month_item_id').ids
+            if objective_year_items:
+                objective_year_items |= child_year_items
+            else:
+                objective_year_items = child_year_items
+            if objective_month_items:
+                objective_month_items = list(set(objective_month_items + child_month_items))
+            else:
+                objective_month_items = child_month_items
         if self.monthly_period_id:
             monthly_period_id = self.monthly_period_id.id
         if not objective_year_items and self.kpi_objective_month_main_id:
