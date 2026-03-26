@@ -379,6 +379,7 @@ export const API_ADD_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/crea
 export const API_UPDATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/update_plan`;
 export const API_CREATE_NEW_VERSION_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_new_version`;
 export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item`;
+export const API_GET_ALL_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_all_objective`;
 export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;
 export const API_CHECK_CREATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/check_create`;
 

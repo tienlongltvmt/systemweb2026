@@ -210,7 +210,8 @@ const FooterCpn = ({
                         id: Number(id),
                         params: {
                             data: {
-                                items: planData.items // Chỉ gửi items khi update
+                                items: planData.items,
+                                additional_objective_ids: planData.additional_objective_ids
                             }
                         }
                     };

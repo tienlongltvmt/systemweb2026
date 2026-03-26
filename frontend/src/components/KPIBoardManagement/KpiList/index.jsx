@@ -541,10 +541,16 @@ export default function KpiList() {
             objectives_data = [],
             related_assign_ids = [],
             objective_month_main_id,
+            additional_objective_ids = [],
             kpi_plan_id,
             current_version_data,
             kpi_objective_main_id
         } = apiData;
+
+        const resolvedAdditionalObjectiveIds =
+            Array.isArray(additional_objective_ids) && additional_objective_ids.length > 0
+                ? additional_objective_ids
+                : current_version_data?.additional_objective_ids || [];
 
         // Nếu objectives_data không rỗng => lấy từ kpi_objective_main_id (cùng cấp với current_version_data)
         // Nếu objectives_data rỗng => lấy từ current_version_data.kpi_objective_main_id
@@ -576,6 +582,7 @@ export default function KpiList() {
                 objectives_data,
                 related_assign_ids,
                 objective_month_main_id,
+                additional_objective_ids: resolvedAdditionalObjectiveIds,
                 planning_period: planningPeriodFormatted,
                 departmentId: data.unit.data.department_id || data.unit.data.id,
                 departmentName,

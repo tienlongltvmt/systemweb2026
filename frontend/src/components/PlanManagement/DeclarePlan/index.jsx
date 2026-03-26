@@ -18,6 +18,83 @@
 /** Số bản ghi mỗi trang danh sách công việc (ListWork) - dùng cho API getWorkList và pagination */
 const WORK_LIST_PAGE_SIZE = 20;
 
+/**
+ * Chuẩn hóa objective_month_main_id: API có thể trả số (1806) hoặc object { id }.
+ */
+function normalizeObjectiveMonthMainId(raw) {
+    if (raw == null) return null;
+    if (typeof raw === 'object' && raw !== null && 'id' in raw) {
+        const n = Number(raw.id);
+        return Number.isNaN(n) ? null : n;
+    }
+    const n = Number(raw);
+    return Number.isNaN(n) ? null : n;
+}
+
+/**
+ * Merge extra objectives (được chọn từ popup) trực tiếp vào baseTree mà không cần đợi API refetch.
+ * Extra objective format:
+ *   { objectiveMonthItemId, code, name, obj_year_item_id, monthly_period_id }
+ *
+ * Nhóm theo obj_year_item_id (category):
+ * - Nếu category đã có trong baseTree → chỉ thêm month_item mới, tránh trùng lặp.
+ * - Nếu chưa có → tạo category mới kèm month_item.
+ */
+function mergeExtraObjectivesIntoTree(baseTree, extraObjectives) {
+    if (!Array.isArray(extraObjectives) || extraObjectives.length === 0) return baseTree;
+    if (!Array.isArray(baseTree)) return baseTree;
+
+    const result = baseTree.map((cat) => ({
+        ...cat,
+        month_items: Array.isArray(cat.month_items) ? [...cat.month_items] : [],
+    }));
+
+    // Map yearItemId → index trong result để tra nhanh
+    const catIdxMap = {};
+    result.forEach((cat, i) => {
+        catIdxMap[cat.id] = i;
+    });
+
+    for (const extra of extraObjectives) {
+        const { objectiveMonthItemId, code, name, obj_year_item_id, monthly_period_id } = extra;
+        if (!obj_year_item_id) continue;
+        const yearItemId = Number(obj_year_item_id.id);
+        if (Number.isNaN(yearItemId)) continue;
+
+        const monthItemEntry = {
+            id: objectiveMonthItemId,
+            name: code && name ? `${code}. ${name}` : name || code || `${objectiveMonthItemId}`,
+            code: code || '',
+            monthly_period_id: monthly_period_id || null,
+            requests: [],
+        };
+
+        if (catIdxMap[yearItemId] != null) {
+            const catIdx = catIdxMap[yearItemId];
+            const alreadyExists = result[catIdx].month_items.some(
+                (mi) => mi.id === objectiveMonthItemId
+            );
+            if (!alreadyExists) {
+                result[catIdx].month_items = [...result[catIdx].month_items, monthItemEntry];
+            }
+        } else {
+            const newCat = {
+                id: yearItemId,
+                name:
+                    obj_year_item_id.code && obj_year_item_id.name
+                        ? `${obj_year_item_id.code}. ${obj_year_item_id.name}`
+                        : obj_year_item_id.name || `${yearItemId}`,
+                code: obj_year_item_id.code || '',
+                month_items: [monthItemEntry],
+            };
+            catIdxMap[yearItemId] = result.length;
+            result.push(newCat);
+        }
+    }
+
+    return result;
+}
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
@@ -51,6 +128,7 @@ import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 import GanttPreview from './GanttTimeline/GanttPreview';
 import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
+import PopupSelectObjectives from './PopupSelectObjectives';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -173,6 +251,71 @@ export default function DeclarePlan() {
     // State cho popup cảnh báo mục tiêu chưa gắn công việc
     const [openWarningDialog, setOpenWarningDialog] = useState(false);
     const [objectivesWithoutWorkList, setObjectivesWithoutWorkList] = useState([]);
+
+    // Popup chọn mục tiêu bổ sung cho các kỳ kế hoạch khác
+    const [openPopupSelectObjectives, setOpenPopupSelectObjectives] = useState(false);
+    const [selectedAdditionalObjectiveIds, setSelectedAdditionalObjectiveIds] = useState([]);
+    // Objectives mới chọn từ popup - thêm trực tiếp vào tree để Mainleft hiển thị ngay
+    // (sẽ tự clear khi treeData từ API trả về thay thế)
+    const [extraTreeObjectives, setExtraTreeObjectives] = useState([]);
+
+    const kpiObjectiveMainId = React.useMemo(() => {
+        return (
+            detailData?.kpi_objective_main_id?.id ||
+            planDataFromQuery?.kpi_objective_main_id?.id ||
+            planDataFromQuery?.kpi_objective_main_id ||
+            null
+        );
+    }, [detailData, planDataFromQuery]);
+
+    const currentObjectiveMonthMainId = React.useMemo(() => {
+        return (
+            normalizeObjectiveMonthMainId(detailData?.objective_month_main_id) ||
+            normalizeObjectiveMonthMainId(planDataFromQuery?.objective_month_main_id) ||
+            null
+        );
+    }, [detailData, planDataFromQuery]);
+
+    const currentMonthlyPeriodId = React.useMemo(() => {
+        return (
+            detailData?.monthly_period_id?.id ||
+            Number(queryParamsData.monthlyPeriodId) ||
+            planDataFromQuery?.monthly_period_id?.id ||
+            planDataFromQuery?.monthly_period_id ||
+            null
+        );
+    }, [detailData, planDataFromQuery, queryParamsData.monthlyPeriodId]);
+
+    const baseAdditionalObjectiveIds = React.useMemo(() => {
+        return (
+            detailData?.additional_objective_ids ||
+            planDataFromQuery?.additional_objective_ids ||
+            planDataFromQuery?.current_version_data?.additional_objective_ids ||
+            planDataFromQuery?.lastest_division_objective_data?.additional_objective_ids ||
+            []
+        );
+    }, [detailData, planDataFromQuery]);
+
+    const additionalObjectiveIdsToSend = React.useMemo(() => {
+        const base = Array.isArray(baseAdditionalObjectiveIds) ? baseAdditionalObjectiveIds : [];
+        const picked = Array.isArray(selectedAdditionalObjectiveIds) ? selectedAdditionalObjectiveIds : [];
+
+        // Gộp và loại bỏ objective của kỳ hiện tại (để tránh checkbox disable bị gửi lại)
+        const merged = Array.from(
+            new Set(
+                [...base, ...picked]
+                    .map((x) => Number(x))
+                    .filter((x) => !Number.isNaN(x))
+            )
+        );
+        if (currentObjectiveMonthMainId != null) {
+            const cur = Number(currentObjectiveMonthMainId);
+            return merged.filter((id) => id !== cur);
+        }
+        return merged;
+    }, [baseAdditionalObjectiveIds, selectedAdditionalObjectiveIds, currentObjectiveMonthMainId]);
+
+    const initialSelectedAdditionalObjectiveIdsForPopup = additionalObjectiveIdsToSend;
     
     // State lưu thông tin obj_month_items khi click vào level 2 (monthItem)
     const [selectedObjMonthItems, setSelectedObjMonthItems] = useState(null);
@@ -466,6 +609,11 @@ export default function DeclarePlan() {
                             code: monthItem.code,
                             type_id: monthItem.type_id,
                             service_id: monthItem.service_id,
+                            monthly_period_id:
+                                monthItem?.monthly_period_id ||
+                                detailData?.monthly_period_id ||
+                                planDataFromQuery?.monthly_period_id ||
+                                null,
                             requests: filteredRequests,
                         };
                     }),
@@ -474,8 +622,30 @@ export default function DeclarePlan() {
         }
 
         // Case 2: Có id nhưng chưa có detailData.items → dùng treeData từ Redux
+        // và bổ sung monthly_period_id fallback cho month_items (nếu API tree_list không trả field này).
         if (id && treeData) {
-            return treeData;
+            return (Array.isArray(treeData) ? treeData : []).map((cat) => ({
+                ...cat,
+                month_items: (Array.isArray(cat?.month_items) ? cat.month_items : []).map((mi) => ({
+                    ...mi,
+                    monthly_period_id:
+                        mi?.monthly_period_id || detailData?.monthly_period_id || planDataFromQuery?.monthly_period_id || null,
+                })),
+            }));
+        }
+
+        // Case 2b: Không có id (CREATE/CLONE) nhưng đã có treeData từ tree_list API
+        // → ưu tiên treeData để hiển thị đầy đủ các kỳ/ mục tiêu bổ sung.
+        // Đồng thời gắn monthly_period_id fallback để Mainleft hiển thị " - <description>".
+        if (!id && treeData) {
+            return (Array.isArray(treeData) ? treeData : []).map((cat) => ({
+                ...cat,
+                month_items: (Array.isArray(cat?.month_items) ? cat.month_items : []).map((mi) => ({
+                    ...mi,
+                    monthly_period_id:
+                        mi?.monthly_period_id || planDataFromQuery?.monthly_period_id || detailData?.monthly_period_id || null,
+                })),
+            }));
         }
 
         // Case 3: Không có id nhưng có planDataFromQuery → map objectives_data
@@ -635,6 +805,11 @@ export default function DeclarePlan() {
                         code: monthItem.code,
                         type_id: monthItem.type_id,
                         service_id: monthItem.service_id,
+                        monthly_period_id:
+                            monthItem?.monthly_period_id ||
+                            detailData?.monthly_period_id ||
+                            planDataFromQuery?.monthly_period_id ||
+                            null,
                         requests: filteredRequests,
                     };
                 }),
@@ -643,6 +818,17 @@ export default function DeclarePlan() {
 
         return treeData || [];
     }, [id, treeData, detailData?.items, planDataFromQuery, removedFromMainleft]);
+
+    /**
+     * Merge extra objectives (từ popup) vào mappedTreeData để Mainleft hiển thị ngay.
+     * Khi treeData từ Redux cập nhật (API trả về), extraTreeObjectives sẽ được clear.
+     */
+    const finalTreeDataProp = React.useMemo(
+        () => mergeExtraObjectivesIntoTree(mappedTreeData, extraTreeObjectives),
+        [mappedTreeData, extraTreeObjectives]
+    );
+
+
     /**
      * State lưu draft requests chưa save API
      * Format: { 
@@ -847,11 +1033,23 @@ export default function DeclarePlan() {
 
     }, [id]);
 
+    // Case: CREATE mode (không có id) cần load tree list dựa trên objective_month_main_id từ check_create
+    useEffect(() => {
+        if (id) return;
+        const hasObjectiveMainId = Boolean(
+            planDataFromQuery?.objective_month_main_id?.id || planDataFromQuery?.objective_month_main_id
+        );
+        if (hasObjectiveMainId) {
+            handleGetDataTreeList('');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, planDataFromQuery, additionalObjectiveIdsToSend]);
+
     useEffect(() => {
         if (detailData?.id) {
            refDetailData.current = detailData;
         }
-        if (detailData?.objective_month_main_id?.id) {
+        if (normalizeObjectiveMonthMainId(detailData?.objective_month_main_id)) {
             handleGetDataTreeList();
         }
         if (detailData?.department_id?.id) {
@@ -1343,7 +1541,8 @@ export default function DeclarePlan() {
                 id: Number(id),
                 params: {
                     data: {
-                        items: planDataToSave.items
+                        items: planDataToSave.items,
+                        additional_objective_ids: planDataToSave.additional_objective_ids
                     }
                 }
             };
@@ -1459,9 +1658,11 @@ export default function DeclarePlan() {
         dispatch(getWorkListAction({ params }));
     };
 
-    const handleGetDataTreeList = (val) => {
-        const objectiveMonthMainId = refDetailData.current?.objective_month_main_id?.id 
-            || detailData?.objective_month_main_id?.id;
+    const handleGetDataTreeList = (val, overrideAdditionalObjectiveIds) => {
+        const objectiveMonthMainId =
+            normalizeObjectiveMonthMainId(refDetailData.current?.objective_month_main_id) ||
+            normalizeObjectiveMonthMainId(detailData?.objective_month_main_id) ||
+            normalizeObjectiveMonthMainId(planDataFromQuery?.objective_month_main_id);
         
         // Trong mode View/Edit (có id), luôn gọi API với id
         // Trong mode Create (không có id), cần có objectiveMonthMainId
@@ -1470,17 +1671,34 @@ export default function DeclarePlan() {
             return;
         }
         
+        const additionalObjectiveIdsForFilter = Array.isArray(overrideAdditionalObjectiveIds)
+            ? overrideAdditionalObjectiveIds
+            : additionalObjectiveIdsToSend;
+
+        // Khi gọi từ popup (có overrideAdditionalObjectiveIds), bỏ id kế hoạch
+        // để backend không ưu tiên snapshot cũ mà filter theo objective_month_main_id + additional_objective_ids.
+        const shouldSkipPlanId = Array.isArray(overrideAdditionalObjectiveIds);
+
         const params = {
             login: userInfo.login,
-            ...(id ? { id: Number(id) } : {}), // Chỉ thêm id nếu có
+            ...(!shouldSkipPlanId && id ? { id: Number(id) } : {}),
             params: {
                 filter_conditions: {
                     ...(objectiveMonthMainId ? { objective_month_main_id: objectiveMonthMainId } : {}),
+                    ...(additionalObjectiveIdsForFilter && additionalObjectiveIdsForFilter.length > 0
+                        ? { additional_objective_ids: additionalObjectiveIdsForFilter }
+                        : {}),
                     keyword: val || '',
                 },
             },
         };
         dispatch(treeListPlanAction({ params }));
+    };
+
+    const handleOpenSelectObjectives = () => {
+        if (isReadOnly) return;
+        if (!kpiObjectiveMainId) return;
+        setOpenPopupSelectObjectives(true);
     };
 
 
@@ -3550,7 +3768,8 @@ export default function DeclarePlan() {
                     id: Number(id),
                     params: {
                         data: {
-                            items: planData.items // Chỉ gửi items khi update
+                            items: planData.items,
+                            additional_objective_ids: planData.additional_objective_ids
                         }
                     }
                 };
@@ -3931,10 +4150,12 @@ export default function DeclarePlan() {
                 || (queryParamsData.monthlyPeriodId ? Number(queryParamsData.monthlyPeriodId) : null),
             department_id: detailData?.department_id?.id 
                 || (queryParamsData.departmentId ? Number(queryParamsData.departmentId) : null),
-            objective_month_main_id: detailData?.objective_month_main_id?.id 
-                || planDataFromQuery?.objective_month_main_id,
+            objective_month_main_id:
+                normalizeObjectiveMonthMainId(detailData?.objective_month_main_id) ||
+                normalizeObjectiveMonthMainId(planDataFromQuery?.objective_month_main_id),
             related_plan_ids: detailData?.related_plan_ids 
                 || planDataFromQuery?.related_plan_ids || [],
+            additional_objective_ids: additionalObjectiveIdsToSend,
             items: uniqueItems
         };
         
@@ -4037,7 +4258,7 @@ export default function DeclarePlan() {
                         // Preview mode: Hiển thị Gantt Timeline thay thế Mainleft + ListWork
                         <Box style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                             <GanttPreview 
-                                treeData={mergedTreeDataFromMainleft || mappedTreeData} 
+                                treeData={mergedTreeDataFromMainleft || finalTreeDataProp} 
                                 planPeriod={
                                     detailData?.monthly_period_id || 
                                     monthlyPeriodDetail ||
@@ -4071,13 +4292,16 @@ export default function DeclarePlan() {
                             selectedMonthItemId={selectedMonthItemId}
                             setSelectedMonthItemId={setSelectedMonthItemId}
                             id={id}
+                            onOpenSelectObjectives={
+                                kpiObjectiveMainId ? handleOpenSelectObjectives : undefined
+                            }
                             handleGetDataTreeList={handleGetDataTreeList}
                             onDropToMonth={handleDropToMonth}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
                             onGetDetailWork={handleGetDetailWork}
                                 draftRequests={draftRequests}
                                 draftRequestIds={movedRequestIds}
-                                treeDataProp={mappedTreeData}
+                                treeDataProp={finalTreeDataProp}
                                 removedFromMainleft={removedFromMainleft}
                                 onMergedTreeDataChange={setMergedTreeDataFromMainleft}
                                 onMonthItemClick={setSelectedObjMonthItems}
@@ -4234,6 +4458,28 @@ export default function DeclarePlan() {
                     />
                 </Box>
             </Box>
+
+            {/* Popup chọn mục tiêu bổ sung */}
+            <PopupSelectObjectives
+                open={openPopupSelectObjectives}
+                onClose={() => setOpenPopupSelectObjectives(false)}
+                onConfirm={(ids, newlySelectedFull) => {
+                    const normalizedIds = Array.isArray(ids) ? ids : [];
+                    setSelectedAdditionalObjectiveIds(normalizedIds);
+
+                    // Lưu raw objectives mới chọn để finalTreeDataProp merge vào tree.
+                    // Không gọi lại API get_objective_month_item để tránh ghi đè.
+                    // Mỗi lần confirm, newlySelectedFull đã chứa toàn bộ selection hiện tại
+                    // (không bị locked), nên set thẳng thay vì accumulate.
+                    setExtraTreeObjectives(
+                        Array.isArray(newlySelectedFull) ? newlySelectedFull : []
+                    );
+                }}
+                kpiObjectiveMainId={kpiObjectiveMainId}
+                currentMonthlyPeriodId={currentMonthlyPeriodId}
+                initialSelectedAdditionalObjectiveIds={initialSelectedAdditionalObjectiveIdsForPopup}
+                lockedObjectiveMainIds={Array.isArray(baseAdditionalObjectiveIds) ? baseAdditionalObjectiveIds : []}
+            />
 
             {/* Popup cảnh báo mục tiêu chưa gắn công việc */}
             <CommonDialog
