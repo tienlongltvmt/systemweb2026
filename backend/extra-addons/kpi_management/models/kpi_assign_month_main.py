@@ -236,9 +236,11 @@ class KPIAssignMonthMain(models.Model):
                 else:  # 3.1.2
                     # Don't pass objective_month_main_ids to get ALL month items from objective main
                     # not just those that exist in child department assigns
-                    kpi_plan_id = department_plan.id
-                    departments = child_departments.ids.append(department_id)
+                    departments = child_departments.ids
+                    departments.append(department_id)
                     objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
+                    if objective_year_item_list:
+                        objective_year_item_list = self.env['kpi.objective.year.item'].browse(objective_year_item_list)
                     if additional_objective_ids is not None:
                         additional_objectives = additional_objective_ids.ids
                     objectives_data = self.group_by_assign_items(
