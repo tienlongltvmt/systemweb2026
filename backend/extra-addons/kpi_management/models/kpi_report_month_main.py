@@ -2488,9 +2488,9 @@ class KPIReportMonthMain(models.Model):
             KPI_HDR_ROW1 = cur_row
             KPI_HDR_ROW2 = cur_row + 1
 
-            KPI_HDR_FONT = Font(name='Times New Roman', bold=True, size=9)
+            KPI_HDR_FONT = Font(name='Times New Roman', bold=True, size=11)
 
-            kpi_single_hdrs = [
+            kpi_hdrs = [
                 (KC_STT, KC_STT, 'STT'),
                 (KC_CHITIEU, KC_CHITIEU, 'CHỈ TIÊU'),
                 (KC_TRONGSO, KC_TRONGSO, 'TRỌNG SỐ\n(%)'),
@@ -2499,41 +2499,20 @@ class KPIReportMonthMain(models.Model):
                 (KC_TIENDO, KC_TIENDO, 'TIẾN ĐỘ\nCÔNG VIỆC\n(%)'),
                 (KC_HETHONG, KC_HETHONG, 'GIÁ TRỊ\nHỆ THỐNG'),
                 (KC_THUCHIEN, KC_THUCHIEN, 'GIÁ TRỊ\nTHỰC HIỆN'),
+                (KC_PCT_SELF, KC_PCT_SELF, '% HOÀN THÀNH\n(Tự đánh giá)'),
+                (KC_PCT_BOSS, KC_PCT_BOSS, '% HOÀN THÀNH\n(Cấp trên đánh giá)'),
                 (KC_GHICHU_S, KC_GHICHU_E, 'GHI CHÚ/THAM CHIẾU'),
             ]
-            for cs, ce, lbl in kpi_single_hdrs:
-                if ce > cs:
-                    ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=cs,
-                                   end_row=KPI_HDR_ROW1, end_column=ce)
-                # merge đứng row1→row2
-                ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=cs,
-                               end_row=KPI_HDR_ROW2, end_column=ce)
-                cell = ws.cell(row=KPI_HDR_ROW1, column=cs, value=lbl)
-                _apply_style(cell, font=KPI_HDR_FONT,
-                             alignment=_center_align(), border=_thin_border())
-                for r in (KPI_HDR_ROW1, KPI_HDR_ROW2):
-                    for c in range(cs, ce + 1):
-                        ws.cell(row=r, column=c).border = _thin_border()
-
-            # % HOÀN THÀNH – merge ngang row1, tách 2 sub row2
-            ws.merge_cells(start_row=KPI_HDR_ROW1, start_column=KC_PCT_SELF,
-                           end_row=KPI_HDR_ROW1, end_column=KC_PCT_BOSS)
-            cell_pct = ws.cell(row=KPI_HDR_ROW1, column=KC_PCT_SELF,
-                               value='% HOÀN THÀNH')
-            _apply_style(cell_pct, font=KPI_HDR_FONT,
-                         alignment=_center_align(), border=_thin_border())
-            for c in (KC_PCT_SELF, KC_PCT_BOSS):
-                ws.cell(row=KPI_HDR_ROW1, column=c).border = _thin_border()
-
-            for col, lbl in [(KC_PCT_SELF, 'Tự đánh\ngiá'),
-                             (KC_PCT_BOSS, 'Cấp trên\nđánh giá')]:
-                cell = ws.cell(row=KPI_HDR_ROW2, column=col, value=lbl)
-                _apply_style(cell, font=KPI_HDR_FONT,
-                             alignment=_center_align(), border=_thin_border())
-
-            ws.row_dimensions[KPI_HDR_ROW1].height = 30
-            ws.row_dimensions[KPI_HDR_ROW2].height = 30
-            cur_row = KPI_HDR_ROW2 + 1
+            for cs, ce, lbl in kpi_hdrs:
+                _write_and_merge(
+                    ws, cur_row, cs, ce,
+                    value=lbl,
+                    font=KPI_HDR_FONT,
+                    alignment=_center_align(),
+                    border=_thin_border(),
+                )
+            ws.row_dimensions[cur_row].height = 40
+            cur_row += 1
 
             # ── Hàm ghi 1 dòng KPI ──────────────────────────────────
             def write_kpi_row(stt, item, is_professional=True):
@@ -2597,7 +2576,7 @@ class KPIReportMonthMain(models.Model):
             # ── A. Chỉ tiêu chuyên môn ──────────────────────────────
             if professional:
                 write_kpi_group_label(
-                    f'A. Chỉ tiêu chuyên môn (Trọng số: {kpi_prof_pct}%)')
+                    f'A. Chỉ tiêu chuyên môn')
                 cur_row += 1
                 for idx, item in enumerate(professional, 1):
                     write_kpi_row(idx, item, is_professional=True)
@@ -2606,20 +2585,20 @@ class KPIReportMonthMain(models.Model):
             # ── B. Chỉ tiêu cá nhân ─────────────────────────────────
             if personal:
                 write_kpi_group_label(
-                    f'B. Chỉ tiêu cá nhân (Trọng số: {kpi_pers_pct}%)')
+                    f'B. Chỉ tiêu cá nhân')
                 cur_row += 1
                 for idx, item in enumerate(personal, 1):
                     write_kpi_row(idx, item, is_professional=False)
                     cur_row += 1
 
-            # ── C. Chỉ tiêu quản lý ─────────────────────────────────
-            if management:
-                write_kpi_group_label(
-                    f'C. Chỉ tiêu quản lý (Trọng số: {kpi_mgmt_pct}%)')
-                cur_row += 1
-                for idx, item in enumerate(management, 1):
-                    write_kpi_row(idx, item, is_professional=False)
-                    cur_row += 1
+            # # ── C. Chỉ tiêu quản lý ─────────────────────────────────
+            # if management:
+            #     write_kpi_group_label(
+            #         f'C. Chỉ tiêu quản lý')
+            #     cur_row += 1
+            #     for idx, item in enumerate(management, 1):
+            #         write_kpi_row(idx, item, is_professional=False)
+            #         cur_row += 1
 
             # =========================================================
             # III. KẾT QUẢ ĐÁNH GIÁ HOÀN THÀNH CÔNG VIỆC/CHỈ TIÊU

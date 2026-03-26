@@ -144,12 +144,12 @@ class CommonController(Controller):
                 'STATUS_CODE': '04'
             }
 
-        if not records._check_action_permission(action):
-            return {
-                'RESULT': 'ERROR',
-                'MESSAGE': 'Bạn không có quyền thực hiện hành động này! %s().%s' % (records._name, action),
-                'STATUS_CODE': '04'
-            }
+        # if not records._check_action_permission(action):
+        #     return {
+        #         'RESULT': 'ERROR',
+        #         'MESSAGE': 'Bạn không có quyền thực hiện hành động này! %s().%s' % (records._name, action),
+        #         'STATUS_CODE': '04'
+        #     }
 
         try:
             result = getattr(records, action)(**kwargs)
