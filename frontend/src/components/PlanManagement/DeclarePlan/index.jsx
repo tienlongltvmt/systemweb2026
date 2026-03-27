@@ -634,10 +634,32 @@ export default function DeclarePlan() {
             }));
         }
 
+        // Helper chọn mảng objectives ưu tiên mảng có dữ liệu (tránh bị "nuốt" bởi mảng rỗng).
+        const pickFirstNonEmptyArray = (...arrays) =>
+            arrays.find((arr) => Array.isArray(arr) && arr.length > 0) || null;
+
+        // Case CREATE/CLONE: xác định trước objectivesData từ check_create để quyết định nguồn render.
+        // Nếu có objectivesData thì phải ưu tiên map objectivesData (vì chứa requests thực tế),
+        // không để treeData từ tree_list đè mất requests.
+        const caseType = planDataFromQuery?.case_type;
+        const hasChildDepartment = planDataFromQuery?.has_child_department;
+        const objectivesDataForCreate =
+            caseType === 'can_upgrade' && hasChildDepartment === false
+                ? pickFirstNonEmptyArray(
+                      planDataFromQuery?.lastest_division_objective_data?.objectives_data,
+                      planDataFromQuery?.current_version_data?.items,
+                      planDataFromQuery?.objectives_data
+                  )
+                : pickFirstNonEmptyArray(
+                      planDataFromQuery?.current_version_data?.items,
+                      planDataFromQuery?.lastest_division_objective_data?.objectives_data,
+                      planDataFromQuery?.objectives_data
+                  );
+
         // Case 2b: Không có id (CREATE/CLONE) nhưng đã có treeData từ tree_list API
-        // → ưu tiên treeData để hiển thị đầy đủ các kỳ/ mục tiêu bổ sung.
+        // Chỉ ưu tiên treeData khi KHÔNG có objectivesData để map requests.
         // Đồng thời gắn monthly_period_id fallback để Mainleft hiển thị " - <description>".
-        if (!id && treeData) {
+        if (!id && treeData && !objectivesDataForCreate) {
             return (Array.isArray(treeData) ? treeData : []).map((cat) => ({
                 ...cat,
                 month_items: (Array.isArray(cat?.month_items) ? cat.month_items : []).map((mi) => ({
@@ -652,19 +674,7 @@ export default function DeclarePlan() {
         // Logic ưu tiên:
         // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
         // - Ngược lại → ưu tiên current_version_data.items
-        let objectivesData = null;
-        const caseType = planDataFromQuery?.case_type;
-        const hasChildDepartment = planDataFromQuery?.has_child_department;
-        
-        if (caseType === 'can_upgrade' && hasChildDepartment === false) {
-            objectivesData = planDataFromQuery?.lastest_division_objective_data?.objectives_data
-                || planDataFromQuery?.current_version_data?.items
-                || planDataFromQuery?.objectives_data;
-        } else {
-            objectivesData = planDataFromQuery?.current_version_data?.items 
-                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
-                || planDataFromQuery?.objectives_data;
-        }
+        let objectivesData = objectivesDataForCreate;
         
         if (objectivesData) {
             // Build GLOBAL request map trước (cho tất cả objectives)
@@ -898,18 +908,25 @@ export default function DeclarePlan() {
         // Logic ưu tiên:
         // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
         // - Ngược lại → ưu tiên current_version_data.items
+        const pickFirstNonEmptyArray = (...arrays) =>
+            arrays.find((arr) => Array.isArray(arr) && arr.length > 0) || null;
+
         let objectivesDataForIds = null;
         const caseTypeForIds = planDataFromQuery?.case_type;
         const hasChildDepartmentForIds = planDataFromQuery?.has_child_department;
-        
+
         if (caseTypeForIds === 'can_upgrade' && hasChildDepartmentForIds === false) {
-            objectivesDataForIds = planDataFromQuery?.lastest_division_objective_data?.objectives_data
-                || planDataFromQuery?.current_version_data?.items
-                || planDataFromQuery?.objectives_data;
+            objectivesDataForIds = pickFirstNonEmptyArray(
+                planDataFromQuery?.lastest_division_objective_data?.objectives_data,
+                planDataFromQuery?.current_version_data?.items,
+                planDataFromQuery?.objectives_data
+            );
         } else {
-            objectivesDataForIds = planDataFromQuery?.current_version_data?.items 
-                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
-                || planDataFromQuery?.objectives_data;
+            objectivesDataForIds = pickFirstNonEmptyArray(
+                planDataFromQuery?.current_version_data?.items,
+                planDataFromQuery?.lastest_division_objective_data?.objectives_data,
+                planDataFromQuery?.objectives_data
+            );
         }
         
         if (objectivesDataForIds && Array.isArray(objectivesDataForIds)) {
