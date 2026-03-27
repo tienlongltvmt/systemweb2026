@@ -10,7 +10,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi, getLastestKpiAssignTargetApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi, getLastestKpiAssignTargetApi, updateLatestEmployeeReportApi, downloadReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -1507,6 +1507,45 @@ export default function DepartmentReport() {
         });
     };
 
+    const handleExportExcel = async () => {
+        const reportId = reportData?.detailData?.id || reportData?.formData?.report_id;
+        const reportCode = reportData?.detailData?.code || reportData?.formData?.code || 'BaoCaoCongViec';
+        if (!reportId) {
+            toastFail('Không xác định được ID báo cáo');
+            return;
+        }
+        setLoading(true);
+        try {
+            const userInfo = getUserInfoAruze();
+            const res = await downloadReportApi({
+                id: reportId,
+                login: userInfo.login,
+            });
+            const data = res?.data?.result?.DATA;
+            if (!data || !data[0]) throw new Error('No data');
+            const base64 = data[0];
+            const filename = data[1] || `${reportCode}.xlsx`;
+            const byteCharacters = atob(base64);
+            const byteArray = new Uint8Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteArray[i] = byteCharacters.charCodeAt(i);
+            }
+            const blob = new Blob([byteArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (e) {
+            toastFail('Xuất Excel thất bại');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
@@ -1615,6 +1654,21 @@ export default function DepartmentReport() {
                             </Box>
                             
                             <Box style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                                <Box
+                                    onClick={handleExportExcel}
+                                    style={{
+                                        padding: '8px 24px',
+                                        borderRadius: '50px',
+                                        border: '1px solid #005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: '16px',
+                                        fontWeight: '500',
+                                        color: '#005FAF',
+                                        backgroundColor: '#FFFFFF',
+                                    }}
+                                >
+                                    Xuất Excel
+                                </Box>
                                 <Box
                                     className={`btn-cancel ${loading ? 'disabled' : ''}`}
                                     onClick={loading ? null : handleCancel}
