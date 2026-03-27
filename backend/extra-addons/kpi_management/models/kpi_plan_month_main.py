@@ -624,7 +624,8 @@ class KpiPlanMonthMain(models.Model):
                         'name': objective_month_item.month_objective_name or '',
                         'code': objective_month_item.month_objective_code or '',
                         'monthly_period_id': objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.get_detail(),
-                        'requests': []
+                        'requests': [],
+                        'number_items': len(items)
                     }
                     objective_month_item_type_id = objective_month_item.kpi_objective_year_item_id.type_id
                     if objective_month_item_type_id:
