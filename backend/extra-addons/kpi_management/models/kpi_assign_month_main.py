@@ -590,6 +590,7 @@ class KPIAssignMonthMain(models.Model):
                         'id': objective_month_item.id,
                         'name': objective_month_item.month_objective_name or '',
                         'code': objective_month_item.month_objective_code or '',
+                        'monthly_period_id': objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.get_detail(),
                         'kpi_data': []
                     }
                     for assign_item in items:
