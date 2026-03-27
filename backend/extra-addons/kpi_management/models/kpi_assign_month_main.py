@@ -225,12 +225,13 @@ class KPIAssignMonthMain(models.Model):
                     items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
                     objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
                     monthly_period_id=monthly_period_id,
-                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_month_main_id').ids
+                    additional_objective_ids=department_plan.additional_objective_ids,
+                    objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.ids
                 )
             else:  # 3.1
                 # TH3.2.1: Kiểm tra đồng bộ phiên bản mục tiêu
                 self.validate_objective_version_sync(department_id, monthly_period_id)
-                active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, objective_month_main_id, kpi_objective_main_data, additional_objective_ids = self.get_lastest_child_assigns(child_departments, monthly_period_id)
+                active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, objective_month_main_id, kpi_objective_main_data, additional_objective_ids = self.get_lastest_child_assigns(child_departments, monthly_period_id, department_plan.additional_objective_ids)
                 if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
                 else:  # 3.1.2
@@ -241,13 +242,14 @@ class KPIAssignMonthMain(models.Model):
                     objective_year_item_list, month_object_item_list = self.get_month_year_objective_for_kpi(departments, monthly_period_id)
                     if objective_year_item_list:
                         objective_year_item_list = self.env['kpi.objective.year.item'].browse(objective_year_item_list)
-                    if additional_objective_ids is not None:
-                        additional_objectives = additional_objective_ids.ids
                     objectives_data = self.group_by_assign_items(
                         child_department_assign_items, 
-                        objective_year_item_list, 
-                        monthly_period_id
+                        objective_year_item_list,
+                        monthly_period_id,
+                        additional_objective_ids
                     )
+                    if additional_objective_ids is not None:
+                        additional_objectives = additional_objective_ids.ids
             data = {
                 'case': case,
                 'case_type': case_type,
@@ -440,7 +442,11 @@ class KPIAssignMonthMain(models.Model):
                 assign_val['additional_objective_ids'] = [(6, 0, additional_objective_ids.ids)]
             assign_val['kpi_objective_month_main_id'] = kpi_objective_month_main_id
             item_group_by_data = {}
-            for item in child_department_assign_items:
+            department_assign_items = self.item_ids
+            if child_department_assign_items:
+                child_department_assign_items = self.env['kpi.assign.month.item'].browse([rec.id for rec in child_department_assign_items])
+                department_assign_items |= child_department_assign_items
+            for item in department_assign_items:
                 item_data = {
                     'kpi_id': item.kpi_id.id,
                     'assign_ratio': item.assign_ratio,
@@ -584,6 +590,7 @@ class KPIAssignMonthMain(models.Model):
                         'id': objective_month_item.id,
                         'name': objective_month_item.month_objective_name or '',
                         'code': objective_month_item.month_objective_code or '',
+                        'monthly_period_id': objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.get_detail(),
                         'kpi_data': []
                     }
                     for assign_item in items:
@@ -706,14 +713,13 @@ class KPIAssignMonthMain(models.Model):
                         objective_month_main_ids.append(objective_month_item)
         return objective_year_item_list, objective_month_main_ids
     
-    def get_lastest_child_assigns(self, departments, monthly_period_id):
+    def get_lastest_child_assigns(self, departments, monthly_period_id, additional_objective_ids = None):
         active_assign_count = 0
         child_department_assign_items = []
         related_assign_ids = []
         objective_month_main_ids = []
         objective_year_item_list = []
         kpi_objective_month_main_id = False
-        additional_objective_ids = None
         kpi_objective_main_data = {}
         child_department_assign_summary = {'has_assign': [], 'no_assign': []}
         for department in departments:

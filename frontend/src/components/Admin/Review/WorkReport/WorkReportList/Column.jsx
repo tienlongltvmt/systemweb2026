@@ -12,13 +12,14 @@ export const columns = (
     workReportList,
     handleEditReport,
     handleClickUpgrade,
-    handleClickCreateNewPeriod
+    handleClickCreateNewPeriod,
+    handleExportRow
 ) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 150,
+        minWidth: 200,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -67,6 +68,12 @@ export const columns = (
                         iconSvg={icons?.iconCircleCreate}
                         titleTooltip='Tạo mới kỳ sau'
                         onClick={() => handleCreateNewPeriod(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.exportExcel}
+                        titleTooltip='Xuất Excel'
+                        onClick={() => handleExportRow(row)}
                     />
                 </Box>
             );

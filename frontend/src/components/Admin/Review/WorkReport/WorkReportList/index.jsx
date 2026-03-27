@@ -17,13 +17,14 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
+import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi, updateLatestEmployeeReportApi, downloadReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
 import { getYearlyPeriodList, getMonthlyPeriodList, getReportPeriodList } from '@services/actions/requestAssign';
 import { toastFail, showPlanStatus } from '@commons/utils';
 import PopupPlanReport from './PopupPlanReport';
+
 
 export default function WorkReportList() {
     const history = useHistory();
@@ -788,13 +789,46 @@ export default function WorkReportList() {
         };
     };
 
+    const handleExportRow = async (row) => {
+        setLoading(true);
+        try {
+            const res = await downloadReportApi({
+                id: row.id,
+                login: userInfo.login,
+            });
+            const data = res?.data?.result?.DATA;
+            if (!data || !data[0]) throw new Error('No data');
+            const base64 = data[0];
+            const filename = data[1] || `${row?.code || 'BaoCaoCongViec'}.xlsx`;
+            const byteCharacters = atob(base64);
+            const byteArray = new Uint8Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteArray[i] = byteCharacters.charCodeAt(i);
+            }
+            const blob = new Blob([byteArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (e) {
+            toastFail('Xuất Excel thất bại');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const cols = React.useMemo(
         () => columns(
             clickDeleteButton,
             workReportList,
             handleEditReport,
             handleClickUpgrade,
-            handleClickCreateNewPeriod
+            handleClickCreateNewPeriod,
+            handleExportRow
         ),
         [workReportList, handleEditReport]
     );
