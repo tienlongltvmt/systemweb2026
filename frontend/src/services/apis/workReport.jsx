@@ -12,6 +12,7 @@ import {
     API_DENY_REPORT,
     API_CANCEL_REPORT, API_UPDATE_LATEST_EMPLOYEE_REPORT, API_SUBMIT_REPORT,
     API_GET_LASTEST_KPI_ASSIGN_TARGET,
+    API_DOWNLOAD_WORK_REPORT,
 } from '@services/types/apiEndPoint';
 
 const getReportPeriodListApi = (params) => {
@@ -70,6 +71,10 @@ const getLastestKpiAssignTargetApi = (params) => {
     return axiosBodyToAPI('POST', API_GET_LASTEST_KPI_ASSIGN_TARGET, params);
 };
 
+const downloadReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_DOWNLOAD_WORK_REPORT, params);
+};
+
 export {
     getReportPeriodListApi,
     getReportListApi,
@@ -84,5 +89,6 @@ export {
     cancelReportApi,
     submitReportApi,
     updateLatestEmployeeReportApi,
-    getLastestKpiAssignTargetApi
+    getLastestKpiAssignTargetApi,
+    downloadReportApi,
 };
