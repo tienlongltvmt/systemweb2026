@@ -23,7 +23,8 @@ from openpyxl.utils import get_column_letter
 from openpyxl.drawing.image import Image as XLImage
 import shutil
 import tempfile
-
+import unicodedata
+import re
 
 # ===========================================================================
 #  HELPER – style & border dùng chung
@@ -116,6 +117,29 @@ def _dark_green_fill():
 
 def _blue_fill():
     return PatternFill('solid', start_color='D9E1F2', end_color='D9E1F2')
+
+
+def normalize_filename(text):
+    if not text:
+        return 'unknown'
+
+    # Bỏ dấu
+    text = unicodedata.normalize('NFD', text)
+    text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
+
+    # Đổi đ -> d
+    text = text.replace('đ', 'd').replace('Đ', 'D')
+
+    # Lowercase
+    text = text.lower()
+
+    # Replace ký tự không hợp lệ -> _
+    text = re.sub(r'[^a-z0-9]+', '_', text)
+
+    # Remove _ dư ở đầu/cuối
+    text = text.strip('_')
+
+    return text
 
 
 class KPIReportMonthMain(models.Model):
@@ -2171,26 +2195,31 @@ class KPIReportMonthMain(models.Model):
     # ------------------------------------------------------------------ #
     #  PUBLIC ENTRY POINT                                                  #
     # ------------------------------------------------------------------ #
-    def export_report_detail(self, id=False, **kwargs):
-        record = self.browse(int(id))
+    def export_report_detail(self):
+        record = self
         if not record.exists():
             raise ValidationError('Không tìm thấy bản ghi!')
         data = record.get_detail()
 
         if record.report_type == 'employee':
             file_bytes = record._build_employee_report(data)
-            file_name = 'BC_Ca_Nhan_{}.xlsx'.format(
-                record.employee_id.barcode or id)
+
+            name = record.employee_id.name or 'employee'
+            name = normalize_filename(name)
+
+            file_name = f'bc_ca_nhan_{name}.xlsx'
+
         else:
             file_bytes = record._build_department_report(data)
-            file_name = 'BC_Don_Vi_{}.xlsx'.format(
-                record.department_id.code or id)
+
+            name = record.department_id.name or 'department'
+            name = normalize_filename(name)
+
+            file_name = f'bc_don_vi_{name}.xlsx'
 
         if not file_bytes:
             raise ValidationError('Không thể tạo file báo cáo!')
 
-        # Trả base64 vì controller gọi base64.b64decode(file_data) để guess mime
-        # SAU KHI sửa controller decode rồi mới stream thì đây là đúng
         return base64.b64encode(file_bytes), file_name
 
     def _build_employee_report(self, data):
