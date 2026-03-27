@@ -245,8 +245,8 @@ class KPIAssignMonthMain(models.Model):
                     objectives_data = self.group_by_assign_items(
                         child_department_assign_items, 
                         objective_year_item_list,
-                        additional_objective_ids=additional_objective_ids,
-                        monthly_period_id
+                        monthly_period_id,
+                        additional_objective_ids
                     )
                     if additional_objective_ids is not None:
                         additional_objectives = additional_objective_ids.ids
