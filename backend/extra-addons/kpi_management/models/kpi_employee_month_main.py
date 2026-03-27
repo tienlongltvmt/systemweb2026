@@ -553,6 +553,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'id': item.objective_month_item_id.id or 0,
                     'name': item.objective_month_item_id.month_objective_name or '',
                     'code': item.objective_month_item_id.month_objective_code or '',
+                    'monthly_period_id': item.objective_month_item_id.kpi_objective_year_month_main_id.monthly_period_id.get_detail(),
                 },
                 'employee_id': {
                     'id': item.employee_id.id or 0,
