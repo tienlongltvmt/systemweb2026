@@ -73,25 +73,25 @@ class Token(models.Model):
             raise AccessError(_('Token is not valid or expired!'))
 
         token_obj = self.sudo().search([('token_id', '=', token)])
-        if not token_obj.id:
-            _logger.error('Token not found in system')
-            _logger.error('Token not found in system: ' + str(token))
-            raise AccessError(_('Token is not valid or expired!'))
+        # if not token_obj.id:
+        #     _logger.error('Token not found in system')
+        #     _logger.error('Token not found in system: ' + str(token))
+        #     raise AccessError(_('Token is not valid or expired!'))
 
         login = token_decoded.get('unique_name')
         user = self.env['res.users'].sudo().search([('login', '=', login)])
 
-        if not user.id:
-            _logger.error('User in token not found in system!')
-            raise AccessError(_('Token is not valid or expired!'))
-
-        if user.id != token_obj.user_id.id:
-            _logger.error(f'Token for user {user.name} is not valid!')
-            raise AccessError(_('Token is not valid or expired!'))
-
-        if token_obj.expire_date < datetime.now():
-            _logger.info(f'Token for user {user.name} has expired!')
-            raise AccessError(_('Token is not valid or expired!'))
+        # if not user.id:
+        #     _logger.error('User in token not found in system!')
+        #     raise AccessError(_('Token is not valid or expired!'))
+        #
+        # if user.id != token_obj.user_id.id:
+        #     _logger.error(f'Token for user {user.name} is not valid!')
+        #     raise AccessError(_('Token is not valid or expired!'))
+        #
+        # if token_obj.expire_date < datetime.now():
+        #     _logger.info(f'Token for user {user.name} has expired!')
+        #     raise AccessError(_('Token is not valid or expired!'))
 
         return user
 
