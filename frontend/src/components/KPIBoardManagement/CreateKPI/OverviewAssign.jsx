@@ -3,6 +3,11 @@ import { Box, Collapse, Dialog, DialogContent, IconButton } from '@material-ui/c
 import { Close as CloseIcon } from '@mui/icons-material';
 import { icons } from '@assets/index';
 import TypographySystem from '@newCommon/Typography';
+import {
+    getObjectiveMonthItemDisplayLabel,
+    getObjectiveMonthItemDisplayParts,
+    objectiveMonthPeriodSuffixStyle,
+} from './objectiveMonthItemDisplayLabel';
 import './OverviewAssign.scss';
 
 export default function OverviewAssign({ open, onClose, objectivesData }) {
@@ -189,6 +194,8 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             {yearItem.obj_month_items?.map((monthItem) => {
                                                 const monthItemId = monthItem.id;
                                                 const isMonthOpen = openMonthItems[monthItemId];
+                                                const monthLabelParts =
+                                                    getObjectiveMonthItemDisplayParts(monthItem);
 
                                                 return (
                                                     <Box
@@ -223,9 +230,20 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                 variant='content'
                                                                 tag='p'
                                                                 style={{ fontWeight: 500, fontSize: 16 }}
-                                                                title={monthItem.name}
+                                                                title={getObjectiveMonthItemDisplayLabel(monthItem)}
                                                             >
-                                                                {monthItem.name}
+                                                                <>
+                                                                    {monthLabelParts.primary}
+                                                                    {monthLabelParts.suffix != null && (
+                                                                        <span
+                                                                            style={
+                                                                                objectiveMonthPeriodSuffixStyle
+                                                                            }
+                                                                        >
+                                                                            {` - ${monthLabelParts.suffix}`}
+                                                                        </span>
+                                                                    )}
+                                                                </>
                                                             </TypographySystem>
                                                         </Box>
 

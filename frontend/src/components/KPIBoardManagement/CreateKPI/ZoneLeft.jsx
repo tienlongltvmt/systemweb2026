@@ -17,6 +17,11 @@ import { COMPONENT_TYPE } from '@constants/options';
 import { convertDirection } from '@constants/shared';
 import { toastFail } from '@commons/utils';
 
+import {
+    getObjectiveMonthItemDisplayLabel,
+    getObjectiveMonthItemDisplayParts,
+    objectiveMonthPeriodSuffixStyle,
+} from './objectiveMonthItemDisplayLabel';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { getUserInfoAruze } from '@commons/storage';
 
@@ -777,6 +782,8 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                 ? child.kpi_data
                                                 : [];
                                             const isOpen = expandedMonthItems.includes(child.id);
+                                            const monthLabelParts =
+                                                getObjectiveMonthItemDisplayParts(child);
                                             return (
                                                 <Box key={child.id}>
                                                     <Box
@@ -831,9 +838,20 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                 wordBreak: 'break-word',
                                                                 width: '100%',
                                                             }}
-                                                            title={child.name}
+                                                            title={getObjectiveMonthItemDisplayLabel(child)}
                                                         >
-                                                            {child.name}
+                                                            <>
+                                                                {monthLabelParts.primary}
+                                                                {monthLabelParts.suffix != null && (
+                                                                    <span
+                                                                        style={
+                                                                            objectiveMonthPeriodSuffixStyle
+                                                                        }
+                                                                    >
+                                                                        {` - ${monthLabelParts.suffix}`}
+                                                                    </span>
+                                                                )}
+                                                            </>
                                                         </TypographySystem>
                                                     </Box>
 
