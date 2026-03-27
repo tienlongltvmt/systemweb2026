@@ -575,6 +575,16 @@ class KPIAssessmentMonthMain(models.Model):
                 "assessment_value": assessment_round.assessment_value,
                 "note": assessment_round.note
             })
+        # Với KPI Quản lý và Cá nhân, assign_ratio/assign_amount không được lưu
+        # trong kpi.report.kpi.month.item (Personal Report đọc trực tiếp từ master KPI).
+        # → Fallback về kpi_id.ratio để nhất quán với Báo cáo cá nhân.
+        category_type = item.kpi_id.kpi_category_id.category_type
+        if category_type in ['employee', 'management']:
+            assign_ratio = item.assign_ratio or item.kpi_id.ratio
+            assign_amount = item.assign_amount or item.kpi_id.ratio
+        else:
+            assign_ratio = item.assign_ratio
+            assign_amount = item.assign_amount
         return {
             "kpi_id": {
                 "id": item.kpi_id.id,
@@ -586,9 +596,9 @@ class KPIAssessmentMonthMain(models.Model):
                     "name": item.kpi_id.kpi_unit_id.name or ''
                 }
             },
-            "assign_ratio": item.assign_ratio,
+            "assign_ratio": assign_ratio,
             "target_amount": item.target_amount,
-            "assign_amount": item.assign_amount,
+            "assign_amount": assign_amount,
             "progress": item.request_progress,
             "system_amount": item.system_amount,
             "actual_amount": item.actual_amount,
